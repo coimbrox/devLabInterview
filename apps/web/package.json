@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev --port 3000",
-    "build": "vite build",
+    "sitemap": "bun run scripts/generate-sitemap.ts",
+    "build": "bun run scripts/generate-sitemap.ts && vite build",
     "start": "node .output/server/index.mjs",
     "typecheck": "tsc --noEmit"
   },

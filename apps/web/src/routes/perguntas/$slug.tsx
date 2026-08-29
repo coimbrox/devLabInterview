@@ -1,7 +1,8 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { api } from "~/lib/api";
-import { Eyebrow, SeniorityBadge, DifficultyBadge } from "~/components/Badge";
+import { SeniorityBadge, DifficultyBadge } from "~/components/Badge";
 import { AdSlot } from "~/components/AdSlot";
+import { ldScript, qaPageJsonLd } from "~/lib/seo";
 import type { Question } from "@devterview/data";
 
 export const Route = createFileRoute("/perguntas/$slug")({
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/perguntas/$slug")({
             { title: `${loaderData.question.title} | devterview` },
             { name: "description", content: loaderData.question.short_answer },
           ],
+          scripts: [ldScript(qaPageJsonLd(loaderData.question))],
         }
       : {},
   component: QuestionDetail,

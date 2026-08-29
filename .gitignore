@@ -11,6 +11,10 @@ dist/
 # turborepo
 .turbo/
 
+# generated at build time (apps/web/scripts/generate-sitemap.ts)
+apps/web/public/sitemap.xml
+apps/web/public/robots.txt
+
 # env (keep .env.example)
 .env
 .env.local

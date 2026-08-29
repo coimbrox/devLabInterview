@@ -2,7 +2,23 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { api } from "~/lib/api";
 import { Eyebrow, SeniorityBadge, DifficultyBadge } from "~/components/Badge";
 import { AdSlot } from "~/components/AdSlot";
+import { faqPageJsonLd, ldScript, type FaqItem } from "~/lib/seo";
 import type { Question, Simulator, StackMeta, ThemeMeta } from "@devterview/data";
+
+/** FAQ da página de tema — usada para renderizar e para o JSON-LD (FAQPage). */
+function buildThemeFaq(theme: ThemeMeta): FaqItem[] {
+  const name = theme.name.toLowerCase();
+  return [
+    {
+      q: `O que os entrevistadores mais avaliam em ${name}?`,
+      a: theme.intro,
+    },
+    {
+      q: `Quanto tempo leva pra treinar ${name} até me sentir pronto?`,
+      a: "Depende do seu ponto de partida, mas a maioria sente diferença depois de 2-3 simulações completas com revisão das perguntas erradas — é aí que os padrões que se repetem em entrevista real ficam visíveis.",
+    },
+  ];
+}
 
 export const Route = createFileRoute("/temas/$slug")({
   loader: async ({ params }) => {
@@ -22,6 +38,7 @@ export const Route = createFileRoute("/temas/$slug")({
             { title: `${loaderData.theme.name} — perguntas de entrevista | devterview` },
             { name: "description", content: loaderData.theme.shortDescription },
           ],
+          scripts: [ldScript(faqPageJsonLd(buildThemeFaq(loaderData.theme)))],
         }
       : {},
   component: ThemePage,
@@ -121,22 +138,12 @@ function ThemePage() {
           <section className="mt-14">
             <h2 className="font-display text-xl font-semibold text-ink">Perguntas frequentes</h2>
             <div className="mt-4 space-y-4">
-              <details className="rounded-lg border border-border bg-surface p-4">
-                <summary className="cursor-pointer font-medium text-ink">
-                  O que os entrevistadores mais avaliam em {theme.name.toLowerCase()}?
-                </summary>
-                <p className="mt-2 text-sm text-muted">{theme.intro}</p>
-              </details>
-              <details className="rounded-lg border border-border bg-surface p-4">
-                <summary className="cursor-pointer font-medium text-ink">
-                  Quanto tempo leva pra treinar {theme.name.toLowerCase()} até me sentir pronto?
-                </summary>
-                <p className="mt-2 text-sm text-muted">
-                  Depende do seu ponto de partida, mas a maioria sente diferença depois de 2-3
-                  simulações completas com revisão das perguntas erradas — é aí que os padrões que
-                  se repetem em entrevista real ficam visíveis.
-                </p>
-              </details>
+              {buildThemeFaq(theme).map((item) => (
+                <details key={item.q} className="rounded-lg border border-border bg-surface p-4">
+                  <summary className="cursor-pointer font-medium text-ink">{item.q}</summary>
+                  <p className="mt-2 text-sm text-muted">{item.a}</p>
+                </details>
+              ))}
             </div>
           </section>
         </div>

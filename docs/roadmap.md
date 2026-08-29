@@ -7,7 +7,7 @@ com `packages/data` in-memory. Home, tema, stack, simulador (fluxo completo com 
 de perguntas e página de pergunta individual — todos testados com `bun run typecheck` limpo em todos
 os pacotes e smoke test manual dos servidores (`/api/health`, submit de simulação, SSR das 6 rotas).
 
-6 temas, 5 stacks, 48 perguntas, 6 simuladores, 4 trilhas — cobertura representativa, não completa
+6 temas, 5 stacks, 47 perguntas, 6 simuladores, 4 trilhas — cobertura representativa, não completa
 (o brief original pedia 15 temas × 24 stacks). O modelo de dados já suporta a expansão sem mudança de
 código — é trabalho de conteúdo, não de engenharia.
 
@@ -27,11 +27,14 @@ cenários abertos (`answer_type: "scenario"`) num hub só — antecipa parte da 
 
 ## Fase 2 — SEO técnico
 
-- [ ] JSON-LD (`Question`, `FAQPage`) nas páginas de pergunta e tema.
-- [ ] `sitemap.xml` dinâmico (gerado a partir de `packages/data`) + `robots.txt`.
+- [x] JSON-LD via `head().scripts`: `QAPage` na página de pergunta, `FAQPage` na página de tema
+      (`apps/web/src/lib/seo.ts` + as rotas `perguntas/$slug` e `temas/$slug`).
+- [x] `sitemap.xml` + `robots.txt` gerados de `packages/data` em build-time
+      (`apps/web/scripts/generate-sitemap.ts`, roda no `build`). Origem via `SITE_URL`.
 - [ ] OG image dinâmica por página (tema/stack/pergunta) — tratar como thumbnail de YouTube, não
       decoração (ver skill **marclou-review**, princípio 5).
 - [ ] Auditoria de Core Web Vitals (LCP/CLS) antes de ligar ads de verdade.
+- [ ] Estender JSON-LD para a página de stack e para o simulador (`Quiz`/`LearningResource`).
 
 ## Fase 3 — Persistência real
 
