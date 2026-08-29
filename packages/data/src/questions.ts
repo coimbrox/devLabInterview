@@ -6042,6 +6042,358 @@ export const questions: Question[] = [
     follow_up_questions: [],
     related_questions: ["cs-linq-lazy", "py-lista-vs-generator"],
   },
+
+  // ---------- Go (stack) — aprofundamento ----------
+  {
+    id: "go-slice-array",
+    slug: "go-slice-array",
+    title: "Slice x array e o compartilhamento de backing array",
+    question:
+      "Qual a diferença entre um array e um slice em Go, e que bug surge quando dois slices compartilham o mesmo backing array?",
+    expected_answer:
+      "Um array (`[3]int`) tem tamanho fixo no tipo e é copiado ao ser atribuído/passado. Um slice (`[]int`) é um cabeçalho leve — ponteiro pro backing array, `len` e `cap` — que aponta pra um array subjacente. Fatiar um slice (`s[1:3]`) NÃO copia os dados: o novo slice compartilha o mesmo backing array. Bugs: (1) modificar `s2[0]` altera `s1` também se eles se sobrepõem; (2) `append` que cabe na capacidade escreve NO backing array compartilhado (pode sobrescrever dados de outro slice), mas `append` que estoura a capacidade realoca e passa a ser independente — comportamento inconsistente que confunde; (3) guardar um slice pequeno de um array enorme mantém o array todo vivo na memória (não é coletado). Pra cópia independente use `copy()` ou `append([]T(nil), s...)`. Fatiar com 'full slice expression' `s[a:b:b]` limita a capacidade e evita o append acidental no compartilhado.",
+    short_answer: "Array: tamanho no tipo, copiado. Slice: header (ptr,len,cap) sobre um backing array; fatiar não copia. Dois slices sobrepostos → mutação/append de um afeta o outro. Use `copy()` ou `s[a:b:b]`.",
+    explanation:
+      "Pergunta pleno de Go. Sinais de domínio: 'append que cabe na cap vs realoca', full slice expression `s[a:b:b]`, e o array grande preso na memória.",
+    category: "Fundamentos da linguagem",
+    theme: "backend",
+    stack: "go",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["slices", "arrays", "backing-array", "append"],
+    answer_type: "open_text",
+    estimated_time: 220,
+    follow_up_questions: ["go-defer"],
+    related_questions: ["js-spread-shallow"],
+  },
+  {
+    id: "go-defer",
+    slug: "go-defer",
+    title: "`defer`: ordem, avaliação de argumentos e o loop",
+    question:
+      "Como `defer` funciona em Go em relação à ordem de execução e à avaliação dos argumentos, e qual a pegadinha de usar `defer` dentro de um loop?",
+    expected_answer:
+      "`defer` agenda uma chamada pra rodar quando a FUNÇÃO retorna (não no fim do bloco), em ordem LIFO — o último `defer` roda primeiro. Os ARGUMENTOS da chamada deferida são avaliados NA HORA do `defer`, não na hora da execução: `defer fmt.Println(i)` captura o valor de `i` naquele momento (mas `defer func(){ fmt.Println(i) }()` captura a variável, então vê o valor final). Uso típico: `f, _ := os.Open(...); defer f.Close()` — cleanup junto da aquisição. Pegadinha do loop: `for _, path := range paths { f, _ := os.Open(path); defer f.Close() }` — os `Close` só rodam quando a função inteira retorna, então você abre milhares de arquivos e só fecha no fim (esgota file descriptors). Solução: extrair o corpo do loop numa função (o `defer` roda no fim dela), ou fechar explicitamente no loop.",
+    short_answer: "Roda quando a FUNÇÃO retorna, em LIFO; argumentos avaliados na hora do `defer`. Loop: os defers acumulam até a função acabar — abrir N arquivos com `defer Close()` no loop esgota FDs. Extraia o corpo numa função.",
+    explanation:
+      "Pergunta pleno de Go. A pegadinha do loop é o teste clássico. Sinal bom: 'argumento avaliado na hora do defer' vs closure capturando a variável.",
+    category: "Fundamentos da linguagem",
+    theme: "backend",
+    stack: "go",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["defer", "lifo", "loop", "file-descriptors"],
+    answer_type: "multiple_choice",
+    estimated_time: 100,
+    options: [
+      { id: "a", label: "`defer` roda no fim do bloco `{}` mais próximo, em ordem de escrita", correct: false },
+      { id: "b", label: "`defer` roda quando a função retorna, em LIFO; os argumentos são avaliados no momento do `defer`; num loop os defers acumulam até a função acabar", correct: true },
+      { id: "c", label: "`defer` executa imediatamente, é só açúcar sintático", correct: false },
+      { id: "d", label: "`defer` dentro de loop fecha o recurso ao fim de cada iteração", correct: false },
+    ],
+    follow_up_questions: [],
+    related_questions: ["go-erro-como-valor"],
+  },
+  {
+    id: "go-interfaces-implicitas",
+    slug: "go-interfaces-implicitas",
+    title: "Interfaces implícitas e o `nil` interface trap",
+    question:
+      "Como interfaces são satisfeitas em Go, e por que uma interface pode não ser `nil` mesmo carregando um ponteiro `nil`?",
+    expected_answer:
+      "Em Go, um tipo satisfaz uma interface só por ter os métodos — não há `implements` explícito. Isso permite definir a interface do lado de quem CONSOME (aceitar `interface { Read(...) }` sem o autor do tipo saber). A pegadinha do `nil`: uma interface value guarda DOIS componentes — o tipo dinâmico e o valor. Ela só é `== nil` se AMBOS forem nil. Se você tem `var p *MeuErro = nil` e retorna `p` como `error`, a interface passa a carregar o TIPO `*MeuErro` com valor `nil` — e `err != nil` é `true`, mesmo o ponteiro sendo nil. O `if err != nil` do chamador dispara com um 'erro' que na prática é nulo. Por isso a regra: declare o retorno como o tipo concreto e retorne `nil` literal no caminho de sucesso, ou não guarde ponteiro nil tipado numa interface de erro.",
+    short_answer: "Satisfação por método, sem `implements` (interface definida por quem consome). Interface = (tipo, valor); só é nil se os dois são nil. Retornar um `*T` nil como `error` faz `err != nil` dar true.",
+    explanation:
+      "Pergunta sênior de Go. O 'typed nil in interface' é um clássico que pega gente experiente. Sinal forte: 'interface guarda tipo E valor'.",
+    category: "Interfaces",
+    theme: "backend",
+    stack: "go",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["interfaces", "nil", "duck-typing"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: [],
+    related_questions: ["ts-structural-typing"],
+  },
+
+  // ---------- AWS (stack) — aprofundamento ----------
+  {
+    id: "aws-vpc-subnet",
+    slug: "aws-vpc-subnet",
+    title: "VPC, subnet pública x privada e como algo privado alcança a internet",
+    question:
+      "Numa VPC da AWS, qual a diferença entre subnet pública e privada, e como uma instância numa subnet privada faz chamadas de saída pra internet?",
+    expected_answer:
+      "Uma subnet é 'pública' quando sua route table tem uma rota `0.0.0.0/0` apontando pra um Internet Gateway (IGW) — recursos ali podem ter IP público e receber tráfego de entrada. 'Privada' é uma subnet SEM essa rota pro IGW — nada de fora alcança diretamente, o que é onde você põe banco, workers, serviços internos. Pra uma instância privada fazer chamadas de SAÍDA (baixar um pacote, chamar uma API externa) sem ficar exposta, o tráfego vai por um NAT Gateway que fica numa subnet pública: a instância privada roteia `0.0.0.0/0` pro NAT, o NAT tem IP público e faz a tradução, as respostas voltam, mas nada de fora consegue iniciar conexão. O padrão de arquitetura: web/load balancer em subnet pública, app e dados em subnet privada, NAT pra saída.",
+    short_answer: "Pública: route table com rota pro Internet Gateway. Privada: sem essa rota — inalcançável de fora. Saída da privada: NAT Gateway numa subnet pública faz a tradução; entrada de fora continua bloqueada.",
+    explanation:
+      "Pergunta pleno/sênior de AWS. Sinais de domínio: IGW vs NAT Gateway, 'route table define pública/privada', o padrão LB-público / app-privado.",
+    category: "Rede",
+    theme: "cloud-devops",
+    stack: "aws",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["vpc", "subnet", "nat-gateway", "internet-gateway"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: ["aws-sqs-sns"],
+    related_questions: ["sec-ssrf"],
+  },
+  {
+    id: "aws-sqs-sns",
+    slug: "aws-sqs-sns",
+    title: "SQS x SNS x EventBridge",
+    question:
+      "Quando você usa SQS, SNS ou EventBridge na AWS?",
+    expected_answer:
+      "SQS: fila ponto-a-ponto. Um produtor põe mensagens, um pool de consumidores puxa e processa, uma mensagem é processada por um consumidor. Dá desacoplamento, absorção de pico (buffer), retry e dead-letter queue. Use pra distribuir trabalho e suavizar carga. SNS: pub/sub fan-out — uma mensagem publicada num tópico é entregue a TODOS os inscritos (várias filas SQS, funções Lambda, e-mail, HTTP). Use quando um evento precisa disparar várias ações independentes. Padrão comum: SNS → várias SQS (fan-out com buffer por consumidor). EventBridge: barramento de eventos com ROTEAMENTO POR REGRA (filtra pelo conteúdo do evento), schema registry, integração nativa com dezenas de serviços AWS e SaaS, e agendamento. Use pra arquitetura orientada a eventos mais rica, onde o roteamento depende do conteúdo e você não quer o produtor sabendo dos consumidores.",
+    short_answer: "SQS: fila, 1 mensagem → 1 consumidor, buffer/retry/DLQ. SNS: pub/sub fan-out, 1 → N inscritos. EventBridge: barramento com roteamento por regra sobre o conteúdo do evento, muitas integrações.",
+    explanation:
+      "Pergunta pleno de AWS. Sinal bom: o padrão SNS→SQS (fan-out com buffer) e 'EventBridge roteia por conteúdo'.",
+    category: "Mensageria",
+    theme: "cloud-devops",
+    stack: "aws",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["sqs", "sns", "eventbridge", "mensageria"],
+    answer_type: "multiple_choice",
+    estimated_time: 100,
+    options: [
+      { id: "a", label: "São três nomes para o mesmo serviço de fila", correct: false },
+      { id: "b", label: "SQS: fila (1 msg → 1 consumidor, buffer/DLQ); SNS: pub/sub fan-out (1 → N); EventBridge: barramento com roteamento por regra sobre o conteúdo do evento", correct: true },
+      { id: "c", label: "SNS garante que só um inscrito recebe cada mensagem", correct: false },
+      { id: "d", label: "EventBridge é só para agendar tarefas cron", correct: false },
+    ],
+    follow_up_questions: [],
+    related_questions: ["sd-mensageria-fila", "sd-idempotencia-fila"],
+  },
+  {
+    id: "aws-custo-surpresa",
+    slug: "aws-custo-surpresa",
+    title: "De onde vêm as contas surpresa da AWS",
+    question:
+      "Quais são as fontes clássicas de conta inesperada na AWS e como se proteger?",
+    expected_answer:
+      "Clássicos: (1) transferência de dados de SAÍDA — sair da AWS pra internet e entre regiões custa por GB, e não é óbvio; um bucket S3 servindo muito tráfego sem CDN pesa. (2) NAT Gateway — cobra por hora E por GB processado; esquecer um ligado ou passar muito tráfego por ele surpreende. (3) recursos órfãos — Elastic IP não associado, volumes EBS de instâncias terminadas, snapshots antigos, load balancers parados. (4) logs/observabilidade — CloudWatch Logs com retenção infinita, métricas customizadas em excesso. (5) ambientes non-prod rodando 24/7. (6) autoscaling ou uma Lambda em loop disparada por um evento recursivo (S3 → Lambda que escreve no mesmo bucket). Proteção: AWS Budgets com alerta, Cost Explorer com tags por projeto/ambiente, desligar non-prod fora do horário, lifecycle em logs e snapshots, e revisar recursos órfãos periodicamente.",
+    short_answer: "Data transfer de saída e entre regiões, NAT Gateway (hora + GB), recursos órfãos (EIP, EBS, snapshots), CloudWatch Logs sem retenção, non-prod 24/7, loop recursivo Lambda. Proteja com Budgets + alerta e tags de custo.",
+    explanation:
+      "Pergunta pleno/sênior de AWS. Sinais de experiência: 'data egress', NAT Gateway cobrando por GB, o loop S3→Lambda recursivo.",
+    category: "Custo",
+    theme: "cloud-devops",
+    stack: "aws",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["custo", "billing", "data-transfer", "nat-gateway"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: [],
+    related_questions: ["aws-ec2-ecs-lambda", "sd-cdn-quando"],
+  },
+
+  // ---------- Angular (stack) — aprofundamento ----------
+  {
+    id: "ng-signals",
+    slug: "ng-signals",
+    title: "Signals no Angular: o que muda em relação a Zone.js",
+    question:
+      "O que são signals no Angular moderno e como eles mudam o modelo de change detection baseado em Zone.js?",
+    expected_answer:
+      "Um signal é um contêiner reativo de valor: `count = signal(0)`, lê com `count()`, escreve com `count.set(1)`/`count.update(...)`. `computed(() => ...)` deriva outro signal com cache, e `effect(() => ...)` roda quando os signals que ele lê mudam. A diferença: Zone.js faz monkey-patch de APIs assíncronas e, após qualquer uma, roda change detection na árvore (ou nas partes marcadas), sem saber O QUE mudou. Com signals, o framework sabe exatamente quais partes do template dependem de qual signal, e re-renderiza só essas — change detection granular, sem precisar do Zone.js (o Angular está caminhando pra 'zoneless'). Ganho: menos trabalho de CD, mais previsível, e o modelo mental fica próximo do de Solid/Vue. Migração é incremental — signals convivem com o modelo antigo.",
+    short_answer: "Signal = valor reativo (`s()` lê, `s.set()` escreve); `computed`/`effect` reagem. O framework sabe qual parte do template depende de qual signal → re-render granular, sem Zone.js (rumo ao zoneless).",
+    explanation:
+      "Pergunta pleno/sênior de Angular. Sinal de que a pessoa acompanha: 'zoneless', comparação com Solid/Vue, migração incremental.",
+    category: "Runtime do framework",
+    theme: "frontend",
+    stack: "angular",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["signals", "zoneless", "change-detection"],
+    answer_type: "open_text",
+    estimated_time: 220,
+    follow_up_questions: [],
+    related_questions: ["ng-change-detection", "svelte-reatividade"],
+  },
+  {
+    id: "ng-standalone-components",
+    slug: "ng-standalone-components",
+    title: "Standalone components x NgModules",
+    question:
+      "O que são standalone components no Angular e que problema dos NgModules eles resolvem?",
+    expected_answer:
+      "Historicamente, todo componente/diretiva/pipe do Angular precisava ser declarado em algum NgModule, e pra usar um componente de outro módulo você importava o módulo inteiro — o que criava um grafo de módulos difícil de rastrear ('por que esse componente não está disponível aqui?', 'o que esse SharedModule arrasta junto?'). Standalone components declaram suas próprias dependências no próprio `@Component({ imports: [...] })` — sem NgModule. Ganhos: árvore de dependências explícita e local (você vê no arquivo do componente o que ele usa), tree-shaking melhor, lazy loading direto de um componente, e menos boilerplate pra começar um projeto. É o padrão recomendado hoje; NgModules ainda funcionam e dá pra misturar.",
+    short_answer: "Componente que declara os próprios `imports` sem NgModule. Resolve o grafo de módulos opaco (importar módulo inteiro pra um componente): dependências explícitas e locais, melhor tree-shaking, lazy load de componente.",
+    explanation:
+      "Pergunta pleno de Angular. Sinal bom: nomear a dor concreta do NgModule (SharedModule que arrasta tudo, grafo opaco).",
+    category: "Estrutura do projeto",
+    theme: "frontend",
+    stack: "angular",
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["standalone-components", "ngmodules"],
+    answer_type: "flashcard",
+    estimated_time: 75,
+    follow_up_questions: [],
+    related_questions: ["ng-di-hierarquica"],
+  },
+  {
+    id: "ng-async-pipe",
+    slug: "ng-async-pipe",
+    title: "Cenário: dados duplicados com múltiplos `async` pipe",
+    question:
+      "Você usa `obs$ | async` três vezes no template pra ler campos do mesmo objeto, e nota três requisições HTTP. Por quê, e como resolver?",
+    expected_answer:
+      "Cada `| async` cria uma subscription INDEPENDENTE no Observable. Se `obs$` é um `HttpClient.get(...)` (Observable frio — refaz o trabalho pra cada subscriber), três `async` = três requisições. Soluções: (1) `*ngIf=\"obs$ | async as dados\"` — assina uma vez, guarda o resultado em `dados`, e o resto do template usa `dados` sem re-assinar; (2) `shareReplay(1)` no pipe do Observable pra multicast — os subscribers compartilham a última emissão; (3) resolver os dados no route resolver / com signals e ler o valor já materializado. A opção (1) é a idiomática pra um bloco de template.",
+    short_answer: "Cada `| async` é uma subscription nova; num Observable frio (HttpClient) isso refaz a requisição. Use `*ngIf=\"obs$ | async as x\"` (assina 1x), ou `shareReplay(1)` pra multicast.",
+    explanation:
+      "Cenário pleno de Angular. O 'as' no *ngIf é a resposta idiomática; `shareReplay(1)` é a alternativa. Conecta com o leak de subscription.",
+    category: "RxJS",
+    theme: "frontend",
+    stack: "angular",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["async-pipe", "rxjs", "sharereplay", "cold-observable"],
+    answer_type: "scenario",
+    estimated_time: 200,
+    follow_up_questions: [],
+    related_questions: ["ng-rxjs-unsubscribe"],
+  },
+
+  // ---------- Vue (stack) — aprofundamento ----------
+  {
+    id: "vue-props-emit",
+    slug: "vue-props-emit",
+    title: "Fluxo de dados: props pra baixo, eventos pra cima",
+    question:
+      "Por que mutar uma prop diretamente no componente filho é um antipadrão no Vue, e qual é o fluxo correto?",
+    expected_answer:
+      "Props são de mão única: o pai é o dono do dado, o filho recebe pra ler. Mutar a prop no filho (`props.valor = x` ou `props.obj.campo = x`) quebra o fluxo — o pai não sabe da mudança, e no próximo re-render do pai a prop é sobrescrita, então o estado 'pisca' ou diverge; o Vue inclusive avisa no console. O fluxo correto: o filho EMITE um evento (`emit('update:valor', novo)`) e o pai atualiza seu próprio estado, que reflui como prop. Pra inputs, o açúcar `v-model` no pai + `defineModel()` (ou `modelValue` prop + `update:modelValue` emit) no filho formaliza esse ciclo. Se o filho precisa de uma cópia local editável, ele cria seu próprio `ref` inicializado a partir da prop e emite quando 'confirma'.",
+    short_answer: "Prop é do pai; mutá-la no filho é sobrescrito no próximo render do pai e o pai não fica sabendo. Filho `emit('update:x', v)`, pai atualiza o próprio estado. `v-model` + `defineModel()` formaliza o ciclo.",
+    explanation:
+      "Pergunta júnior/pleno de Vue. Conecta com estado derivado do React. Sinal bom: `defineModel()` / `update:modelValue`.",
+    category: "Componentes",
+    theme: "frontend",
+    stack: "vue",
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["props", "emit", "v-model", "one-way-data-flow"],
+    answer_type: "open_text",
+    estimated_time: 180,
+    follow_up_questions: ["vue-nexttick"],
+    related_questions: ["react-estado-derivado"],
+  },
+  {
+    id: "vue-nexttick",
+    slug: "vue-nexttick",
+    title: "Atualização assíncrona do DOM e `nextTick`",
+    question:
+      "Por que ler o DOM logo depois de mudar um dado reativo no Vue pode te dar o valor antigo, e o que `nextTick` resolve?",
+    expected_answer:
+      "O Vue não atualiza o DOM sincronamente a cada mudança de estado — ele agrupa (batch) as mudanças e aplica no DOM num microtask, depois do código atual terminar. Então, se você faz `contador.value++` e na linha seguinte lê `elemento.textContent` ou mede a altura de um elemento que depende disso, você pega o estado ANTES do re-render. `await nextTick()` (ou `nextTick(callback)`) espera o Vue terminar o próximo ciclo de atualização do DOM, e aí a leitura reflete o novo estado. Casos de uso: medir/rolar até um elemento recém-renderizado, focar um input que acabou de aparecer, integrar com libs que manipulam o DOM. É o análogo do 'o DOM ainda não atualizou' do React (onde você usaria um `useEffect`/`useLayoutEffect`).",
+    short_answer: "O Vue faz batch das atualizações e aplica no DOM num microtask, não na hora. Ler o DOM logo após mudar o estado pega o valor antigo. `await nextTick()` espera o DOM atualizar.",
+    explanation:
+      "Pergunta pleno de Vue. Sinal bom: 'batch em microtask' e o paralelo com useLayoutEffect do React.",
+    category: "Reatividade",
+    theme: "frontend",
+    stack: "vue",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["nexttick", "dom-update", "async"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: [],
+    related_questions: ["js-event-loop-microtask"],
+  },
+  {
+    id: "vue-pinia",
+    slug: "vue-pinia",
+    title: "Quando o estado precisa de Pinia (e quando não)",
+    question:
+      "Quando você tira o estado de `ref`/props e coloca numa store Pinia no Vue?",
+    expected_answer:
+      "Estado local (o que o componente controla e nada mais usa) fica em `ref`. Estado que várias telas/componentes distantes compartilham e precisa sobreviver à navegação — usuário autenticado, carrinho, preferências, dados de um wizard multi-tela — vai pra uma store Pinia: um lugar único, reativo, com actions (mutações), getters (derivados), e devtools/SSR/tipos de graça. Sinais de que passou da hora: você está passando a mesma prop por 4 níveis (prop drilling), ou usando um event bus improvisado, ou duplicando fetch do mesmo dado em componentes irmãos. Sinal de over-engineering: uma store pra estado que só um componente usa. Pinia substitui o Vuex com uma API mais simples (sem mutations separadas, tipagem melhor, stores modulares por padrão).",
+    short_answer: "Local → `ref`. Compartilhado entre telas distantes e persistente na navegação (user, carrinho, wizard) → store Pinia. Sintoma de que passou da hora: prop drilling de 4 níveis ou event bus improvisado.",
+    explanation:
+      "Pergunta pleno de Vue. Paralelo com Context/Zustand do React. Sinal bom: 'prop drilling' como gatilho e Pinia vs Vuex.",
+    category: "Estado",
+    theme: "frontend",
+    stack: "vue",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["pinia", "estado-compartilhado", "vuex"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: [],
+    related_questions: ["react-context-performance", "flutter-gerencia-estado"],
+  },
+
+  // ---------- Svelte (stack) — aprofundamento ----------
+  {
+    id: "svelte-props-export",
+    slug: "svelte-props-export",
+    title: "Props no Svelte: `export let` x `$props()` (runes)",
+    question:
+      "Como um componente Svelte recebe props no modelo antigo (`export let`) e no Svelte 5 com runes, e qual a diferença conceitual?",
+    expected_answer:
+      "Svelte 3/4: `export let titulo;` declara uma prop — o `export` de uma variável de componente significa 'isso vem de fora'. Valor default: `export let cor = 'azul';`. É conciso mas o `export` com esse sentido confunde quem vem de outras linguagens. Svelte 5 (runes): `let { titulo, cor = 'azul' } = $props();` — desestrutura de uma rune explícita, alinhado com como o resto do JS funciona, e deixa claro que são props. Runes também unificam o modelo reativo (`$state`, `$derived`, `$effect`) que antes era mágico (reatividade por atribuição, `$:` labels). Conceitualmente: o Svelte 5 troca convenções implícitas do compilador por primitivas explícitas, ao custo de sintaxe nova pra aprender e migrar.",
+    short_answer: "Svelte 3/4: `export let x` (o `export` = 'vem de fora'). Svelte 5: `let { x } = $props()` — rune explícita, alinhada ao JS normal. Runes tornam explícito o que era convenção do compilador.",
+    explanation:
+      "Pergunta pleno de Svelte. Sinal de que acompanha: saber que runes são a mudança do Svelte 5 e por quê (explícito > mágico).",
+    category: "Componentes",
+    theme: "frontend",
+    stack: "svelte",
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["props", "runes", "export-let", "svelte5"],
+    answer_type: "flashcard",
+    estimated_time: 75,
+    follow_up_questions: [],
+    related_questions: ["svelte-reatividade"],
+  },
+  {
+    id: "svelte-kit-load",
+    slug: "svelte-kit-load",
+    title: "SvelteKit: `load` no servidor x universal",
+    question:
+      "No SvelteKit, qual a diferença entre um `load` em `+page.server.ts` e em `+page.ts`?",
+    expected_answer:
+      "`+page.server.ts` → `load` roda SÓ no servidor (no SSR e em navegações client-side ele vira uma chamada fetch ao servidor por baixo). Use pra: acessar banco direto, ler segredos/env privadas, cookies/sessão, qualquer coisa que não pode ir pro cliente. O retorno tem que ser serializável (vai pela rede). `+page.ts` (universal) → `load` roda no servidor no primeiro carregamento E no cliente nas navegações seguintes. Use pra: buscar de uma API pública, lógica sem segredo, quando você quer evitar o hop extra ao servidor na navegação client-side. Pode retornar coisas não-serializáveis (um componente, uma classe). Regra: precisa de segredo/DB/cookie → server; API pública ou dado que pode ser buscado do browser → universal.",
+    short_answer: "`+page.server.ts`: só no servidor (DB, segredos, cookies); retorno serializável. `+page.ts`: servidor no 1º load, cliente nas navegações; API pública, sem segredo, pode retornar não-serializável.",
+    explanation:
+      "Pergunta pleno de SvelteKit. Paralelo com Server/Client Components do Next e loaders do TanStack. Sinal bom: 'retorno serializável no server load'.",
+    category: "SvelteKit",
+    theme: "frontend",
+    stack: "svelte",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["sveltekit", "load", "ssr"],
+    answer_type: "open_text",
+    estimated_time: 200,
+    follow_up_questions: [],
+    related_questions: ["next-server-client-components"],
+  },
+  {
+    id: "svelte-context-vs-store",
+    slug: "svelte-context-vs-store",
+    title: "`setContext`/`getContext` x stores no Svelte",
+    question:
+      "Qual a diferença entre a Context API do Svelte (`setContext`/`getContext`) e uma store, e quando usar cada uma?",
+    expected_answer:
+      "Store: um objeto reativo global (ou de módulo) — qualquer arquivo que importa a store lê e escreve o mesmo estado. Bom pra estado de app (tema, usuário) que não tem 'dono' numa árvore. Context (`setContext(chave, valor)` num componente pai, `getContext(chave)` nos descendentes): passa algo pela ÁRVORE de componentes, disponível só pra aquele subtree, resolvido na montagem. Bom pra: dar a um grupo de componentes acesso a uma instância que pertence ao pai (um form controller, um estado de tab group, um cliente configurado) sem prop drilling, e pra ter MÚLTIPLAS instâncias independentes na página (dois tab groups não compartilham contexto). Context não é reativo por si só — se o valor precisa mudar e propagar, você põe uma STORE dentro do context. Regra: escopo global sem dono → store; escopo de subárvore, possivelmente múltiplas instâncias → context (com store dentro se precisa reatividade).",
+    short_answer: "Store: estado global/de módulo, mesmo valor pra quem importar. Context: passa algo pela árvore, só pro subtree, permite múltiplas instâncias — mas não é reativo (ponha uma store dentro se precisar).",
+    explanation:
+      "Pergunta pleno de Svelte. Sinal de domínio: 'context não é reativo, ponha store dentro' e 'múltiplas instâncias na página'.",
+    category: "Estado",
+    theme: "frontend",
+    stack: "svelte",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["context-api", "stores", "escopo"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: [],
+    related_questions: ["svelte-stores", "react-context-performance"],
+  },
 ];
 
 export function getQuestionBySlug(slug: string): Question | undefined {
