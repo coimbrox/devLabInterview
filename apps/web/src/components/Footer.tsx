@@ -13,6 +13,12 @@ export function Footer() {
               Prática de entrevista técnica pra quem não tem tempo a perder. Grátis, sem cadastro
               obrigatório, sem enrolação.
             </p>
+            <Link
+              to="/apoie"
+              className="mt-4 inline-block font-mono text-xs text-accent hover:text-accent-strong"
+            >
+              $ apoie o projeto →
+            </Link>
           </div>
           <div>
             <p className="font-mono text-xs uppercase tracking-wide text-muted">Temas</p>
