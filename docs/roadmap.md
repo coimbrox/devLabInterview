@@ -63,8 +63,10 @@ tráfego orgânico que sustenta o modelo de ads. Só then decidir se `apps/api` 
 
 ## Item técnico transversal (fazer cedo, custa pouco)
 
-- [ ] Testes automatizados de `packages/data/src/scoring.ts` (é lógica pura, fácil de cobrir com
-      Vitest e barato de manter correta conforme o conteúdo cresce).
-- [ ] CI (GitHub Actions) rodando `turbo run typecheck` e `turbo run build` em PRs.
+- [x] Testes automatizados de `packages/data/src/scoring.ts` — Vitest, 15 casos cobrindo
+      ponderação por dificuldade, score por categoria, pontos fortes/fracos, fronteiras de
+      recomendação e slugs inexistentes (`packages/data/src/scoring.test.ts`). `bun run test`.
+- [x] CI (GitHub Actions) rodando `typecheck` + `test` + `build` em push na `main` e em PRs
+      (`.github/workflows/ci.yml`).
 - [ ] Sempre que uma animação nova entrar na Fase 2 (OG image, transições de quiz), rodar
       **animate** pra implementar e **review-animations** pra revisar antes de mergear.
