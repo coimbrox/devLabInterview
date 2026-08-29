@@ -5,6 +5,11 @@ são ferramentas que o agente (Claude Code / Cowork) deve carregar **automaticam
 tarefa em mãos casar com o gatilho descrito em cada `SKILL.md`. Ninguém deveria precisar pedir "usa a
 skill X" — o `description` de cada uma foi escrito pra disparar sozinho.
 
+> Estado atual: cada `.claude/skills/<nome>/SKILL.md` já existe com o frontmatter (gatilho) correto
+> e um corpo enxuto adaptado a este repo. O material de referência mais longo de algumas
+> (`revenue-centric-design/references/`, listas completas de `marclou-review` e `grill-me`) ainda
+> precisa ser trazido dos repos de origem citados abaixo — cada `SKILL.md` aponta onde.
+
 | Skill | Path | Quando dispara |
 | --- | --- | --- |
 | **frontend-design** | `.claude/skills/frontend-design/` | Sempre que for criar ou redesenhar UI — qualquer página nova, componente visual, ou revisão de layout. Fonte: [anthropics/skills](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md). |
