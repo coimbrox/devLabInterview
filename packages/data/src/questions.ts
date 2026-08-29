@@ -2206,6 +2206,1572 @@ export const questions: Question[] = [
     follow_up_questions: [],
     related_questions: ["sd-cache-estrategias", "aws-ec2-ecs-lambda"],
   },
+
+  // ---------- Arquitetura de software ----------
+  {
+    id: "arq-acoplamento-coesao",
+    slug: "arq-acoplamento-coesao",
+    title: "Acoplamento e coesão na prática",
+    question:
+      "O que significam acoplamento e coesão, e por que 'baixo acoplamento, alta coesão' é um bom objetivo de design?",
+    expected_answer:
+      "Coesão é o quanto as coisas dentro de um módulo pertencem umas às outras — alta coesão é um módulo com um propósito único e claro. Acoplamento é o quanto um módulo depende dos detalhes de outro — baixo acoplamento é módulos que conversam por contratos estáveis e mudam independentemente. Você quer os dois porque: alta coesão torna cada peça fácil de entender e mudar isolada; baixo acoplamento evita que uma mudança se espalhe em cascata. O sintoma de acoplamento ruim é 'pra mexer nisso preciso mexer em outras cinco coisas'; o de coesão ruim é um módulo 'utils' que faz de tudo um pouco.",
+    short_answer: "Coesão: o módulo tem um propósito só. Acoplamento: o quanto depende de detalhes de outros. Quer alta coesão (fácil de mudar) e baixo acoplamento (mudança não cascateia).",
+    explanation:
+      "Pergunta de base pra qualquer conversa de arquitetura. Bom sinal: dar o sintoma prático de cada extremo, não só a definição.",
+    category: "Fundamentos",
+    theme: "arquitetura",
+    stack: null,
+    difficulty: "facil",
+    seniority: "pleno",
+    tags: ["acoplamento", "coesao", "fundamentos"],
+    answer_type: "open_text",
+    estimated_time: 180,
+    follow_up_questions: ["arq-camadas-vs-hexagonal"],
+    related_questions: ["oo-solid-srp"],
+  },
+  {
+    id: "arq-camadas-vs-hexagonal",
+    slug: "arq-camadas-vs-hexagonal",
+    title: "Arquitetura em camadas x hexagonal (ports & adapters)",
+    question:
+      "Qual a diferença entre uma arquitetura em camadas tradicional e a hexagonal (ports and adapters), e que problema a hexagonal tenta resolver?",
+    expected_answer:
+      "Em camadas (apresentação → aplicação → domínio → infraestrutura), a dependência flui de cima pra baixo e o domínio geralmente acaba dependendo da camada de dados (ex: entidades que sabem de ORM). Hexagonal inverte isso: o domínio fica no centro e define 'ports' (interfaces) do que precisa; 'adapters' na borda implementam esses ports para HTTP, banco, filas, etc. A regra é que as dependências apontam pra dentro — o domínio não conhece Postgres nem Express, só interfaces. O problema resolvido é testabilidade e troca de tecnologia: você testa o domínio com adapters fake e troca o banco sem tocar na regra de negócio. O custo é mais indireção e boilerplate de interface.",
+    short_answer: "Camadas: dependência flui pra baixo, domínio acaba amarrado à infra. Hexagonal: domínio no centro define ports; adapters na borda; dependências apontam pra dentro.",
+    explanation:
+      "Pergunta pleno/sênior. Resposta forte cita 'dependências apontam pra dentro' e o trade-off (boilerplate). Reconhecer que hexagonal, clean e onion são variações do mesmo princípio é bônus.",
+    category: "Estilos arquiteturais",
+    theme: "arquitetura",
+    stack: null,
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["hexagonal", "camadas", "ports-adapters", "clean-architecture"],
+    answer_type: "open_text",
+    estimated_time: 260,
+    follow_up_questions: ["arq-monolito-vs-microservicos"],
+    related_questions: ["oo-injecao-dependencia"],
+  },
+  {
+    id: "arq-monolito-vs-microservicos",
+    slug: "arq-monolito-vs-microservicos",
+    title: "Monólito modular x microsserviços",
+    question:
+      "Quando um monólito (bem modularizado) é a escolha certa e quando microsserviços passam a fazer sentido?",
+    expected_answer:
+      "Monólito modular vence por padrão em times pequenos e produtos ainda mudando de forma: um deploy, um banco, transações locais, refatoração entre módulos sem versionar contrato, debugging sem tracing distribuído. Microsserviços passam a compensar quando: partes do sistema têm perfis de escala muito diferentes (escalar só o que precisa), times independentes começam a pisar no pé um do outro no mesmo repo/deploy, ou há necessidade real de isolamento de falha/tecnologia. O erro comum é adotar microsserviços cedo por 'boa prática' e herdar consistência eventual, latência de rede, orquestração e observabilidade distribuída sem ter o problema que justifica esse custo. Um caminho saudável é o monólito modular com fronteiras claras, extraindo serviço só quando a dor aparece.",
+    short_answer: "Monólito modular por padrão (um deploy, transação local, refatoração fácil). Microsserviços quando escala desigual ou times independentes justificam o custo distribuído.",
+    explanation:
+      "Pergunta sênior clássica. O sinal de maturidade é tratar microsserviços como custo a ser justificado, não como meta. 'Monólito modular primeiro' é a resposta forte.",
+    category: "Estilos arquiteturais",
+    theme: "arquitetura",
+    stack: null,
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["monolito", "microservicos", "trade-offs"],
+    answer_type: "open_text",
+    estimated_time: 300,
+    follow_up_questions: ["arq-decisao-reversivel"],
+    related_questions: ["sd-database-sharding", "devops-blue-green-canary"],
+  },
+  {
+    id: "arq-decisao-reversivel",
+    slug: "arq-decisao-reversivel",
+    title: "Decisões reversíveis x irreversíveis (one-way doors)",
+    question:
+      "Como você separa decisões de arquitetura que valem muita discussão antecipada das que não valem, e por que isso importa pra velocidade do time?",
+    expected_answer:
+      "A distinção é 'porta de mão única x porta de mão dupla'. Decisões baratas de reverter (nome de um módulo, biblioteca de validação, formato de log) devem ser tomadas rápido, no menor nível responsável, e ajustadas depois se preciso — gastar semana de reunião nelas é desperdício. Decisões caras de reverter (o modelo de dados central, a fronteira entre serviços, o mecanismo de auth, expor uma API pública, escolher entre SQL e um banco que não tem joins) merecem protótipo, escrita de trade-offs e revisão ampla antes de commitar, porque desfazer custa migração e retrabalho. O valor pro time: parar de tratar toda decisão com o mesmo peso libera velocidade nas reversíveis e cuidado onde ele rende.",
+    short_answer: "One-way door (modelo de dados, fronteira de serviço, auth, API pública): protótipo + trade-offs antes. Two-way door (lib, nome, formato): decida rápido e ajuste depois.",
+    explanation:
+      "Pergunta sênior. Termo-chave: 'one-way / two-way door' (ou 'Type 1 / Type 2 decision'). Bom candidato dá exemplos concretos dos dois lados.",
+    category: "Decisão técnica",
+    theme: "arquitetura",
+    stack: null,
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["decisao-tecnica", "reversibilidade", "trade-offs"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: [],
+    related_questions: ["comp-decisao-tecnica-discordancia"],
+  },
+  {
+    id: "arq-adr",
+    slug: "arq-adr",
+    title: "ADR: registrar decisões de arquitetura",
+    question:
+      "O que é um ADR (Architecture Decision Record) e por que registrar decisões ajuda mais do que um diagrama bonito?",
+    expected_answer:
+      "Um ADR é um documento curto, versionado junto ao código, que registra uma decisão: o contexto (que forças estavam em jogo), a decisão tomada, as alternativas consideradas e as consequências (boas e ruins) aceitas. O valor sobre um diagrama: diagrama mostra o 'o quê' num instante e envelhece calado; o ADR preserva o 'por quê', que é o que alguém precisa seis meses depois pra saber se a decisão ainda faz sentido ou pode ser revertida. ADRs são imutáveis — quando a decisão muda, você escreve um novo que 'supersede' o antigo, mantendo a trilha. Baratos de escrever (uma página), caros de não ter quando ninguém lembra por que aquilo é daquele jeito.",
+    short_answer: "Doc curto e versionado: contexto, decisão, alternativas, consequências. Preserva o 'por quê' que o diagrama perde. Imutável — decisão nova supersede a antiga.",
+    explanation:
+      "Flashcard-cenário. Sinal de quem já usou: mencionar que ADR é imutável e se 'supersede', e que o valor é o histórico do porquê.",
+    category: "Decisão técnica",
+    theme: "arquitetura",
+    stack: null,
+    difficulty: "facil",
+    seniority: "pleno",
+    tags: ["adr", "documentacao", "decisao-tecnica"],
+    answer_type: "flashcard",
+    estimated_time: 75,
+    follow_up_questions: [],
+    related_questions: ["arq-decisao-reversivel"],
+  },
+  {
+    id: "arq-consistencia-eventual",
+    slug: "arq-consistencia-eventual",
+    title: "Consistência eventual: o que muda no design",
+    question:
+      "O que é consistência eventual e o que ela obriga você a mudar na forma de projetar uma feature?",
+    expected_answer:
+      "Consistência eventual significa que, depois de uma escrita, réplicas/consumidores podem ver o valor antigo por um tempo até convergirem. Aparece com réplicas de leitura, caches, filas e sistemas distribuídos. O que muda no design: a UI não pode assumir que a leitura logo após a escrita reflete a mudança (mostrar o estado otimista localmente, ou ler da primária no fluxo crítico); operações precisam ser idempotentes porque mensagens podem chegar repetidas ou fora de ordem; regras de negócio que exigem 'checar e agir' atômico (não vender o último ingresso duas vezes) precisam de uma fronteira forte de consistência ali, não podem depender do eventual. A resposta boa identifica onde o eventual é aceitável (contador de likes) e onde não é (saldo, estoque).",
+    short_answer: "Réplicas veem o valor antigo até convergir. Design: não assuma read-after-write, torne operações idempotentes, e ponha consistência forte onde a regra exige (saldo, estoque).",
+    explanation:
+      "Pergunta sênior. Bom candidato separa o que tolera eventual do que não tolera, e cita idempotência e leitura da primária no fluxo crítico.",
+    category: "Sistemas distribuídos",
+    theme: "arquitetura",
+    stack: null,
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["consistencia-eventual", "distribuido", "idempotencia"],
+    answer_type: "open_text",
+    estimated_time: 280,
+    follow_up_questions: [],
+    related_questions: ["sd-cap-theorem", "be-api-idempotencia"],
+  },
+  {
+    id: "arq-cqrs-event-sourcing",
+    slug: "arq-cqrs-event-sourcing",
+    title: "CQRS e event sourcing: o que são e quando não usar",
+    question:
+      "Explique CQRS e event sourcing, e por que geralmente é um erro adotá-los como padrão numa aplicação nova.",
+    expected_answer:
+      "CQRS (Command Query Responsibility Segregation) separa o modelo de escrita do de leitura — comandos alteram estado, queries leem de um modelo otimizado pra leitura (às vezes um banco diferente). Event sourcing guarda o estado como uma sequência de eventos imutáveis (o estado atual é a soma dos eventos), não como uma linha que você sobrescreve. Juntos permitem auditoria total, projeções de leitura sob medida e escalar leitura e escrita separado. Por que evitar por padrão: adicionam complexidade grande — consistência eventual entre escrita e leitura, versionamento de eventos, replay, ferramental — que só compensa em domínios com requisito real de auditoria/temporalidade ou assimetria extrema de carga. Pra um CRUD comum, é over-engineering que atrasa tudo.",
+    short_answer: "CQRS: modelos separados de escrita e leitura. Event sourcing: estado = log de eventos imutáveis. Poderosos mas complexos — over-engineering pra um CRUD comum.",
+    explanation:
+      "Pergunta sênior. O que separa: reconhecer que são ferramentas de nicho (auditoria, temporalidade, carga assimétrica) e nomear a complexidade que trazem, em vez de vender como 'arquitetura moderna'.",
+    category: "Padrões arquiteturais",
+    theme: "arquitetura",
+    stack: null,
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["cqrs", "event-sourcing", "over-engineering"],
+    answer_type: "multiple_choice",
+    estimated_time: 120,
+    options: [
+      { id: "a", label: "CQRS e event sourcing devem ser o default de qualquer app séria hoje", correct: false },
+      { id: "b", label: "CQRS separa modelo de leitura e escrita; event sourcing guarda estado como log de eventos — poderosos, mas complexos demais para um CRUD comum", correct: true },
+      { id: "c", label: "São sinônimos: event sourcing é só o nome novo de CQRS", correct: false },
+      { id: "d", label: "Servem só para melhorar performance de queries simples", correct: false },
+    ],
+    follow_up_questions: [],
+    related_questions: ["arq-consistencia-eventual"],
+  },
+
+  // ---------- Código limpo ----------
+  {
+    id: "clean-nomes",
+    slug: "clean-nomes",
+    title: "O que torna um nome bom",
+    question:
+      "O que caracteriza um bom nome de variável, função ou classe, e por que nomear bem economiza mais tempo do que parece?",
+    expected_answer:
+      "Um bom nome responde 'o que é / o que faz / por que existe' sem exigir olhar a implementação nem um comentário. Revela intenção (`diasDesdeUltimoLogin` em vez de `d`), evita desinformação (não chamar de `lista` o que é um `Set`), é pronunciável e buscável, e usa o mesmo termo pro mesmo conceito no código todo (não `user` aqui e `account` ali pra mesma coisa). Nome ruim custa em cada leitura futura: quem lê tem que reconstruir o significado, e código é lido muito mais vezes do que escrito. Um sinal de nome ruim é precisar de um comentário do lado explicando o que a variável guarda.",
+    short_answer: "Revela intenção sem olhar a implementação, não engana, é buscável e consistente. Código é lido muito mais do que escrito — nome ruim custa toda leitura.",
+    explanation:
+      "Pergunta de aquecimento. Sinal bom: 'se precisa de comentário explicando o nome, o nome está ruim' e a consistência de vocabulário.",
+    category: "Legibilidade",
+    theme: "clean-code",
+    stack: null,
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["nomes", "legibilidade"],
+    answer_type: "open_text",
+    estimated_time: 150,
+    follow_up_questions: ["clean-funcao-pequena"],
+    related_questions: ["clean-comentarios"],
+  },
+  {
+    id: "clean-funcao-pequena",
+    slug: "clean-funcao-pequena",
+    title: "'Função faz uma coisa' — o que isso quer dizer",
+    question:
+      "O conselho 'uma função deve fazer uma coisa só' é comum. Como você sabe na prática que uma função está fazendo mais de uma coisa?",
+    expected_answer:
+      "Sintomas: você não consegue nomear a função sem usar 'e' (`validarESalvar`); ela mistura níveis de abstração (uma linha de regra de negócio ao lado de uma manipulação de string crua); tem seções separadas por comentário ('// agora valida', '// agora persiste') que praticamente pedem pra virar funções; ou o teste precisa de muitos setups pra cobrir todos os caminhos. 'Uma coisa' não é uma contagem de linhas — é um nível de abstração coerente: a função conta uma história num nível só, e os detalhes de cada passo ficam em funções abaixo. O ganho é ler o fluxo de alto nível sem afogar em detalhe, e testar/reusar os passos isolados.",
+    short_answer: "Não dá pra nomear sem 'e'; mistura níveis de abstração; tem seções comentadas; teste exige muitos setups. Uma coisa = um nível de abstração coerente, não X linhas.",
+    explanation:
+      "Pergunta pleno. Resposta forte foge da métrica de linhas e fala em 'nível de abstração' e nos sintomas concretos.",
+    category: "Funções",
+    theme: "clean-code",
+    stack: null,
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["funcoes", "abstracao", "srp"],
+    answer_type: "open_text",
+    estimated_time: 200,
+    follow_up_questions: ["clean-dry-limite"],
+    related_questions: ["oo-solid-srp"],
+  },
+  {
+    id: "clean-comentarios",
+    slug: "clean-comentarios",
+    title: "Comentário bom x comentário que é desculpa",
+    question:
+      "Quando um comentário no código agrega valor e quando ele é sinal de um problema que deveria ser resolvido no código?",
+    expected_answer:
+      "Comentário útil explica o que o código não consegue dizer: o porquê de uma decisão não óbvia ('usamos busca linear aqui porque a lista nunca passa de 5 itens e o índice custaria mais'), um aviso de consequência ('não reordene: a API do fornecedor exige esta sequência'), contexto externo (link pra um bug/RFC), ou um TODO com dono. Comentário ruim: repete o que o código já diz (`i++ // incrementa i`), explica um nome ou um trecho confuso que deveria ser renomeado/extraído, ou está desatualizado e mente. Regra: primeiro tente tornar o código autoexplicativo (nome, função extraída); comente só o que sobra — geralmente o 'porquê', não o 'o quê'.",
+    short_answer: "Bom: explica o 'porquê' não óbvio, avisa consequência, dá contexto externo. Ruim: repete o código, compensa um nome ruim, ou está desatualizado. Prefira código claro a comentário.",
+    explanation:
+      "Pergunta pleno. Sinal de maturidade: 'comentário explica porquê, não o quê' e 'comentário que explica código confuso deveria ser uma refatoração'.",
+    category: "Legibilidade",
+    theme: "clean-code",
+    stack: null,
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["comentarios", "legibilidade"],
+    answer_type: "multiple_choice",
+    estimated_time: 90,
+    options: [
+      { id: "a", label: "Todo código bom tem muitos comentários; quanto mais, melhor documentado", correct: false },
+      { id: "b", label: "Comentário útil explica o 'porquê' não óbvio; comentário que explica o 'o quê' ou um trecho confuso geralmente pede refatoração", correct: true },
+      { id: "c", label: "Comentários nunca servem pra nada e devem ser proibidos", correct: false },
+      { id: "d", label: "O melhor comentário descreve linha a linha o que cada instrução faz", correct: false },
+    ],
+    follow_up_questions: [],
+    related_questions: ["clean-nomes"],
+  },
+  {
+    id: "clean-dry-limite",
+    slug: "clean-dry-limite",
+    title: "DRY tem limite: acoplamento por coincidência",
+    question:
+      "Por que aplicar DRY (não se repita) cedo demais pode ser pior do que um pouco de duplicação?",
+    expected_answer:
+      "DRY é sobre não duplicar conhecimento — uma regra de negócio deve ter uma única fonte da verdade. O erro é aplicar DRY a código que apenas parece igual agora: você extrai uma função/abstração compartilhada e amarra dois usos que evoluem por razões diferentes. Semanas depois, um dos lados precisa de uma variação, e a abstração ganha um parâmetro booleano, depois outro, até virar um emaranhado que serve mal aos dois. O conselho de Sandi Metz — 'duplicação é mais barata que a abstração errada' — e a regra prática 'espere o terceiro caso' existem por isso. Duplicar duas vezes e esperar o padrão real emergir custa menos que desamarrar uma abstração prematura.",
+    short_answer: "DRY é sobre conhecimento único, não código parecido. Abstrair cedo amarra usos que divergem depois — 'duplicação é mais barata que a abstração errada'. Espere o terceiro caso.",
+    explanation:
+      "Pergunta pleno/sênior. Termos que indicam leitura de verdade: 'acoplamento por coincidência', a citação da Sandi Metz, a regra do terceiro caso.",
+    category: "Design",
+    theme: "clean-code",
+    stack: null,
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["dry", "abstracao", "acoplamento"],
+    answer_type: "open_text",
+    estimated_time: 220,
+    follow_up_questions: [],
+    related_questions: ["clean-funcao-pequena", "arq-acoplamento-coesao"],
+  },
+  {
+    id: "clean-boy-scout",
+    slug: "clean-boy-scout",
+    title: "Regra do escoteiro e refatoração incremental",
+    question:
+      "O que é a 'regra do escoteiro' aplicada a código, e por que ela é preferível a agendar uma grande refatoração?",
+    expected_answer:
+      "'Deixe o acampamento mais limpo do que encontrou': toda vez que você toca um arquivo pra uma tarefa, faz uma pequena melhoria de passagem — renomeia uma variável obscura, extrai uma função, apaga código morto, adiciona um teste que faltava. Preferível à grande refatoração porque: melhorias pequenas entram junto com trabalho que já seria revisado e testado, sem pedir um bloco de tempo que raramente é aprovado; o risco de cada mudança é baixo; e o código melhora onde há atividade, que é onde importa. A grande refatoração agendada tende a ser adiada, a crescer de escopo, a conflitar com o desenvolvimento em paralelo e a ser difícil de revisar. O cuidado é manter a melhoria pequena e no mesmo assunto do PR, pra não inchar a revisão.",
+    short_answer: "Melhore um pouco todo arquivo que tocar (nome, função extraída, código morto). Risco baixo, entra com trabalho já revisado, melhora onde há atividade. Big refactor é adiado e incha.",
+    explanation:
+      "Pergunta pleno. Bom candidato menciona o cuidado de não inchar o PR e por que a big refactor costuma falhar (adiamento, conflito, revisão difícil).",
+    category: "Manutenção",
+    theme: "clean-code",
+    stack: null,
+    difficulty: "facil",
+    seniority: "pleno",
+    tags: ["refatoracao", "boy-scout-rule", "manutencao"],
+    answer_type: "flashcard",
+    estimated_time: 75,
+    follow_up_questions: [],
+    related_questions: ["clean-dry-limite"],
+  },
+  {
+    id: "clean-flags-booleanas",
+    slug: "clean-flags-booleanas",
+    title: "Cenário: a função com três parâmetros booleanos",
+    question:
+      "Você encontra `gerarRelatorio(dados, true, false, true)`. O que há de errado com parâmetros booleanos assim e como você melhora?",
+    expected_answer:
+      "Problemas: o call site é ilegível (o que é `true, false, true`?), é fácil trocar a ordem sem o compilador reclamar, e cada booleano quase sempre significa que a função tem dois comportamentos — três booleanos, até oito. Melhorias, da mais leve à mais estrutural: (1) um objeto de opções nomeadas (`{ incluirGraficos: true, comprimir: false, enviarEmail: true }`) — resolve legibilidade e ordem; (2) se os flags disparam caminhos bem diferentes, quebrar em funções com nome próprio (`gerarRelatorioComGraficos`, `gerarRelatorioResumido`); (3) se representam um modo, um enum/união de tipos em vez de vários bool. O objetivo é que a chamada se leia como uma frase e estados inválidos fiquem difíceis de expressar.",
+    short_answer: "Booleanos posicionais são ilegíveis e trocáveis, e sinalizam múltiplos comportamentos. Troque por objeto de opções nomeadas, funções separadas, ou um enum de modo.",
+    explanation:
+      "Cenário pleno. Boa resposta oferece um espectro de soluções (options object → split → enum) em vez de só 'usa um objeto'.",
+    category: "Funções",
+    theme: "clean-code",
+    stack: null,
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["parametros", "flags-booleanas", "api-design"],
+    answer_type: "scenario",
+    estimated_time: 180,
+    follow_up_questions: [],
+    related_questions: ["clean-funcao-pequena"],
+  },
+  {
+    id: "clean-erro-vs-fluxo",
+    slug: "clean-erro-vs-fluxo",
+    title: "Guard clauses x aninhamento profundo de if",
+    question:
+      "Por que 'return cedo' com guard clauses costuma ler melhor do que um `if` grande aninhado que envolve o corpo inteiro da função?",
+    expected_answer:
+      "Guard clauses tratam os casos de saída (entrada inválida, sem permissão, lista vazia) logo no início e retornam, deixando o resto da função no caminho feliz, sem indentação. O `if` que envolve tudo empurra o corpo pra dentro de vários níveis, obriga o leitor a manter na cabeça as condições até o `else` lá embaixo, e faz o caso de erro (o `else`) ficar longe da condição que o causou. Com guards, cada pré-condição fica ao lado do seu tratamento, o nível de indentação fica plano, e o fluxo principal se lê de cima a baixo. O cuidado é não espalhar `return` no meio de lógica complexa — guards são pra pré-condições no topo.",
+    short_answer: "Guards tratam saídas no topo e retornam, deixando o caminho feliz plano e legível. O if aninhado empurra o corpo pra dentro e afasta o erro da condição que o causou.",
+    explanation:
+      "Pergunta júnior/pleno. Sinal bom: notar que guards são pra pré-condições no topo, não pra espalhar return no meio da lógica.",
+    category: "Legibilidade",
+    theme: "clean-code",
+    stack: null,
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["guard-clauses", "aninhamento", "legibilidade"],
+    answer_type: "open_text",
+    estimated_time: 150,
+    follow_up_questions: [],
+    related_questions: ["clean-funcao-pequena"],
+  },
+
+  // ---------- Design de APIs ----------
+  {
+    id: "api-recursos-verbos",
+    slug: "api-recursos-verbos",
+    title: "Modelar recursos e escolher o verbo HTTP",
+    question:
+      "Como você modela os endpoints de uma API REST em termos de recursos e verbos, e o que fazer com uma operação que não é um CRUD óbvio (ex: 'publicar um artigo')?",
+    expected_answer:
+      "O caminho identifica um recurso (substantivo, plural): `/artigos`, `/artigos/42`, `/artigos/42/comentarios`. O verbo diz a ação: GET (ler, sem efeito), POST (criar sob a coleção), PUT (substituir o recurso inteiro), PATCH (atualizar parcial), DELETE (remover). Pra ações que não mapeiam num CRUD, duas saídas boas: (1) modelar a ação como um sub-recurso de estado — `PUT /artigos/42/publicacao` ou `POST /artigos/42/publicacao`; (2) tratar como transição e expor o campo de status via PATCH (`PATCH /artigos/42 { status: 'publicado' }`) se as regras permitirem. Evite verbos no caminho (`/artigos/42/publicar`) como reflexo, mas reconheça que pra ações genuinamente RPC-like (`/busca`, `/relatorios:gerar`) forçar REST puro piora a API.",
+    short_answer: "Caminho = recurso (substantivo plural), método = ação (GET/POST/PUT/PATCH/DELETE). Ação não-CRUD: modele como sub-recurso de estado ou PATCH no status; evite verbo no path por reflexo.",
+    explanation:
+      "Pergunta pleno. Resposta forte não é dogmática: reconhece que algumas operações são RPC e que forçar REST puro nelas piora a API.",
+    category: "Modelagem",
+    theme: "apis",
+    stack: null,
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["rest", "recursos", "verbos-http"],
+    answer_type: "open_text",
+    estimated_time: 220,
+    follow_up_questions: ["api-status-codes-corretos"],
+    related_questions: ["be-metodos-http", "be-rest-vs-graphql"],
+  },
+  {
+    id: "api-status-codes-corretos",
+    slug: "api-status-codes-corretos",
+    title: "Status codes que dizem a verdade",
+    question:
+      "Por que devolver 200 com `{ \"error\": ... }` no corpo é um problema, e como você escolhe entre 400, 401, 403, 404, 409 e 422?",
+    expected_answer:
+      "200 com erro no corpo quebra tudo que depende do status: caches, proxies, clientes HTTP, monitoramento — todos acham que deu certo. O status é a primeira informação e tem que ser honesto. Guia rápido: 400 (requisição malformada — JSON inválido, faltou campo obrigatório); 401 (não autenticado — sem credencial ou credencial inválida); 403 (autenticado mas sem permissão pra isso); 404 (recurso não existe — ou, às vezes, 'não existe pra você' pra não vazar); 409 (conflito de estado — criar algo que já existe, edição concorrente); 422 (sintaxe ok mas semanticamente inválido — e-mail com formato certo mas já usado, regra de negócio violada). 5xx é 'a culpa é do servidor'; nunca use 5xx pra erro de validação do cliente.",
+    short_answer: "200+erro no corpo engana caches/monitoramento. 400 malformado, 401 sem auth, 403 sem permissão, 404 não existe, 409 conflito de estado, 422 inválido semanticamente. 5xx = culpa do servidor.",
+    explanation:
+      "Pergunta pleno. O erro que reprova: usar 200 pra tudo ou 500 pra erro de validação. Distinguir 401 x 403 e 400 x 422 é o que separa.",
+    category: "HTTP",
+    theme: "apis",
+    stack: null,
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["status-codes", "http", "erros"],
+    answer_type: "multiple_choice",
+    estimated_time: 100,
+    options: [
+      { id: "a", label: "Sempre 200; o cliente lê o campo `error` do corpo pra saber o que houve", correct: false },
+      { id: "b", label: "O status precisa ser honesto: 401 sem auth, 403 sem permissão, 404 inexistente, 409 conflito, 422 inválido semanticamente; 5xx só pra falha do servidor", correct: true },
+      { id: "c", label: "400 e 500 cobrem todos os casos; os outros códigos são opcionais", correct: false },
+      { id: "d", label: "403 e 401 são intercambiáveis", correct: false },
+    ],
+    follow_up_questions: ["api-versionamento"],
+    related_questions: ["be-status-codes"],
+  },
+  {
+    id: "api-versionamento",
+    slug: "api-versionamento",
+    title: "Versionar uma API sem quebrar cliente",
+    question:
+      "Quais as estratégias de versionamento de API e o que conta como mudança que quebra (breaking change)?",
+    expected_answer:
+      "Estratégias: versão no caminho (`/v1/...`, `/v2/...`) — visível, simples de rotear, mas duplica superfície; header (`Accept: application/vnd.api.v2+json`) — limpo mas menos óbvio e mais difícil de testar no navegador; parâmetro de query — desencorajado. Quebra o cliente: remover ou renomear um campo/endpoint, mudar o tipo de um campo, tornar opcional um campo que era garantido na resposta, tornar obrigatório um parâmetro que era opcional, mudar o significado/semântica de um valor, mudar códigos de status. Não quebra (evolução aditiva): adicionar campo novo na resposta, adicionar endpoint, adicionar parâmetro opcional. A prática saudável é evoluir de forma aditiva e só criar v2 quando uma quebra é inevitável, mantendo v1 por um período de depreciação anunciado.",
+    short_answer: "Versão no path (visível) ou header (limpo). Quebra: remover/renomear campo, mudar tipo/semântica, exigir novo parâmetro. Não quebra: adicionar campo/endpoint/param opcional. Evolua aditivo.",
+    explanation:
+      "Pergunta pleno/sênior. Sinal forte: listar o que NÃO quebra (evolução aditiva) e defender só versionar quando a quebra é inevitável, com janela de depreciação.",
+    category: "Evolução",
+    theme: "apis",
+    stack: null,
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["versionamento", "breaking-change", "compatibilidade"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: ["api-paginacao"],
+    related_questions: ["devops-blue-green-canary"],
+  },
+  {
+    id: "api-paginacao",
+    slug: "api-paginacao",
+    title: "Paginação offset x cursor",
+    question:
+      "Quais as diferenças entre paginação por offset (`?page=3&size=20`) e por cursor (`?after=<token>`), e quando cada uma é a escolha certa?",
+    expected_answer:
+      "Offset: pula N linhas e pega as próximas M. Simples, permite 'ir pra página 47' e mostrar total de páginas. Problemas: fica lento em offsets grandes (o banco ainda varre as linhas puladas) e é instável se dados são inseridos/removidos entre requisições — itens repetem ou somem ('page drift'). Cursor (keyset): o token codifica a posição da última linha vista (ex: `created_at,id`), e a próxima página é `WHERE (created_at, id) < (...)`. Rápido em qualquer profundidade (usa índice) e estável sob escrita concorrente. Custo: não dá pra saltar pra uma página arbitrária nem mostrar 'página X de Y' facilmente. Regra: feeds e listas grandes/infinite-scroll → cursor; tabelas administrativas pequenas onde 'ir pra página N' importa → offset é aceitável.",
+    short_answer: "Offset: simples, permite pular pra página N, mas lento em profundidade e instável sob escrita. Cursor: rápido e estável (usa índice), mas sem salto pra página arbitrária. Feed → cursor.",
+    explanation:
+      "Pergunta pleno/sênior. Termos que indicam experiência: 'keyset pagination', 'page drift', e o trade-off de não poder saltar de página com cursor.",
+    category: "Modelagem",
+    theme: "apis",
+    stack: null,
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["paginacao", "cursor", "offset", "performance"],
+    answer_type: "open_text",
+    estimated_time: 260,
+    follow_up_questions: [],
+    related_questions: ["sql-indices-quando-usar"],
+  },
+  {
+    id: "api-idempotencia-chave",
+    slug: "api-idempotencia-chave",
+    title: "Idempotency-Key num POST",
+    question:
+      "Um POST que cria um pagamento pode ser reenviado (timeout, retry do cliente). Como uma chave de idempotência resolve o risco de cobrar duas vezes?",
+    expected_answer:
+      "O cliente gera um identificador único por operação (UUID) e o envia num header `Idempotency-Key`. O servidor, ao receber, checa um armazenamento (com TTL) por essa chave: se é a primeira vez, processa a operação, guarda o resultado associado à chave e responde; se a chave já existe, devolve o resultado guardado sem reprocessar. Assim, um retry do mesmo request produz a mesma resposta e um único pagamento. Detalhes que a resposta forte cita: a escrita da chave + operação precisa ser atômica (transação ou lock) pra evitar corrida entre dois retries simultâneos; a chave é por operação lógica, não por sessão; e há uma janela de expiração. GET/PUT/DELETE já são idempotentes por definição HTTP; o problema é específico de POST.",
+    short_answer: "Cliente manda `Idempotency-Key` única; servidor processa uma vez, guarda o resultado pela chave e devolve o mesmo resultado em retries. Escrita chave+operação tem que ser atômica.",
+    explanation:
+      "Pergunta sênior. Sinal de quem já implementou: mencionar a atomicidade entre gravar a chave e executar a operação (senão dois retries simultâneos furam).",
+    category: "Confiabilidade",
+    theme: "apis",
+    stack: null,
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["idempotencia", "idempotency-key", "retry", "pagamentos"],
+    answer_type: "scenario",
+    estimated_time: 300,
+    follow_up_questions: [],
+    related_questions: ["be-api-idempotencia", "arq-consistencia-eventual"],
+  },
+  {
+    id: "api-formato-erro",
+    slug: "api-formato-erro",
+    title: "Um formato de erro consistente",
+    question:
+      "Como deve ser o corpo de uma resposta de erro de API pra ser útil ao cliente, e o que evitar?",
+    expected_answer:
+      "Um formato único pra toda a API, com: um código de erro estável e legível por máquina (`\"code\": \"saldo_insuficiente\"`) que o cliente pode ramificar sem parsear texto; uma mensagem humana curta pra log/debug (não pra mostrar cru ao usuário final); e, quando aplicável, detalhes estruturados por campo (`\"fields\": { \"email\": \"já cadastrado\" }`) pra formulários. Opcionalmente um `traceId` pra correlacionar com os logs do servidor. Evitar: mensagens diferentes pro mesmo erro dependendo do endpoint; vazar stack trace ou SQL em produção; devolver só um texto livre sem código; e usar a mensagem humana como contrato (ela vai mudar). RFC 7807 (`application/problem+json`) é um ponto de partida pronto.",
+    short_answer: "Formato único: `code` estável pra máquina, `message` humana pra debug, `fields` por campo quando for validação, opcional `traceId`. Não vaze stack/SQL; não use a mensagem como contrato.",
+    explanation:
+      "Pergunta pleno. Bom candidato separa 'código estável pra máquina' de 'mensagem que pode mudar', e cita não vazar internals. RFC 7807 é bônus.",
+    category: "Confiabilidade",
+    theme: "apis",
+    stack: null,
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["erros", "contrato", "rfc7807"],
+    answer_type: "open_text",
+    estimated_time: 200,
+    follow_up_questions: [],
+    related_questions: ["api-status-codes-corretos"],
+  },
+  {
+    id: "api-rest-vs-rpc",
+    slug: "api-rest-vs-rpc",
+    title: "REST é um espectro, não um checklist",
+    question:
+      "O que significa dizer que 'REST na prática é um espectro'? Onde ficam APIs reais nesse espectro?",
+    expected_answer:
+      "O modelo de maturidade de Richardson descreve níveis: nível 0 é um único endpoint estilo RPC sobre HTTP; nível 1 introduz recursos (URLs distintas por entidade); nível 2 usa os verbos HTTP e status codes corretamente; nível 3 adiciona HATEOAS (a resposta traz links pras próximas ações possíveis). A maioria das APIs 'REST' do mundo real vive no nível 2 — recursos + verbos + status — e quase nenhuma faz HATEOAS de verdade, porque o custo pro cliente raramente compensa. Chamar isso de 'não é REST de verdade' é pedantismo sem valor prático. O que importa é consistência interna e previsibilidade, não pontuar num checklist acadêmico.",
+    short_answer: "Modelo de Richardson: nível 0 (RPC) → 1 (recursos) → 2 (verbos+status) → 3 (HATEOAS). APIs reais vivem no nível 2; HATEOAS quase ninguém faz. Consistência importa mais que o checklist.",
+    explanation:
+      "Pergunta sênior. Sinal de maturidade: citar o modelo de Richardson e reconhecer que HATEOAS raramente compensa, sem virar purista.",
+    category: "Modelagem",
+    theme: "apis",
+    stack: null,
+    difficulty: "medio",
+    seniority: "senior",
+    tags: ["rest", "richardson", "hateoas"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: [],
+    related_questions: ["api-recursos-verbos", "be-rest-vs-graphql"],
+  },
+
+  // ---------- Angular (stack) ----------
+  {
+    id: "ng-change-detection",
+    slug: "ng-change-detection",
+    title: "Change detection: Default x OnPush",
+    question:
+      "Como a change detection do Angular funciona por padrão, e o que muda ao marcar um componente como `OnPush`?",
+    expected_answer:
+      "Por padrão, o Angular usa Zone.js pra interceptar operações assíncronas (eventos, timers, XHR) e, depois de cada uma, roda a change detection na árvore inteira de componentes, comparando bindings pra atualizar o DOM. `ChangeDetectionStrategy.OnPush` diz ao Angular pra checar aquele componente (e descendentes) só quando: uma `@Input` muda por referência, um evento parte do próprio componente, um Observable ligado por `async` pipe emite, ou você chama `markForCheck()` manualmente. Isso corta trabalho em árvores grandes, ao custo de exigir dados imutáveis (trocar a referência, não mutar) e disciplina. A direção nova do Angular (signals) torna a reatividade granular e reduz a dependência de Zone.js.",
+    short_answer: "Default: Zone.js dispara CD na árvore toda após qualquer async. OnPush: só checa quando @Input muda por referência, evento próprio, async pipe ou markForCheck — exige imutabilidade.",
+    explanation:
+      "Pergunta pleno de Angular. Sinal de domínio: citar as condições exatas de re-check do OnPush e a exigência de imutabilidade; mencionar signals é bônus.",
+    category: "Runtime do framework",
+    theme: "frontend",
+    stack: "angular",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["change-detection", "onpush", "zone.js"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: ["ng-rxjs-unsubscribe"],
+    related_questions: ["fe-performance-render"],
+  },
+  {
+    id: "ng-rxjs-unsubscribe",
+    slug: "ng-rxjs-unsubscribe",
+    title: "Memory leak de subscription no RxJS",
+    question:
+      "Por que uma subscription de Observable não gerenciada vira memory leak num componente Angular, e quais as formas idiomáticas de evitar?",
+    expected_answer:
+      "Se você chama `.subscribe()` e o Observable é de vida longa (um store, um event stream, `interval`), o callback mantém referências ao componente vivo mesmo depois dele ser destruído — o garbage collector não recolhe, e a lógica continua rodando. Formas de evitar: preferir o `async` pipe no template, que se inscreve e cancela sozinho no ciclo de vida; `takeUntilDestroyed()` (Angular moderno) ou `takeUntil(this.destroy$)` com um Subject emitido no `ngOnDestroy`; ou guardar as subscriptions e chamar `unsubscribe()` no `ngOnDestroy`. Observables que completam sozinhos (`HttpClient` faz uma emissão e completa) não vazam, mas confiar nisso caso a caso é frágil — a regra é gerenciar sempre.",
+    short_answer: "Subscription de Observable longevo segura o componente destruído vivo. Evite com async pipe, takeUntilDestroyed/takeUntil(destroy$), ou unsubscribe no ngOnDestroy.",
+    explanation:
+      "Pergunta pleno. Resposta forte prefere `async` pipe e `takeUntilDestroyed`, e sabe que HTTP completa sozinho mas não convém depender disso.",
+    category: "RxJS",
+    theme: "frontend",
+    stack: "angular",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["rxjs", "memory-leak", "lifecycle"],
+    answer_type: "open_text",
+    estimated_time: 220,
+    follow_up_questions: [],
+    related_questions: ["fe-hooks-useeffect-deps"],
+  },
+  {
+    id: "ng-di-hierarquica",
+    slug: "ng-di-hierarquica",
+    title: "Injeção de dependência hierárquica no Angular",
+    question:
+      "Como o sistema de injeção de dependência do Angular decide qual instância de um serviço entregar, e o que `providedIn: 'root'` faz?",
+    expected_answer:
+      "O Angular tem uma hierarquia de injectors que espelha a árvore de componentes, com o root injector no topo. Quando um componente pede um serviço, o Angular sobe a hierarquia até achar um provider pra aquele token — a primeira ocorrência ganha, e todos os que compartilham esse injector compartilham a instância. `providedIn: 'root'` registra o serviço no root injector: uma única instância pra app toda (singleton) e, de quebra, tree-shakeável (se ninguém injeta, some do bundle). Prover no `providers` de um componente cria uma instância nova por instância daquele componente e seus filhos — útil pra estado com escopo (um form, um wizard). O erro comum é declarar o mesmo serviço em vários lugares sem querer e acabar com instâncias separadas.",
+    short_answer: "Injectors hierárquicos espelham a árvore de componentes; o Angular sobe até achar o provider. `providedIn: 'root'` = singleton na app toda e tree-shakeável.",
+    explanation:
+      "Pergunta pleno. Sinal bom: entender que prover num componente cria instância por componente (útil pra escopo) e o risco de duplicar sem querer.",
+    category: "Injeção de dependência",
+    theme: "frontend",
+    stack: "angular",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["dependency-injection", "injectors", "providedin"],
+    answer_type: "multiple_choice",
+    estimated_time: 100,
+    options: [
+      { id: "a", label: "O Angular sempre cria uma instância nova do serviço por componente que o injeta", correct: false },
+      { id: "b", label: "Injectors hierárquicos: o Angular sobe a árvore até achar um provider; `providedIn: 'root'` dá um singleton tree-shakeável pra app toda", correct: true },
+      { id: "c", label: "Todos os serviços são globais e sempre singletons, sem exceção", correct: false },
+      { id: "d", label: "`providedIn: 'root'` cria uma instância por rota", correct: false },
+    ],
+    follow_up_questions: [],
+    related_questions: ["oo-injecao-dependencia"],
+  },
+
+  // ---------- Vue (stack) ----------
+  {
+    id: "vue-ref-vs-reactive",
+    slug: "vue-ref-vs-reactive",
+    title: "`ref` x `reactive` no Vue 3",
+    question:
+      "Qual a diferença entre `ref` e `reactive` no Vue 3, e por que `ref` precisa de `.value`?",
+    expected_answer:
+      "`reactive(obj)` embrulha um objeto num Proxy que rastreia acesso e mutação das propriedades — funciona só com objetos/arrays e você perde a reatividade se desestruturar ou reatribuir a variável inteira. `ref(valor)` cria um objeto `{ value }` reativo que funciona com qualquer tipo, inclusive primitivos (número, string, boolean) — daí o `.value` pra ler/escrever no script (o template desembrulha automaticamente). Regra prática comum: `ref` pra valores individuais e quando você precisa reatribuir; `reactive` pra um agrupamento de estado relacionado que fica no mesmo objeto. Muitos times padronizam em `ref` pra tudo pra evitar as pegadinhas de desestruturação do `reactive`.",
+    short_answer: "`reactive`: Proxy sobre objeto, quebra se desestruturar/reatribuir. `ref`: caixa `{ value }` reativa que serve pra primitivo também (daí `.value`; template desembrulha).",
+    explanation:
+      "Pergunta pleno de Vue. Sinal bom: citar a perda de reatividade ao desestruturar `reactive` como o motivo de muita gente padronizar em `ref`.",
+    category: "Reatividade",
+    theme: "frontend",
+    stack: "vue",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["ref", "reactive", "composition-api"],
+    answer_type: "open_text",
+    estimated_time: 200,
+    follow_up_questions: ["vue-computed-vs-watch"],
+    related_questions: ["fe-performance-render"],
+  },
+  {
+    id: "vue-computed-vs-watch",
+    slug: "vue-computed-vs-watch",
+    title: "`computed` x `watch`",
+    question:
+      "Quando você usa `computed` e quando `watch` no Vue? Dê um exemplo de uso errado de cada.",
+    expected_answer:
+      "`computed` é pra derivar um valor de outros valores reativos, de forma pura e com cache — recalcula só quando uma dependência muda, e você usa o resultado no template ou em outra lógica (ex: `nomeCompleto` a partir de `nome` e `sobrenome`; lista filtrada). `watch` é pra reagir a uma mudança executando um efeito colateral — chamar uma API quando o id da rota muda, salvar no localStorage, disparar uma animação. Uso errado de `computed`: colocar efeito colateral (fazer fetch dentro do getter) — quebra o cache e a previsibilidade. Uso errado de `watch`: observar A pra setar B que é pura função de A — isso é um `computed`, e o `watch` fica mais verboso, sem cache e propenso a laço.",
+    short_answer: "`computed`: derivar valor puro com cache (usa no template). `watch`: efeito colateral em resposta a mudança (fetch, salvar). Fetch no computed e 'watch pra derivar' são os erros.",
+    explanation:
+      "Pergunta pleno. O antipadrão a ouvir reconhecer: usar `watch` pra manter um valor derivado que deveria ser `computed`.",
+    category: "Reatividade",
+    theme: "frontend",
+    stack: "vue",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["computed", "watch", "reatividade"],
+    answer_type: "multiple_choice",
+    estimated_time: 90,
+    options: [
+      { id: "a", label: "`computed` e `watch` fazem a mesma coisa; use o que preferir", correct: false },
+      { id: "b", label: "`computed` deriva um valor puro com cache; `watch` roda efeito colateral quando algo muda. Derivar valor com `watch` é antipadrão", correct: true },
+      { id: "c", label: "`watch` é sempre melhor porque é mais explícito", correct: false },
+      { id: "d", label: "`computed` deve ser usado para chamadas de API", correct: false },
+    ],
+    follow_up_questions: [],
+    related_questions: ["vue-ref-vs-reactive"],
+  },
+  {
+    id: "vue-composition-vs-options",
+    slug: "vue-composition-vs-options",
+    title: "O que a Composition API resolve",
+    question:
+      "Que problema da Options API a Composition API do Vue 3 tenta resolver?",
+    expected_answer:
+      "Na Options API, a lógica de uma mesma feature fica espalhada por seções (`data`, `methods`, `computed`, `watch`, hooks de ciclo de vida). Num componente grande, entender 'como a busca funciona' exige pular entre cinco lugares, e reutilizar essa lógica entre componentes dependia de mixins (que têm colisão de nome e origem obscura de propriedades). A Composition API deixa você agrupar toda a lógica de uma feature junta num `setup()` (ou `<script setup>`) e extraí-la num 'composable' — uma função `useBusca()` que retorna estado e métodos reativos, reutilizável e com tipos claros. O custo é menos estrutura imposta: em componentes pequenos, a Options API pode ser mais direta.",
+    short_answer: "Options API espalha a lógica de uma feature por data/methods/computed/watch e depende de mixins pra reuso. Composition API agrupa por feature e extrai em composables reutilizáveis.",
+    explanation:
+      "Pergunta pleno. Termo-chave: 'composable'. Bom candidato cita o problema dos mixins (colisão, origem obscura) como o que os composables resolvem.",
+    category: "Composition API",
+    theme: "frontend",
+    stack: "vue",
+    difficulty: "facil",
+    seniority: "pleno",
+    tags: ["composition-api", "options-api", "composables"],
+    answer_type: "flashcard",
+    estimated_time: 75,
+    follow_up_questions: [],
+    related_questions: ["vue-ref-vs-reactive"],
+  },
+
+  // ---------- Svelte (stack) ----------
+  {
+    id: "svelte-compilador",
+    slug: "svelte-compilador",
+    title: "Svelte é compilador, não runtime de virtual DOM",
+    question:
+      "O que significa dizer que o Svelte é um compilador, e como isso difere de React/Vue em runtime e tamanho de bundle?",
+    expected_answer:
+      "React e Vue enviam um runtime pro navegador que, em cada atualização, constrói uma árvore virtual, faz diff com a anterior e aplica as diferenças no DOM. O Svelte faz esse trabalho em build time: o compilador analisa o componente e gera JavaScript imperativo que atualiza exatamente os nós do DOM que dependem de cada pedaço de estado — sem virtual DOM, sem diff em runtime. Consequências: bundle menor (não carrega a lib de reconciliação; para apps pequenos/médios a diferença é real), atualizações potencialmente mais diretas, e menos abstração entre o que você escreve e o que roda. Custo: a 'mágica' acontece no compilador (a reatividade por atribuição no Svelte 3-4, runes no 5), o que pode surpreender quem espera JS puro.",
+    short_answer: "Svelte gera JS imperativo em build time que toca só os nós que dependem de cada estado — sem virtual DOM nem diff em runtime. Bundle menor, menos abstração; a mágica está no compilador.",
+    explanation:
+      "Pergunta pleno de Svelte. Sinal de entendimento: contrastar com o diff de virtual DOM em runtime e situar o ganho de bundle em apps pequenas/médias.",
+    category: "Modelo do framework",
+    theme: "frontend",
+    stack: "svelte",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["compilador", "virtual-dom", "bundle-size"],
+    answer_type: "open_text",
+    estimated_time: 200,
+    follow_up_questions: ["svelte-reatividade"],
+    related_questions: ["fe-virtual-dom"],
+  },
+  {
+    id: "svelte-reatividade",
+    slug: "svelte-reatividade",
+    title: "Reatividade no Svelte: atribuição e runes",
+    question:
+      "Como a reatividade funciona no Svelte, e por que `array.push(x)` sozinho pode não atualizar a UI no Svelte 3/4?",
+    expected_answer:
+      "No Svelte 3/4, o compilador torna reativa a atribuição a variáveis de nível de componente: `count += 1` gera código que agenda a atualização. `array.push(x)` muta o array mas não faz uma atribuição à variável `array`, então o compilador não vê um ponto de invalidação — o idioma é `array = [...array, x]` ou `array.push(x); array = array`. Blocos reativos (`$: dobro = count * 2`) recalculam quando dependências mudam. O Svelte 5 troca esse modelo por 'runes' (`$state`, `$derived`, `$effect`) — sinais explícitos que também funcionam fora de componentes e removem a pegadinha do push, ao custo de uma sintaxe nova.",
+    short_answer: "Svelte 3/4: só a ATRIBUIÇÃO a variável de componente é reativa, então `push` sozinho não invalida (`arr = [...arr, x]`). Svelte 5: runes (`$state`/`$derived`) explícitas.",
+    explanation:
+      "Pergunta pleno. A pegadinha do `push` é o teste clássico. Saber que o Svelte 5 muda pra runes mostra que a pessoa acompanha.",
+    category: "Reatividade",
+    theme: "frontend",
+    stack: "svelte",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["reatividade", "runes", "svelte5"],
+    answer_type: "multiple_choice",
+    estimated_time: 90,
+    options: [
+      { id: "a", label: "Qualquer mutação de objeto ou array atualiza a UI automaticamente no Svelte 3/4", correct: false },
+      { id: "b", label: "No Svelte 3/4 só a atribuição a uma variável de componente dispara atualização, então `push` sozinho não basta; o Svelte 5 usa runes explícitas", correct: true },
+      { id: "c", label: "Svelte usa o mesmo virtual DOM do React para detectar mudanças", correct: false },
+      { id: "d", label: "Reatividade no Svelte exige chamar `setState` como no React", correct: false },
+    ],
+    follow_up_questions: [],
+    related_questions: ["svelte-compilador"],
+  },
+  {
+    id: "svelte-stores",
+    slug: "svelte-stores",
+    title: "Stores do Svelte e o `$`",
+    question:
+      "O que é um store no Svelte e o que o prefixo `$` faz num componente?",
+    expected_answer:
+      "Um store é qualquer objeto com um método `subscribe` (o `writable`/`readable`/`derived` do Svelte são implementações prontas) — serve pra estado compartilhado entre componentes que não têm relação pai-filho. Dentro de um componente, prefixar o store com `$` (`$contador`) faz o compilador: se inscrever no store automaticamente, ler o valor atual, re-renderizar quando ele emitir, e cancelar a inscrição quando o componente é destruído — tudo sem boilerplate. Fora de componente, você usa `store.subscribe()`/`store.set()` na mão. `derived` cria um store calculado a partir de outros, análogo a um `computed`.",
+    short_answer: "Store = objeto com `subscribe` pra estado compartilhado. `$store` num componente auto-inscreve, lê o valor, re-renderiza e cancela a inscrição ao destruir.",
+    explanation:
+      "Pergunta júnior/pleno de Svelte. Sinal bom: saber que `$` cuida do unsubscribe automático (contraste com o leak de RxJS no Angular).",
+    category: "Estado",
+    theme: "frontend",
+    stack: "svelte",
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["stores", "estado-compartilhado"],
+    answer_type: "flashcard",
+    estimated_time: 60,
+    follow_up_questions: [],
+    related_questions: ["svelte-reatividade"],
+  },
+
+  // ---------- Flutter / Dart (stack) ----------
+  {
+    id: "flutter-stateless-stateful",
+    slug: "flutter-stateless-stateful",
+    title: "StatelessWidget x StatefulWidget",
+    question:
+      "Qual a diferença entre `StatelessWidget` e `StatefulWidget` no Flutter, e o que `setState` realmente faz?",
+    expected_answer:
+      "`StatelessWidget` descreve UI que depende só da configuração que recebe (seus parâmetros/props) e do contexto — não guarda estado mutável; quando os pais mudam, ele é reconstruído do zero. `StatefulWidget` tem um objeto `State` associado que persiste entre reconstruções e guarda dados mutáveis (um contador, o texto de um campo, se um painel está aberto). `setState(fn)` faz duas coisas: executa `fn` (onde você muta os campos do State) e marca aquele elemento como 'sujo', agendando um rebuild do `build()` daquele widget na próxima frame. Ele NÃO reconstrói o app todo — só a subárvore daquele widget. Chamar `setState` sem mudar nada, ou mutar o estado sem `setState`, são os dois erros comuns.",
+    short_answer: "Stateless: só config, reconstrói do zero. Stateful: objeto State persiste dados mutáveis. `setState(fn)` roda fn e agenda rebuild da subárvore daquele widget (não do app).",
+    explanation:
+      "Pergunta júnior/pleno de Flutter. Sinal bom: 'setState reconstrói só a subárvore' e reconhecer mutar-sem-setState como bug.",
+    category: "Widgets e estado",
+    theme: "frontend",
+    stack: "flutter",
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["widgets", "setstate", "state"],
+    answer_type: "open_text",
+    estimated_time: 180,
+    follow_up_questions: ["flutter-build-context"],
+    related_questions: ["fe-virtual-dom"],
+  },
+  {
+    id: "flutter-build-context",
+    slug: "flutter-build-context",
+    title: "O que é o BuildContext",
+    question:
+      "O que é o `BuildContext` no Flutter e por que usar um context 'errado' causa bugs (ex: mostrar um SnackBar ou abrir um dialog)?",
+    expected_answer:
+      "O `BuildContext` é a referência de um widget à sua posição na árvore de elementos — é por ele que você sobe a árvore pra achar ancestrais (`Theme.of(context)`, `Navigator.of(context)`, `Scaffold.of(context)`). Se você usa um context que está acima do widget que provê o que você precisa, o lookup falha ou pega o ancestral errado: o caso clássico é chamar `ScaffoldMessenger.of(context)` com o context do próprio `build` que criou o `Scaffold`, em vez de um `Builder`/context filho — não acha o Scaffold. Outro: guardar um context e usá-lo depois de `await`, quando o widget pode já ter sido desmontado (`if (!context.mounted) return;`). O context é sempre 'daquele ponto da árvore', não global.",
+    short_answer: "BuildContext é a posição do widget na árvore; `.of(context)` sobe a árvore procurando ancestral. Context acima do provedor, ou usado após await sem checar `mounted`, quebra o lookup.",
+    explanation:
+      "Pergunta pleno de Flutter. Sinais de experiência: o caso do Scaffold/Builder e o `context.mounted` após await.",
+    category: "Widgets e estado",
+    theme: "frontend",
+    stack: "flutter",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["buildcontext", "arvore-de-widgets"],
+    answer_type: "open_text",
+    estimated_time: 220,
+    follow_up_questions: ["flutter-gerencia-estado"],
+    related_questions: ["flutter-stateless-stateful"],
+  },
+  {
+    id: "flutter-gerencia-estado",
+    slug: "flutter-gerencia-estado",
+    title: "Escolher uma abordagem de gerência de estado",
+    question:
+      "Como você escolhe entre `setState`, Provider/Riverpod e BLoC pra gerenciar estado num app Flutter?",
+    expected_answer:
+      "`setState` (estado local): estado que pertence a um widget e não é compartilhado — animação, campo de formulário, se um accordion está aberto. Simples e suficiente pra maior parte da UI. Provider/Riverpod (estado compartilhado com injeção): quando várias telas precisam do mesmo dado (usuário logado, carrinho, tema) — você expõe o estado acima na árvore e os widgets escutam só o que usam; Riverpod resolve limitações do Provider (compilação segura, sem depender de BuildContext, testável). BLoC/Cubit: quando o fluxo tem lógica de negócio e transições de estado complexas que valem ser modeladas como eventos → estados explícitos e testáveis isoladamente, geralmente em apps maiores ou com times que querem um padrão rígido. Regra: comece local, suba pra Provider/Riverpod quando compartilhar, adote BLoC quando a complexidade de fluxo justificar o boilerplate.",
+    short_answer: "setState: estado local de um widget. Provider/Riverpod: estado compartilhado entre telas. BLoC: fluxos com lógica e transições complexas. Comece local, suba conforme compartilha/complica.",
+    explanation:
+      "Pergunta pleno/sênior. O bom sinal é o critério progressivo (local → compartilhado → complexo), não 'use sempre BLoC'.",
+    category: "Gerência de estado",
+    theme: "frontend",
+    stack: "flutter",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["state-management", "provider", "riverpod", "bloc"],
+    answer_type: "multiple_choice",
+    estimated_time: 110,
+    options: [
+      { id: "a", label: "BLoC é sempre a resposta certa; as outras são gambiarra", correct: false },
+      { id: "b", label: "setState pra estado local, Provider/Riverpod pra estado compartilhado entre telas, BLoC pra fluxos com lógica e transições complexas", correct: true },
+      { id: "c", label: "setState não deve ser usado em nenhum app de produção", correct: false },
+      { id: "d", label: "A escolha não importa; todas têm exatamente o mesmo custo e benefício", correct: false },
+    ],
+    follow_up_questions: [],
+    related_questions: ["flutter-build-context"],
+  },
+
+  // ---------- C# / .NET (stack) ----------
+  {
+    id: "cs-async-deadlock",
+    slug: "cs-async-deadlock",
+    title: "Deadlock por `.Result` / `.Wait()` em código async",
+    question:
+      "Por que chamar `.Result` ou `.Wait()` numa `Task` pode travar a aplicação, e qual é a forma correta?",
+    expected_answer:
+      "Em contextos com SynchronizationContext (UI clássica de WinForms/WPF, ou ASP.NET pré-Core), `await` por padrão volta a continuação pra aquele contexto. Se você bloqueia a thread desse contexto com `.Result`/`.Wait()` esperando a Task terminar, e a Task precisa dessa mesma thread pra rodar a continuação, os dois se esperam pra sempre — deadlock. A forma correta é `await` da Task de ponta a ponta (`async` all the way), nunca bloquear. Em bibliotecas, `ConfigureAwait(false)` diz pra continuação não voltar ao contexto capturado, reduzindo o risco. ASP.NET Core não tem SynchronizationContext, então o deadlock específico some, mas bloquear ainda desperdiça thread do pool.",
+    short_answer: "`.Result`/`.Wait()` bloqueia a thread do SynchronizationContext que a continuação do `await` precisa → os dois se esperam. Correto: `await` de ponta a ponta; `ConfigureAwait(false)` em libs.",
+    explanation:
+      "Pergunta pleno de C#. Sinal de domínio: nomear o SynchronizationContext e `ConfigureAwait(false)`, e saber que ASP.NET Core mudou esse cenário.",
+    category: "Assincronia",
+    theme: "backend",
+    stack: "csharp",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["async-await", "deadlock", "synchronizationcontext"],
+    answer_type: "open_text",
+    estimated_time: 260,
+    follow_up_questions: ["cs-struct-vs-class"],
+    related_questions: ["js-event-loop-microtask"],
+  },
+  {
+    id: "cs-struct-vs-class",
+    slug: "cs-struct-vs-class",
+    title: "Struct x class: valor x referência",
+    question:
+      "Qual a diferença entre `struct` e `class` em C#, e que armadilha surge ao passar uma struct grande ou mutá-la numa coleção?",
+    expected_answer:
+      "`class` é tipo de referência: a variável guarda um ponteiro pro objeto no heap, atribuir/passar copia a referência. `struct` é tipo de valor: a variável contém os dados, e atribuir/passar como parâmetro faz uma cópia dos bytes. Armadilhas: (1) struct grande passada por valor repetidamente copia muitos bytes — custo escondido; use `in`/`ref` ou repense se deveria ser class. (2) Mutar uma struct dentro de uma coleção (`lista[0].X = 5`) muta uma cópia temporária, não o elemento — por isso structs idiomáticas são imutáveis. (3) Boxing: guardar uma struct numa referência (`object`, interface antiga) aloca no heap e custa. Structs brilham pra valores pequenos, imutáveis e de vida curta (Point, dinheiro), onde evitam alocação.",
+    short_answer: "class = referência (copia o ponteiro); struct = valor (copia os bytes). Struct grande = cópia cara; mutar struct numa coleção muta uma cópia. Faça structs pequenas e imutáveis.",
+    explanation:
+      "Pergunta pleno de C#. Sinais de experiência: a mutação de cópia em coleção e o boxing.",
+    category: "Tipos e memória",
+    theme: "backend",
+    stack: "csharp",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["struct", "class", "value-type", "boxing"],
+    answer_type: "multiple_choice",
+    estimated_time: 100,
+    options: [
+      { id: "a", label: "struct e class são idênticos; a palavra-chave é só estilo", correct: false },
+      { id: "b", label: "class é tipo de referência; struct é tipo de valor (copiado ao atribuir/passar), então mutar struct numa coleção muta uma cópia", correct: true },
+      { id: "c", label: "struct sempre vai pro heap e class sempre pro stack", correct: false },
+      { id: "d", label: "structs não podem ter métodos", correct: false },
+    ],
+    follow_up_questions: [],
+    related_questions: ["cs-linq-lazy"],
+  },
+  {
+    id: "cs-linq-lazy",
+    slug: "cs-linq-lazy",
+    title: "LINQ é preguiçoso: avaliação diferida",
+    question:
+      "O que significa dizer que uma query LINQ (`IEnumerable`) é avaliada de forma diferida, e que bugs isso causa?",
+    expected_answer:
+      "Operadores como `Where`, `Select`, `Take` não executam na hora — eles montam uma descrição da query. A execução só acontece quando você itera o resultado: `foreach`, `ToList()`, `Count()`, `First()`. Consequências: (1) iterar a mesma query duas vezes reexecuta tudo (e pode bater no banco/IO de novo) — materialize com `ToList()` se for reutilizar. (2) Se a fonte muda entre a definição e a iteração, o resultado reflete o estado no momento da iteração, não da definição (captura de variável em closure é o caso clássico). (3) Uma exceção da query estoura no ponto de iteração, longe de onde a query foi escrita, o que confunde o debugging. Diferida é ótima pra compor e pra não trazer dados que você não vai usar, mas exige saber quando ela 'dispara'.",
+    short_answer: "A query só roda quando você itera (foreach/ToList/Count). Iterar duas vezes reexecuta; mudanças na fonte antes da iteração contam; exceção estoura longe da definição.",
+    explanation:
+      "Pergunta pleno. Bom candidato cita 'reexecuta ao iterar de novo' e 'materialize com ToList pra reusar', além do clássico da closure.",
+    category: "LINQ",
+    theme: "backend",
+    stack: "csharp",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["linq", "deferred-execution", "ienumerable"],
+    answer_type: "open_text",
+    estimated_time: 220,
+    follow_up_questions: [],
+    related_questions: ["py-lista-vs-generator"],
+  },
+
+  // ---------- Kotlin (stack) ----------
+  {
+    id: "kt-null-safety",
+    slug: "kt-null-safety",
+    title: "Null safety no sistema de tipos do Kotlin",
+    question:
+      "Como o Kotlin trata nulabilidade e por que `!!` é considerado um code smell?",
+    expected_answer:
+      "No Kotlin, `String` nunca é nulo; se pode ser, o tipo é `String?`, e o compilador te obriga a lidar com isso antes de acessar membros — via `?.` (safe call, retorna null se o receptor for null), `?:` (Elvis, valor padrão), `let` com smart cast, ou uma checagem que o compilador entende. O `!!` (not-null assertion) diz 'confie em mim, não é null' e lança `NullPointerException` se estiver errado — ele joga fora a garantia que o sistema de tipos daria e recria exatamente o problema que o Kotlin quer eliminar. Uso legítimo é raro (interop com Java onde você tem certeza por contrato externo). Preferir `?.`/`?:`/checagem, ou repensar por que o valor é nulável ali.",
+    short_answer: "Tipo nulável é explícito (`String?`) e o compilador força tratar antes de usar (`?.`, `?:`, smart cast). `!!` descarta essa garantia e relança NPE — é o antipadrão.",
+    explanation:
+      "Pergunta pleno de Kotlin. Sinal bom: reconhecer que `!!` recria o NPE que o sistema de tipos evitaria e que seu uso legítimo é quase só interop com Java.",
+    category: "Sistema de tipos",
+    theme: "backend",
+    stack: "kotlin",
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["null-safety", "nullable", "smart-cast"],
+    answer_type: "multiple_choice",
+    estimated_time: 90,
+    options: [
+      { id: "a", label: "Kotlin não tem null; `null` simplesmente não existe na linguagem", correct: false },
+      { id: "b", label: "Tipos nuláveis são explícitos (`T?`) e o compilador força tratá-los; `!!` descarta essa proteção e relança NPE, por isso é code smell", correct: true },
+      { id: "c", label: "`!!` é a forma recomendada de acessar valores nuláveis", correct: false },
+      { id: "d", label: "`?.` e `!!` fazem exatamente a mesma coisa", correct: false },
+    ],
+    follow_up_questions: ["kt-coroutines"],
+    related_questions: ["java-checked-unchecked"],
+  },
+  {
+    id: "kt-coroutines",
+    slug: "kt-coroutines",
+    title: "Coroutines e concorrência estruturada",
+    question:
+      "O que são coroutines no Kotlin e o que 'concorrência estruturada' resolve em relação a soltar threads/callbacks à vontade?",
+    expected_answer:
+      "Coroutines são funções suspensíveis: `suspend fun` pode pausar num ponto de suspensão (`delay`, chamada de rede) e liberar a thread pra outro trabalho, retomando depois — dá código sequencial pra fluxo assíncrono, sem callback hell, e muito mais barato que uma thread por tarefa. Concorrência estruturada: toda coroutine roda dentro de um `CoroutineScope` com um ciclo de vida; quando o escopo é cancelado (a tela fechou, o request abortou), todas as coroutines filhas são canceladas junto, e o escopo só termina quando todas as filhas terminam. Isso elimina a classe de bugs de 'trabalho órfão' — corrotina/thread que continua rodando depois que ninguém precisa do resultado, vazando recurso ou escrevendo em algo já destruído.",
+    short_answer: "Coroutines: funções suspensíveis que dão código sequencial pra async, mais baratas que threads. Concorrência estruturada: filhas vivem dentro de um scope e são canceladas com ele — sem trabalho órfão.",
+    explanation:
+      "Pergunta pleno/sênior. Termo-chave: 'structured concurrency' e o problema do 'trabalho órfão' / cancelamento propagado.",
+    category: "Concorrência",
+    theme: "backend",
+    stack: "kotlin",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["coroutines", "structured-concurrency", "suspend"],
+    answer_type: "open_text",
+    estimated_time: 260,
+    follow_up_questions: [],
+    related_questions: ["go-goroutine-vs-thread"],
+  },
+  {
+    id: "kt-data-class",
+    slug: "kt-data-class",
+    title: "O que uma `data class` gera de graça",
+    question:
+      "O que o Kotlin gera automaticamente para uma `data class`, e qual o cuidado com `copy` e igualdade?",
+    expected_answer:
+      "Pra `data class Usuario(val nome: String, val idade: Int)`, o compilador gera `equals`/`hashCode` baseados nas propriedades do construtor primário, `toString` legível, `componentN()` (pra desestruturação) e `copy(...)` pra criar uma cópia alterando alguns campos. Cuidados: (1) só as propriedades do construtor primário entram em `equals`/`hashCode`/`copy` — um `val` declarado no corpo da classe fica de fora, o que pode surpreender. (2) `copy` faz cópia rasa: se um campo é uma lista mutável, a cópia compartilha a mesma lista. (3) Usar `data class` com propriedades mutáveis (`var`) como chave de mapa recria o problema de `hashCode` inconsistente. Idealmente propriedades `val` imutáveis.",
+    short_answer: "Gera equals/hashCode/toString/componentN/copy a partir das props do construtor primário. Props no corpo ficam de fora; `copy` é raso; use `val` imutável se for chave de mapa.",
+    explanation:
+      "Pergunta pleno. Sinais de experiência: 'só o construtor primário entra' e 'copy é raso'.",
+    category: "Recursos da linguagem",
+    theme: "backend",
+    stack: "kotlin",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["data-class", "copy", "equals-hashcode"],
+    answer_type: "flashcard",
+    estimated_time: 75,
+    follow_up_questions: [],
+    related_questions: ["java-equals-hashcode"],
+  },
+
+  // ---------- Rust (stack) ----------
+  {
+    id: "rust-ownership",
+    slug: "rust-ownership",
+    title: "Ownership e as regras de borrow",
+    question:
+      "Explique ownership em Rust e as regras que o borrow checker impõe sobre referências.",
+    expected_answer:
+      "Cada valor tem exatamente um dono (a variável); quando o dono sai de escopo, o valor é liberado (não há GC). Passar o valor 'move' a posse — o original deixa de ser usável — a menos que o tipo seja `Copy` (primitivos) ou você empreste uma referência. Regras de borrow, checadas em tempo de compilação: você pode ter várias referências imutáveis (`&T`) OU exatamente uma mutável (`&mut T`), nunca as duas ao mesmo tempo; e nenhuma referência pode viver mais que o valor que aponta (lifetimes). Isso elimina, sem runtime, data races e use-after-free: se dois threads pudessem mutar o mesmo dado, o compilador recusa. O custo é a curva de aprendizado e às vezes 'lutar com o borrow checker' até internalizar o modelo.",
+    short_answer: "Um dono por valor; liberado ao sair de escopo (sem GC). Borrow: N referências imutáveis XOR uma mutável, e nenhuma vive mais que o valor. Elimina data race e use-after-free em compile time.",
+    explanation:
+      "Pergunta pleno de Rust. Frase-chave: 'várias imutáveis XOR uma mutável' e 'sem runtime / em tempo de compilação'.",
+    category: "Ownership",
+    theme: "backend",
+    stack: "rust",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["ownership", "borrow-checker", "lifetimes"],
+    answer_type: "open_text",
+    estimated_time: 280,
+    follow_up_questions: ["rust-result-option"],
+    related_questions: ["go-channels-vs-mutex"],
+  },
+  {
+    id: "rust-result-option",
+    slug: "rust-result-option",
+    title: "`Result` e `Option` no lugar de null e exceção",
+    question:
+      "Como Rust trata erro e ausência de valor sem null nem exceções, e o que o operador `?` faz?",
+    expected_answer:
+      "Ausência: `Option<T>` é `Some(T)` ou `None` — não existe null, então você é obrigado pelo compilador a lidar com o caso vazio (via `match`, `if let`, `unwrap_or`, `map`). Erro: `Result<T, E>` é `Ok(T)` ou `Err(E)` — a função devolve o erro como valor, e quem chama tem que tratar ou propagar; não há exceção invisível pulando frames. O operador `?` é açúcar pra propagação: `let x = pode_falhar()?;` — se for `Ok`, extrai o valor; se for `Err`, retorna cedo daquela função com o erro (convertendo o tipo via `From` se preciso). Isso dá tratamento de erro explícito e local, com a ergonomia de não escrever `match` em cada chamada. `panic!` existe pra erros irrecuperáveis/bugs, não pra controle de fluxo.",
+    short_answer: "`Option<T>` (Some/None) substitui null; `Result<T,E>` (Ok/Err) devolve erro como valor. `?` extrai o Ok ou retorna cedo com o Err. `panic!` só pra irrecuperável.",
+    explanation:
+      "Pergunta pleno de Rust. Sinal de domínio: explicar o `?` com precisão (retorno cedo + conversão via From) e situar `panic!` fora do controle de fluxo.",
+    category: "Tratamento de erro",
+    theme: "backend",
+    stack: "rust",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["result", "option", "error-handling", "question-mark"],
+    answer_type: "multiple_choice",
+    estimated_time: 100,
+    options: [
+      { id: "a", label: "Rust usa `try/catch` como Java, só com sintaxe diferente", correct: false },
+      { id: "b", label: "`Option` cobre ausência (Some/None) e `Result` cobre erro (Ok/Err); `?` extrai o Ok ou retorna cedo com o Err", correct: true },
+      { id: "c", label: "`?` ignora o erro e continua a execução normalmente", correct: false },
+      { id: "d", label: "Rust tem null, mas ele é chamado de `None`", correct: false },
+    ],
+    follow_up_questions: [],
+    related_questions: ["go-erro-como-valor"],
+  },
+  {
+    id: "rust-sem-gc",
+    slug: "rust-sem-gc",
+    title: "Segurança de memória sem garbage collector",
+    question:
+      "Como Rust garante segurança de memória sem um garbage collector, e o que isso implica em previsibilidade de latência?",
+    expected_answer:
+      "Rust libera memória de forma determinística: quando o dono de um valor sai de escopo, o `drop` acontece ali, naquele ponto — o compilador insere as liberações em tempo de compilação a partir das regras de ownership/borrow. Não há uma thread de GC varrendo o heap em momentos imprevisíveis, então não há pausas de GC: a latência é previsível, o que importa pra sistemas de tempo real, jogos, trading, drivers. Pra ciclos de referência (grafos), Rust oferece `Rc`/`Arc` (contagem de referência) e `Weak` pra quebrar ciclos — contagem de referência ainda é determinística, só com custo por clone/drop. O trade-off: a garantia vem de restrições no que você pode escrever, verificadas no compilador, em vez de um runtime que resolve na marra.",
+    short_answer: "Liberação determinística no fim do escopo, inserida em compile time pelas regras de ownership. Sem thread de GC → sem pausas → latência previsível. Ciclos: Rc/Arc + Weak.",
+    explanation:
+      "Pergunta sênior. Contraste direto com a pergunta de pausa de GC do Java. Sinal bom: 'drop determinístico no fim do escopo' e o caso de latência previsível.",
+    category: "Memória",
+    theme: "backend",
+    stack: "rust",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["memory-safety", "no-gc", "drop", "latencia"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: [],
+    related_questions: ["java-gc-pausa"],
+  },
+
+  // ---------- Express (stack) ----------
+  {
+    id: "express-middleware",
+    slug: "express-middleware",
+    title: "A cadeia de middleware do Express",
+    question:
+      "Como funciona a cadeia de middleware no Express, e por que a ordem de registro importa?",
+    expected_answer:
+      "Cada middleware é uma função `(req, res, next)` executada na ordem em que foi registrada (`app.use`, `app.get`...). Um middleware pode encerrar a resposta (`res.send`) ou passar adiante chamando `next()`; se não fizer nenhum dos dois, a requisição pendura pra sempre. A ordem importa porque middleware é pipeline: o parser de body precisa vir antes das rotas que leem `req.body`; o de autenticação antes das rotas protegidas; o de CORS antes de tudo que responde; o handler de erro e o 404 por último. Registrar um middleware depois da rota que precisa dele é um bug silencioso comum.",
+    short_answer: "Funções `(req,res,next)` executadas na ordem de registro; cada uma encerra a resposta ou chama `next()`. Ordem = pipeline: body parser e auth antes das rotas, erro/404 por último.",
+    explanation:
+      "Pergunta júnior/pleno. Sinal bom: 'se não chamar next() nem responder, pendura' e exemplos concretos de ordem (body parser antes da rota).",
+    category: "Middleware",
+    theme: "backend",
+    stack: "express",
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["middleware", "pipeline", "ordem"],
+    answer_type: "open_text",
+    estimated_time: 180,
+    follow_up_questions: ["express-erro-async"],
+    related_questions: ["be-metodos-http"],
+  },
+  {
+    id: "express-erro-async",
+    slug: "express-erro-async",
+    title: "Erro em handler async que não chega no error handler",
+    question:
+      "No Express 4, por que um erro lançado dentro de um handler `async` não cai no error middleware, e como resolver?",
+    expected_answer:
+      "O Express 4 só captura erros lançados de forma síncrona ou passados explicitamente via `next(err)`. Um handler `async` que dá `throw` (ou tem uma promise rejeitada) rejeita a promise retornada — que o Express 4 ignora — então o erro vira um 'unhandled rejection' e a requisição fica pendurada até o timeout. Soluções: chamar `next(err)` no `catch`; envolver o handler num wrapper `asyncHandler(fn) => (req,res,next) => Promise.resolve(fn(req,res,next)).catch(next)`; usar uma lib como `express-async-errors`; ou migrar pro Express 5, que passou a encaminhar rejeições de handler async pro error middleware automaticamente.",
+    short_answer: "Express 4 só pega erro síncrono ou `next(err)`; um `throw` em handler async rejeita a promise que ele ignora. Use `.catch(next)`, um asyncHandler wrapper, ou Express 5.",
+    explanation:
+      "Pergunta pleno. Sinal de experiência: conhecer o wrapper `asyncHandler` e que o Express 5 corrige isso nativamente.",
+    category: "Tratamento de erro",
+    theme: "backend",
+    stack: "express",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["async", "error-handling", "express5"],
+    answer_type: "scenario",
+    estimated_time: 220,
+    follow_up_questions: [],
+    related_questions: ["express-middleware", "api-formato-erro"],
+  },
+  {
+    id: "express-o-que-falta",
+    slug: "express-o-que-falta",
+    title: "O que o Express não te dá",
+    question:
+      "Express é minimalista de propósito. O que você precisa adicionar por conta própria pra uma API de produção?",
+    expected_answer:
+      "Express entrega roteamento e a cadeia de middleware, e pouco mais. Você adiciona: validação de entrada (Zod, Joi, express-validator) — o Express não valida `req.body`; segurança de headers (helmet) e CORS configurado; autenticação/autorização; rate limiting; logging estruturado de requisição e correlação de request id; um formato de erro consistente e um error handler central; parsing de body com limite de tamanho; compressão; e graceful shutdown (parar de aceitar conexões, drenar as em andamento). Frameworks mais opinativos (NestJS, Fastify com plugins, ou o Elysia deste projeto) trazem parte disso pronto; com Express, é decisão sua peça por peça.",
+    short_answer: "Validação, helmet/CORS, auth, rate limit, logging + request id, formato e handler de erro, limite de body, compressão, graceful shutdown — tudo é você que pluga.",
+    explanation:
+      "Pergunta pleno. Bom candidato lista as camadas de segurança/observabilidade e reconhece o trade-off do minimalismo (liberdade x montar tudo).",
+    category: "Produção",
+    theme: "backend",
+    stack: "express",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["producao", "seguranca", "validacao"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: [],
+    related_questions: ["be-rate-limiting-api", "sec-xss"],
+  },
+
+  // ---------- GraphQL (stack) ----------
+  {
+    id: "gql-n-mais-1",
+    slug: "gql-n-mais-1",
+    title: "O problema N+1 nos resolvers de GraphQL",
+    question:
+      "Como o problema N+1 aparece numa API GraphQL e como o DataLoader o resolve?",
+    expected_answer:
+      "GraphQL resolve campos por resolver. Numa query que pede `posts { author { name } }`, o resolver de `posts` traz N posts (1 query), e aí o resolver de `author` é chamado uma vez por post — N queries ao banco pra buscar cada autor, muitas vezes repetidas. É o N+1. DataLoader resolve com batching e cache por request: em vez de buscar já, o resolver de `author` registra 'preciso do autor X' num loader; o DataLoader junta todos os ids pedidos no mesmo tick do event loop e faz UMA query `WHERE id IN (...)`, além de deduplicar ids repetidos e cachear dentro daquela requisição. Você cria um DataLoader novo por request (o cache não deve vazar entre usuários).",
+    short_answer: "Resolver de campo aninhado roda 1x por item pai → N queries. DataLoader adia, agrupa todos os ids num `IN (...)`, deduplica e cacheia por request.",
+    explanation:
+      "Pergunta pleno de GraphQL. Sinais de domínio: 'batch no mesmo tick do event loop', 'IN (...)', e 'um DataLoader novo por request'.",
+    category: "Resolvers e performance",
+    theme: "apis",
+    stack: "graphql",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["n+1", "dataloader", "resolvers", "batching"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: ["gql-caching-rate-limit"],
+    related_questions: ["be-rest-vs-graphql"],
+  },
+  {
+    id: "gql-caching-rate-limit",
+    slug: "gql-caching-rate-limit",
+    title: "Por que caching e rate limiting são mais difíceis em GraphQL",
+    question:
+      "Por que as estratégias de caching HTTP e de rate limiting que funcionam em REST não se traduzem direto pra GraphQL?",
+    expected_answer:
+      "Caching: REST usa GET com URLs distintas por recurso, então caches HTTP (CDN, browser, proxy) funcionam de graça por URL + `Cache-Control`/ETag. GraphQL manda quase tudo por POST num único endpoint, com o que se quer no corpo — o cache HTTP por URL não serve. Soluções ficam na aplicação: cache por objeto normalizado no cliente (Apollo/urql), persisted queries pra viabilizar GET+CDN, ou cache no servidor por resolver. Rate limiting: contar requisições não faz sentido quando uma requisição pode pedir 3 campos ou 50.000 registros aninhados. Você precisa de análise de custo/complexidade da query (profundidade máxima, custo por campo, número de nós) e limitar por 'orçamento' de custo, não por contagem.",
+    short_answer: "Cache HTTP é por URL+GET; GraphQL é 1 endpoint via POST → cache vai pra aplicação (normalizado no cliente, persisted queries). Rate limit vira análise de custo/complexidade da query, não contagem.",
+    explanation:
+      "Pergunta sênior. Termos que indicam experiência: 'persisted queries', 'query cost analysis', 'depth limiting'.",
+    category: "Operação",
+    theme: "apis",
+    stack: "graphql",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["caching", "rate-limiting", "query-cost", "persisted-queries"],
+    answer_type: "open_text",
+    estimated_time: 260,
+    follow_up_questions: [],
+    related_questions: ["sd-rate-limiting", "next-fetch-cache"],
+  },
+  {
+    id: "gql-overfetching",
+    slug: "gql-overfetching",
+    title: "Over/underfetching: o que GraphQL resolve e o que ele custa",
+    question:
+      "Como GraphQL ataca o over e o underfetching do REST, e qual novo problema o cliente ganha em troca?",
+    expected_answer:
+      "Overfetching em REST: `GET /users/1` devolve 20 campos quando a tela usa 2. Underfetching: pra montar uma tela você chama `/users/1`, depois `/users/1/posts`, depois `/posts/*/comments` — várias idas. GraphQL: o cliente escreve uma query com exatamente os campos que quer, aninhando relações, e recebe tudo numa resposta. O que o cliente ganha de problema: o servidor perde o controle sobre o que é executado — uma query mal feita pode ser cara ou profunda demais (daí precisar de limites de custo/profundidade); erros parciais (parte do dado vem, parte falha) exigem tratamento; e o cliente passa a ter responsabilidade de não pedir demais. Não é 'melhor que REST', é um conjunto de trade-offs diferente.",
+    short_answer: "Cliente pede só os campos que quer, aninhado, numa resposta — mata over e underfetching. Em troca: servidor perde controle do que roda (precisa limite de custo) e erros parciais.",
+    explanation:
+      "Pergunta pleno. O bom sinal é fechar com 'trade-off diferente, não melhor' e citar os limites de custo como consequência.",
+    category: "Trade-offs vs REST",
+    theme: "apis",
+    stack: "graphql",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["overfetching", "underfetching", "trade-offs"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: [],
+    related_questions: ["gql-n-mais-1", "api-rest-vs-rpc"],
+  },
+
+  // ---------- Kubernetes (stack) ----------
+  {
+    id: "k8s-pod-deployment-service",
+    slug: "k8s-pod-deployment-service",
+    title: "Pod, Deployment e Service: o que cada um é",
+    question:
+      "Qual a diferença entre Pod, Deployment e Service no Kubernetes?",
+    expected_answer:
+      "Pod: a menor unidade — um ou mais containers que compartilham rede e (opcionalmente) volumes, agendados juntos. Pods são efêmeros: morrem, trocam de nó, ganham IP novo. Deployment: um controlador que gerencia um conjunto de Pods idênticos via ReplicaSet — garante 'quero 3 réplicas dessa imagem', faz rollout de versão nova gradual e rollback, recria Pods que morrem. Você declara o estado desejado e o Deployment reconcilia. Service: um endereço estável (IP/DNS interno) e um balanceador que roteia pra os Pods saudáveis que casam com um label selector — resolve o fato de que Pods têm IP volátil. Tipos: ClusterIP (interno), NodePort, LoadBalancer (expõe externamente). Resumo: Pod roda, Deployment mantém rodando, Service dá um endereço fixo pra alcançar.",
+    short_answer: "Pod: containers agendados juntos, efêmeros. Deployment: mantém N réplicas de um Pod, faz rollout/rollback. Service: IP/DNS estável que balanceia pros Pods saudáveis por label.",
+    explanation:
+      "Pergunta júnior/pleno de K8s. Sinal bom: 'Pod é efêmero, IP volátil' como o motivo de o Service existir, e 'estado desejado / reconciliação'.",
+    category: "Objetos básicos",
+    theme: "cloud-devops",
+    stack: "kubernetes",
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["pod", "deployment", "service"],
+    answer_type: "multiple_choice",
+    estimated_time: 100,
+    options: [
+      { id: "a", label: "Pod, Deployment e Service são três nomes pra mesma coisa em contextos diferentes", correct: false },
+      { id: "b", label: "Pod roda os containers (efêmero); Deployment mantém N réplicas e faz rollout; Service dá um endereço estável que balanceia pros Pods", correct: true },
+      { id: "c", label: "Deployment é onde o container roda; Pod é o balanceador de carga", correct: false },
+      { id: "d", label: "Service é o container e Pod é a configuração de rede", correct: false },
+    ],
+    follow_up_questions: ["k8s-probes"],
+    related_questions: ["devops-blue-green-canary"],
+  },
+  {
+    id: "k8s-probes",
+    slug: "k8s-probes",
+    title: "Liveness x readiness probe",
+    question:
+      "Qual a diferença entre liveness e readiness probe no Kubernetes, e o que acontece de errado se você configurar só uma delas (ou trocá-las)?",
+    expected_answer:
+      "Readiness: 'esse Pod está pronto pra receber tráfego?' — se falha, o Pod é tirado dos endpoints do Service (para de receber requisições) mas NÃO é reiniciado; volta quando passa. Usada pra warm-up, dependência temporária indisponível, ou drenar durante deploy. Liveness: 'esse Pod está travado e precisa de restart?' — se falha repetidamente, o kubelet mata e recria o container. Erros comuns: só liveness, sem readiness → o Pod recebe tráfego antes de estar pronto (500s no deploy). Liveness apontando pra um endpoint que depende do banco → se o banco cai, todos os Pods 'falham liveness' e entram em loop de restart, transformando uma indisponibilidade de dependência num crash loop. Regra: liveness deve checar só 'o processo está vivo e responde'; readiness pode checar dependências.",
+    short_answer: "Readiness falhou → sai do Service, sem restart (warm-up, drenar). Liveness falhou → container reiniciado. Liveness que checa dependência externa vira crash loop quando a dependência cai.",
+    explanation:
+      "Pergunta pleno/sênior de K8s. O erro clássico a reconhecer: liveness dependente do banco causando crash loop em incidente de dependência.",
+    category: "Saúde e ciclo de vida",
+    theme: "cloud-devops",
+    stack: "kubernetes",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["liveness", "readiness", "probes", "crash-loop"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: [],
+    related_questions: ["k8s-requests-limits"],
+  },
+  {
+    id: "k8s-requests-limits",
+    slug: "k8s-requests-limits",
+    title: "Requests e limits de recurso",
+    question:
+      "O que são `requests` e `limits` de CPU e memória num Pod, e o que acontece quando um container passa do limite?",
+    expected_answer:
+      "`requests` é o que o scheduler reserva pra decidir em qual nó o Pod cabe — é a garantia mínima. `limits` é o teto. CPU é compressível: passar do limite de CPU faz o container ser throttled (fica mais lento), não morre. Memória não é compressível: passar do limite de memória faz o container ser OOMKilled (morto e reiniciado pelo kubelet). Configurar requests baixo demais gera 'vizinho barulhento' e nós sobrecarregados; limits ausentes deixam um container consumir tudo do nó. A relação entre requests e limits também define a QoS class (Guaranteed quando iguais, Burstable, BestEffort) que decide quem é despejado primeiro sob pressão de recurso no nó.",
+    short_answer: "requests = reserva pro scheduler (mínimo garantido); limits = teto. Estourar CPU → throttling; estourar memória → OOMKilled. Sem limits, um container come o nó inteiro.",
+    explanation:
+      "Pergunta pleno/sênior. Sinais de experiência: 'CPU throttle x memória OOMKill' e a menção a QoS class / eviction.",
+    category: "Recursos",
+    theme: "cloud-devops",
+    stack: "kubernetes",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["requests", "limits", "oomkill", "qos"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: [],
+    related_questions: ["java-gc-pausa"],
+  },
+
+  // ---------- MongoDB (stack) ----------
+  {
+    id: "mongo-embed-vs-reference",
+    slug: "mongo-embed-vs-reference",
+    title: "Embutir x referenciar num modelo de documento",
+    question:
+      "Ao modelar dados no MongoDB, quando você embute um subdocumento e quando referencia outro documento por id?",
+    expected_answer:
+      "Embuta quando os dados são lidos junto, pertencem ao pai e não crescem sem limite: endereço dentro de um usuário, itens dentro de um pedido. Uma leitura traz tudo, sem join. Referencie quando: a relação é muitos-para-muitos; o dado é compartilhado e mutável (um produto referenciado por milhares de pedidos — não quer atualizar em mil lugares); o array embutido cresceria sem teto (comentários de um post viral) — arrays gigantes degradam e você esbarra no limite de 16 MB por documento. Regra de ouro: modele pelo padrão de acesso da aplicação (o que é lido junto?), não normalizando por reflexo relacional. Dá pra misturar: embutir um subconjunto ('últimos 5 comentários') e referenciar o resto.",
+    short_answer: "Embuta o que é lido junto, pertence ao pai e não cresce sem limite. Referencie muitos-para-muitos, dado compartilhado/mutável, ou array que cresceria sem teto (limite de 16 MB).",
+    explanation:
+      "Pergunta pleno de Mongo. Sinais de domínio: o limite de 16 MB, arrays ilimitados como antipadrão, e 'modele pelo padrão de acesso'.",
+    category: "Modelagem de documento",
+    theme: "backend",
+    stack: "mongodb",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["modelagem", "embed", "reference", "16mb"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: ["mongo-quando-relacional"],
+    related_questions: ["sql-normalizacao"],
+  },
+  {
+    id: "mongo-quando-relacional",
+    slug: "mongo-quando-relacional",
+    title: "Quando um relacional seria a escolha melhor que MongoDB",
+    question:
+      "Que sinais indicam que um problema seria melhor servido por um banco relacional do que pelo MongoDB?",
+    expected_answer:
+      "Sinais: os dados são muito relacionais e as consultas fazem muitos joins ad-hoc que você não consegue prever na modelagem; há necessidade de transações complexas envolvendo vários documentos/coleções com invariantes fortes (Mongo tem transações multi-documento desde a 4.0, mas com custo e sem a naturalidade de um relacional); relatórios e BI com agregações arbitrárias; forte necessidade de constraints declarativas (foreign keys, unique compostas, checks) que o banco garante; e um schema que na verdade é estável e bem conhecido — a flexibilidade de schema do Mongo vira desvantagem quando você quer que o banco imponha forma. MongoDB brilha em: documentos que casam com o objeto da aplicação, leitura por chave/padrão previsível, escala horizontal por sharding, e schema que evolui rápido.",
+    short_answer: "Relacional: muitos joins ad-hoc imprevisíveis, transações multi-tabela com invariantes fortes, BI/agregações arbitrárias, constraints declarativas, schema estável. Mongo: documento = objeto, acesso previsível, sharding.",
+    explanation:
+      "Pergunta sênior. Boa resposta é equilibrada — reconhece que Mongo tem transações agora, mas o custo/ergonomia difere, e separa 'schema flexível' de 'schema imposto pelo banco'.",
+    category: "Escolha de banco",
+    theme: "backend",
+    stack: "mongodb",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["nosql-vs-sql", "trade-offs", "transacoes"],
+    answer_type: "open_text",
+    estimated_time: 260,
+    follow_up_questions: [],
+    related_questions: ["mongo-embed-vs-reference", "sd-database-sharding"],
+  },
+  {
+    id: "mongo-indice-basico",
+    slug: "mongo-indice-basico",
+    title: "Índices no MongoDB e o índice composto",
+    question:
+      "Como índices funcionam no MongoDB e o que é a regra de prefixo de um índice composto?",
+    expected_answer:
+      "Como num relacional, um índice é uma estrutura B-tree que acelera busca, ordenação e match por igualdade/range, ao custo de escrita e espaço. Todo documento tem índice em `_id` por padrão. Índice composto (`{ status: 1, criadoEm: -1 }`) serve consultas que filtram por um prefixo dos seus campos, na ordem: esse índice cobre `status`, e `status + criadoEm`, mas NÃO uma consulta só por `criadoEm`. Por isso a ordem dos campos no índice deve seguir o padrão das queries (igualdade primeiro, depois range/ordenação — a regra 'ESR': Equality, Sort, Range). `explain()` mostra se a query usou índice (`IXSCAN`) ou varreu a coleção (`COLLSCAN`).",
+    short_answer: "B-tree acelera match/range/sort, custa escrita. Índice composto serve só consultas pelo PREFIXO dos campos, na ordem (regra ESR). `explain()` mostra IXSCAN vs COLLSCAN.",
+    explanation:
+      "Pergunta pleno de Mongo. Sinais de domínio: regra de prefixo, 'ESR', `explain()`/`IXSCAN`. Paralelo direto com a pergunta de índices de SQL.",
+    category: "Índices e performance",
+    theme: "backend",
+    stack: "mongodb",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["indices", "indice-composto", "esr", "explain"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: [],
+    related_questions: ["sql-indices-quando-usar"],
+  },
+
+  // ---------- MySQL (stack) ----------
+  {
+    id: "mysql-clustered-index",
+    slug: "mysql-clustered-index",
+    title: "Índice clustered do InnoDB e a escolha da primary key",
+    question:
+      "O que significa o InnoDB usar um índice clustered pela primary key, e por que uma PK do tipo UUID aleatório pode ser ruim?",
+    expected_answer:
+      "No InnoDB, a tabela É a B-tree da primary key: as linhas ficam fisicamente ordenadas e armazenadas nas folhas do índice da PK (índice clustered). Índices secundários guardam o valor da PK como ponteiro pra linha. Consequências: buscar pela PK é muito rápido (a linha está na folha); a PK deve ser pequena, porque ela é copiada em todo índice secundário. UUID v4 aleatório como PK é ruim porque inserções caem em posições aleatórias da B-tree — causa fragmentação, splits de página frequentes e péssima localidade de cache, degradando escrita conforme a tabela cresce. Alternativas: BIGINT auto-incremento (inserção sempre no fim), ou UUID v7/ULID que são ordenáveis por tempo.",
+    short_answer: "A tabela é a B-tree da PK (linhas ordenadas pela PK; secundários apontam pela PK). UUID v4 aleatório espalha inserções → fragmentação e page splits. Use auto-incremento ou UUID v7/ULID.",
+    explanation:
+      "Pergunta pleno/sênior de MySQL. Sinais de domínio: 'a tabela é a árvore da PK', 'a PK é copiada nos secundários', e a solução UUID v7/ULID.",
+    category: "Armazenamento e índices",
+    theme: "sql",
+    stack: "mysql",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["innodb", "clustered-index", "primary-key", "uuid"],
+    answer_type: "open_text",
+    estimated_time: 260,
+    follow_up_questions: ["mysql-vs-postgres"],
+    related_questions: ["sql-indices-quando-usar"],
+  },
+  {
+    id: "mysql-vs-postgres",
+    slug: "mysql-vs-postgres",
+    title: "Diferenças práticas entre MySQL e PostgreSQL",
+    question:
+      "Cite diferenças práticas que importam no dia a dia entre MySQL (InnoDB) e PostgreSQL.",
+    expected_answer:
+      "Isolamento padrão: MySQL/InnoDB usa REPEATABLE READ; PostgreSQL usa READ COMMITTED — comportamento de leitura dentro de uma transação difere. DDL transacional: no Postgres, `ALTER TABLE` dentro de uma transação faz rollback junto; no MySQL, DDL faz commit implícito. Tipos: Postgres tem tipos ricos (arrays, JSONB indexável, tipos customizados, `ENUM` de verdade, ranges); MySQL é mais enxuto (JSON existe mas com menos ferramenta). Índices: Postgres tem GIN/GiST/BRIN/parciais/expressão; MySQL cobre menos casos. Concorrência de escrita: o MVCC do Postgres gera bloat e depende de VACUUM; o InnoDB usa undo logs. Recursos: `RETURNING`, CTEs recursivas maduras e índices parciais tendem a ser mais fortes no Postgres. Na prática, ambos servem bem a um CRUD; a escolha pesa quando você usa recursos avançados.",
+    short_answer: "Isolamento padrão (REPEATABLE READ x READ COMMITTED), DDL transacional (Postgres sim), tipos e índices mais ricos no Postgres (JSONB, arrays, GIN, parciais), VACUUM x undo logs.",
+    explanation:
+      "Pergunta pleno/sênior. Boa resposta dá 2-3 diferenças concretas que mordem no dia a dia (isolamento, DDL transacional, JSONB) em vez de 'os dois são SQL'.",
+    category: "Comparação",
+    theme: "sql",
+    stack: "mysql",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["mysql-vs-postgres", "isolamento", "ddl"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: [],
+    related_questions: ["sql-transacoes-isolamento"],
+  },
+  {
+    id: "mysql-isolamento-padrao",
+    slug: "mysql-isolamento-padrao",
+    title: "REPEATABLE READ como padrão no InnoDB",
+    question:
+      "O nível de isolamento padrão do InnoDB é REPEATABLE READ. O que isso garante e o que ainda pode te surpreender?",
+    expected_answer:
+      "Em REPEATABLE READ, todas as leituras 'snapshot' (SELECT simples) dentro de uma transação enxergam o banco como estava no momento da primeira leitura — leituras repetidas dão o mesmo resultado, sem dirty read nem non-repeatable read. O que surpreende: (1) leituras 'locking' (`SELECT ... FOR UPDATE`, `UPDATE`, `DELETE`) NÃO usam o snapshot — elas veem a versão mais recente comitada, então dá pra um `UPDATE` afetar linhas que um `SELECT` anterior na mesma transação não 'via'. (2) O InnoDB usa next-key locks pra prevenir a maioria dos phantom reads nesse nível (mais forte que o padrão SQL exige), o que também aumenta a chance de deadlock em cargas concorrentes. (3) Transações longas seguram o snapshot e fazem o undo log crescer.",
+    short_answer: "Leituras snapshot repetíveis dentro da transação (sem non-repeatable read). Surpresa: leituras com lock (FOR UPDATE/UPDATE) veem a versão atual, não o snapshot; next-key locks evitam phantoms mas geram deadlock.",
+    explanation:
+      "Pergunta sênior de MySQL. O detalhe que separa: 'leitura com lock não usa o snapshot' — pega quase todo mundo de surpresa.",
+    category: "Transações",
+    theme: "sql",
+    stack: "mysql",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["repeatable-read", "isolamento", "next-key-lock", "mvcc"],
+    answer_type: "flashcard",
+    estimated_time: 100,
+    follow_up_questions: [],
+    related_questions: ["sql-transacoes-isolamento", "mysql-vs-postgres"],
+  },
+
+  // ---------- Redis (stack) ----------
+  {
+    id: "redis-estruturas",
+    slug: "redis-estruturas",
+    title: "Redis não é só chave-valor: as estruturas",
+    question:
+      "Além de string simples, quais estruturas de dados o Redis oferece e um caso de uso real pra cada uma?",
+    expected_answer:
+      "String: cache de valor/JSON, contador atômico (`INCR`). Hash: guardar um objeto com campos (`HSET user:1 nome ... idade ...`) sem serializar tudo. List: fila simples (`LPUSH`/`BRPOP`), últimos N itens. Set: associação sem ordem e dedupe (tags, 'usuários online'), operações de conjunto. Sorted Set (ZSET): ranking/leaderboard por score, e a espinha dorsal de rate limiting por janela deslizante e de filas com prioridade/agendamento (score = timestamp). Streams: log append-only com consumer groups, pra event sourcing leve e processamento com confirmação. Bitmap/HyperLogLog: contagem aproximada de únicos (visitantes) com memória minúscula. A escolha certa da estrutura costuma transformar um problema num comando O(1)/O(log n).",
+    short_answer: "String (cache, INCR), Hash (objeto por campos), List (fila), Set (dedupe/conjuntos), Sorted Set (ranking, rate limit por janela), Streams (log com consumer groups), HLL (contagem aproximada).",
+    explanation:
+      "Pergunta pleno de Redis. Sinal de uso real: citar ZSET pra rate limiting/leaderboard e Streams pra consumer groups, não só 'é um cache'.",
+    category: "Estruturas de dados",
+    theme: "backend",
+    stack: "redis",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["estruturas", "sorted-set", "streams"],
+    answer_type: "open_text",
+    estimated_time: 220,
+    follow_up_questions: ["redis-cache-invalidacao"],
+    related_questions: ["sd-rate-limiting"],
+  },
+  {
+    id: "redis-cache-invalidacao",
+    slug: "redis-cache-invalidacao",
+    title: "Cache-aside, TTL e o thundering herd",
+    question:
+      "Descreva o padrão cache-aside com Redis e o problema do 'thundering herd' quando uma chave popular expira.",
+    expected_answer:
+      "Cache-aside: a aplicação lê do Redis; no miss, busca no banco, grava no Redis com um TTL e retorna. Escrita no banco invalida (deleta) a chave. Simples e resiliente (se o Redis cai, ainda funciona mais lento). Thundering herd (ou cache stampede): uma chave muito acessada expira, e nesse instante centenas de requisições dão miss ao mesmo tempo e vão todas ao banco recomputar o mesmo valor — pico que pode derrubar o banco. Mitigações: um lock/mutex curto pra que só uma requisição recompute e as outras esperem ou sirvam o valor antigo; recomputação probabilística antecipada (renovar antes de expirar); jitter no TTL pra não expirar tudo junto; ou 'stale-while-revalidate' servindo o valor vencido enquanto uma atualiza em background.",
+    short_answer: "Cache-aside: app lê o cache, no miss busca no banco e grava com TTL; escrita invalida. Thundering herd: chave quente expira → todos dão miss juntos → pico no banco. Mitigue com lock, jitter no TTL, ou stale-while-revalidate.",
+    explanation:
+      "Pergunta pleno/sênior. Termos que indicam experiência: 'cache stampede', 'jitter no TTL', 'stale-while-revalidate', 'lock de recomputação'.",
+    category: "Cache",
+    theme: "backend",
+    stack: "redis",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["cache-aside", "thundering-herd", "ttl", "stampede"],
+    answer_type: "scenario",
+    estimated_time: 300,
+    follow_up_questions: [],
+    related_questions: ["sd-cache-estrategias", "gql-caching-rate-limit"],
+  },
+  {
+    id: "redis-persistencia",
+    slug: "redis-persistencia",
+    title: "RDB x AOF: durabilidade no Redis",
+    question:
+      "Redis é in-memory, mas oferece persistência. Qual a diferença entre RDB e AOF e o trade-off de durabilidade?",
+    expected_answer:
+      "RDB: snapshots pontuais do dataset inteiro em disco, em intervalos (ou sob demanda). Arquivo compacto, restart rápido, pouco impacto em performance — mas você perde tudo que mudou desde o último snapshot se o processo cair. AOF (Append Only File): registra cada comando de escrita num log; na inicialização, o Redis reexecuta o log pra reconstruir o estado. Muito mais durável (com `fsync` a cada segundo, perde no máximo ~1s; a cada comando, quase nada, com custo de performance), mas o arquivo cresce (precisa de rewrite/compactação periódica) e o restart é mais lento. Produção comum: os dois ligados — AOF pra durabilidade, RDB pra backup/restore rápido. Se o Redis é só cache descartável, dá pra desligar ambos.",
+    short_answer: "RDB: snapshot periódico, compacto e rápido de restaurar, mas perde as escritas desde o último. AOF: log de comandos, bem mais durável (~1s com fsync everysec), arquivo cresce e restart mais lento. Prod costuma usar os dois.",
+    explanation:
+      "Pergunta pleno de Redis. Sinal bom: citar `appendfsync everysec` e 'os dois ligados em produção', e que cache puro pode dispensar persistência.",
+    category: "Persistência",
+    theme: "backend",
+    stack: "redis",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["rdb", "aof", "durabilidade", "persistencia"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: [],
+    related_questions: ["redis-estruturas"],
+  },
+
+  // ---------- TypeScript (stack) — aprofundamento ----------
+  {
+    id: "ts-any-unknown-never",
+    slug: "ts-any-unknown-never",
+    title: "`any` x `unknown` x `never`",
+    question:
+      "Qual a diferença entre `any`, `unknown` e `never` em TypeScript, e por que `unknown` costuma ser a escolha certa onde as pessoas usam `any`?",
+    expected_answer:
+      "`any` desliga o checador pra aquele valor: você pode acessar qualquer propriedade e atribuí-lo a qualquer coisa — é um buraco na tipagem que se propaga. `unknown` é o topo 'seguro': qualquer valor cabe nele, mas você não pode fazer NADA com um `unknown` sem antes estreitar o tipo (checar `typeof`, `in`, um type guard). É o tipo certo pra entrada não confiável (resposta de API, `JSON.parse`, `catch`): força você a validar antes de usar. `never` é o tipo vazio — nenhum valor é `never`; aparece como retorno de função que sempre lança ou faz loop infinito, e em ramos impossíveis de um `switch` exaustivo (útil pra o compilador reclamar se você adiciona um caso e esquece de tratar).",
+    short_answer: "`any`: desliga o checador (contagioso). `unknown`: aceita tudo mas exige estreitar antes de usar (ideal pra entrada não confiável). `never`: tipo vazio, retorno de quem sempre lança / ramo impossível.",
+    explanation:
+      "Pergunta pleno de TS. Sinal de domínio: 'unknown força validar' pra entrada externa e o uso de `never` pra exaustividade de switch.",
+    category: "Sistema de tipos",
+    theme: "frontend",
+    stack: "typescript",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["any", "unknown", "never", "type-safety"],
+    answer_type: "multiple_choice",
+    estimated_time: 100,
+    options: [
+      { id: "a", label: "`any` e `unknown` são iguais; `never` é sinônimo de `void`", correct: false },
+      { id: "b", label: "`any` desliga a checagem; `unknown` aceita tudo mas exige estreitar antes de usar; `never` é o tipo vazio (retorno de quem sempre lança)", correct: true },
+      { id: "c", label: "`unknown` é menos seguro que `any`", correct: false },
+      { id: "d", label: "`never` significa 'qualquer tipo'", correct: false },
+    ],
+    follow_up_questions: ["ts-narrowing"],
+    related_questions: ["ts-tipos-utilitarios"],
+  },
+  {
+    id: "ts-narrowing",
+    slug: "ts-narrowing",
+    title: "Narrowing e type guards",
+    question:
+      "O que é narrowing em TypeScript e como você escreve um type guard customizado?",
+    expected_answer:
+      "Narrowing é o compilador estreitar o tipo de uma variável dentro de um bloco a partir de checagens: `typeof x === 'string'`, `x instanceof Date`, `'campo' in x`, comparação com `null`, ou um discriminante (`x.tipo === 'circulo'`) numa união discriminada. Dentro do bloco, o TS trata `x` como o tipo mais específico. Um type guard customizado é uma função cujo retorno é um 'type predicate': `function ehUsuario(v: unknown): v is Usuario { return typeof v === 'object' && v !== null && 'email' in v; }` — quando você chama `if (ehUsuario(x))`, o compilador estreita `x` pra `Usuario` no ramo verdadeiro. Útil pra validar dados de fora (junto com uma lib como Zod, que gera o guard). O cuidado: o corpo do guard tem que realmente checar o que promete, senão você mente pro compilador.",
+    short_answer: "Narrowing: o compilador estreita o tipo por `typeof`/`in`/`instanceof`/discriminante. Type guard: função `(v): v is T` cujo `if` estreita `v` pra `T`. O corpo tem que checar de verdade.",
+    explanation:
+      "Pergunta pleno de TS. Sinais de domínio: 'type predicate' (`v is T`), união discriminada, e o risco de um guard que mente.",
+    category: "Sistema de tipos",
+    theme: "frontend",
+    stack: "typescript",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["narrowing", "type-guards", "type-predicate"],
+    answer_type: "open_text",
+    estimated_time: 220,
+    follow_up_questions: [],
+    related_questions: ["ts-any-unknown-never"],
+  },
+  {
+    id: "ts-tipos-utilitarios",
+    slug: "ts-tipos-utilitarios",
+    title: "Tipos utilitários e o valor de derivar tipos",
+    question:
+      "O que fazem `Partial`, `Pick`, `Omit`, `Record` e `ReturnType`, e por que derivar tipos é melhor que redigitá-los?",
+    expected_answer:
+      "`Partial<T>` torna todas as propriedades opcionais (ex: um patch de update). `Pick<T, K>` cria um tipo só com as chaves `K` de `T`; `Omit<T, K>` o inverso. `Record<K, V>` é um objeto com chaves `K` e valores `V` (`Record<string, Usuario>`). `ReturnType<typeof fn>` extrai o tipo que uma função retorna. O valor de derivar: se você redigita a forma de um objeto em três lugares, eles divergem na primeira mudança e o bug aparece longe da causa. Derivando (`type UsuarioResumo = Pick<Usuario, 'id' | 'nome'>`, `type Resposta = ReturnType<typeof handler>`), existe uma única fonte da verdade — mudou o original, os derivados acompanham ou o compilador aponta o que quebrou.",
+    short_answer: "Partial (tudo opcional), Pick/Omit (subconjunto de chaves), Record<K,V> (mapa), ReturnType (tipo de retorno). Derivar dá fonte única da verdade — redigitar diverge no primeiro refactor.",
+    explanation:
+      "Pergunta pleno de TS. O ponto que importa é o 'porquê' (fonte única da verdade), não decorar a lista de utilitários.",
+    category: "Sistema de tipos",
+    theme: "frontend",
+    stack: "typescript",
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["utility-types", "partial", "pick", "omit", "derivar-tipos"],
+    answer_type: "flashcard",
+    estimated_time: 75,
+    follow_up_questions: [],
+    related_questions: ["ts-narrowing", "clean-dry-limite"],
+  },
+  {
+    id: "ts-structural-typing",
+    slug: "ts-structural-typing",
+    title: "Tipagem estrutural (duck typing) x nominal",
+    question:
+      "TypeScript usa tipagem estrutural. O que isso quer dizer na prática, e quando ela te morde?",
+    expected_answer:
+      "Tipagem estrutural: um valor é compatível com um tipo se tiver a forma (as propriedades) esperada, independente de ter sido declarado como aquele tipo. `function f(p: { x: number })` aceita qualquer objeto com um `x: number`, mesmo de uma classe/interface diferente. Vantagem: menos boilerplate, ótima interoperabilidade, fácil de mockar em teste. Onde morde: dois tipos com a mesma forma mas significados diferentes são intercambiáveis sem querer — um `UserId` e um `OrderId` que são ambos `string` se misturam, ou `Metros` e `Pes` que são ambos `number`. A solução idiomática é 'branded types' (`type UserId = string & { readonly __brand: 'UserId' }`) pra forçar distinção nominal onde ela importa. Também morde com excesso de propriedades em objetos literais (o TS tem uma checagem extra só pra literais).",
+    short_answer: "Compatível = mesma forma, não mesma declaração (duck typing). Morde quando tipos de mesma forma e sentidos diferentes (UserId x OrderId) se misturam — resolve com branded types.",
+    explanation:
+      "Pergunta pleno/sênior de TS. Termo-chave: 'branded types' / 'nominal typing'. Bônus: a checagem de excess property em literais.",
+    category: "Sistema de tipos",
+    theme: "frontend",
+    stack: "typescript",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["structural-typing", "branded-types", "nominal"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: [],
+    related_questions: ["ts-any-unknown-never", "fe-typescript-generics-componente"],
+  },
+
+  // ---------- SQL — aprofundamento júnior ----------
+  {
+    id: "sql-is-null",
+    slug: "sql-is-null",
+    title: "Por que `WHERE coluna = NULL` não funciona",
+    question:
+      "Em SQL, por que `WHERE coluna = NULL` nunca retorna linhas, e qual é a forma certa de filtrar por ausência de valor?",
+    expected_answer:
+      "NULL representa 'valor desconhecido', e qualquer comparação com NULL usando `=`, `<>`, `<`, `>` resulta em UNKNOWN (nem verdadeiro nem falso) — e o WHERE só devolve linhas onde a condição é verdadeira, então `= NULL` filtra tudo. A forma certa é `IS NULL` / `IS NOT NULL`, que são operadores próprios pra testar ausência. Isso também afeta `NOT IN` com uma subconsulta que contém NULL (pode zerar o resultado inteiro) e agregações (`COUNT(coluna)` ignora NULLs, `COUNT(*)` não). A função `COALESCE(coluna, valor_padrao)` serve pra tratar o NULL antes de comparar.",
+    short_answer: "Comparar com NULL dá UNKNOWN, e o WHERE só passa o que é verdadeiro. Use `IS NULL` / `IS NOT NULL`. Cuidado com `NOT IN` e NULL, e com `COUNT(coluna)` que ignora NULLs.",
+    explanation:
+      "Pergunta júnior clássica. Reprova quem insiste em `= NULL`. Bônus: saber que `NOT IN (subquery com NULL)` zera o resultado.",
+    category: "Consultas",
+    theme: "sql",
+    stack: null,
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["null", "where", "is-null", "fundamentos"],
+    answer_type: "multiple_choice",
+    estimated_time: 75,
+    options: [
+      { id: "a", label: "`= NULL` funciona; o problema é só de performance", correct: false },
+      { id: "b", label: "Comparar com NULL resulta em UNKNOWN e o WHERE não passa; use `IS NULL` / `IS NOT NULL`", correct: true },
+      { id: "c", label: "NULL é igual a 0, então `= 0` é o certo", correct: false },
+      { id: "d", label: "Basta trocar por `== NULL` com dois sinais de igual", correct: false },
+    ],
+    follow_up_questions: ["sql-count-distinct"],
+    related_questions: ["sql-group-by-having"],
+  },
+  {
+    id: "sql-count-distinct",
+    slug: "sql-count-distinct",
+    title: "`COUNT(*)` x `COUNT(coluna)` x `COUNT(DISTINCT coluna)`",
+    question:
+      "Qual a diferença entre `COUNT(*)`, `COUNT(coluna)` e `COUNT(DISTINCT coluna)`?",
+    expected_answer:
+      "`COUNT(*)` conta linhas — todas, inclusive as com NULL em qualquer coluna. `COUNT(coluna)` conta linhas em que aquela coluna NÃO é NULL (útil pra saber quantos registros têm o campo preenchido). `COUNT(DISTINCT coluna)` conta quantos valores diferentes e não-nulos existem naquela coluna. Exemplo: numa tabela de pedidos com 100 linhas, onde 90 têm `cupom` preenchido e há 12 cupons distintos — `COUNT(*)` = 100, `COUNT(cupom)` = 90, `COUNT(DISTINCT cupom)` = 12. Confundir os três leva a métricas erradas (ex: reportar 'clientes' quando na verdade contou pedidos).",
+    short_answer: "`COUNT(*)`: todas as linhas. `COUNT(coluna)`: linhas com a coluna não-nula. `COUNT(DISTINCT coluna)`: valores distintos não-nulos.",
+    explanation:
+      "Flashcard júnior. O erro que gera bug de relatório: usar `COUNT(*)` achando que conta valores únicos, ou `COUNT(coluna)` esquecendo que NULL não entra.",
+    category: "Consultas",
+    theme: "sql",
+    stack: null,
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["count", "distinct", "agregacao", "null"],
+    answer_type: "flashcard",
+    estimated_time: 60,
+    follow_up_questions: [],
+    related_questions: ["sql-is-null", "sql-group-by-having"],
+  },
 ];
 
 export function getQuestionBySlug(slug: string): Question | undefined {

@@ -7,7 +7,7 @@ com `packages/data` in-memory. Home, tema, stack, simulador (fluxo completo com 
 de perguntas e página de pergunta individual — todos testados com `bun run typecheck` limpo em todos
 os pacotes e smoke test manual dos servidores (`/api/health`, submit de simulação, SSR das 6 rotas).
 
-12 temas, 11 stacks, 96 perguntas, 12 simuladores, 4 trilhas — cobertura crescente, ainda não completa
+15 temas, 24 stacks, 162 perguntas, 21 simuladores, 4 trilhas — cobertura crescente, ainda não completa
 (o brief original pedia 15 temas × 24 stacks). O modelo de dados já suporta a expansão sem mudança de
 código — é trabalho de conteúdo, não de engenharia. `packages/data/src/content.test.ts` valida a
 integridade referencial (slugs de simulador/trilha/relacionadas, options de multiple_choice, etc.).
@@ -17,21 +17,18 @@ O tema **`ingles`** (Inglês para entrevista) + a rota `/desafios` já entraram:
 o simulador `ingles-tecnico` e a trilha `entrevista-em-ingles`. `/desafios` também reúne todos os
 cenários abertos (`answer_type: "scenario"`) num hub só — antecipa parte da Fase 7.
 
-Rodadas de expansão já feitas: temas **`algoritmos`**, **`testes`**, **`seguranca`**,
-**`orientacao-objetos`**, **`cloud-devops`** e **`debugging`**; stacks **`javascript`**, **`python`**,
-**`nextjs`**, **`java`**, **`go`** e **`aws`**; simuladores `algoritmos-pleno`, `javascript-pleno`,
-`testes-pleno`, `oo-pleno`, `cloud-devops-pleno` e `debugging-pleno`.
-
 ## Fase 1 — Expansão de conteúdo (maior alavanca de SEO agora)
 
-- [~] Completar os 15 temas e as 24 stacks do brief original em `packages/data`. Hoje: 12 temas,
-      11 stacks. Faltam temas (arquitetura, clean code, APIs) e stacks (Angular, Vue, C#/.NET,
-      Kubernetes, MongoDB, Redis, GraphQL, ...).
-- [~] Meta de ~15-20 perguntas por tema (frontend em 14, backend em 19; algoritmos/testes/seguranca
-      /OO em 5-6; debugging em 4) — falta engrossar os temas novos.
-- [~] Simuladores restantes do brief — feitos: JavaScript, Algoritmos, Testes, OO, Cloud/DevOps,
-      Debugging (todos pleno). Faltam: TypeScript, Angular, C#/.NET, Flutter, Junior SQL, Mid
-      Frontend, Senior Full Stack.
+- [x] **15 temas** implementados (os 5 do MVP + inglês, algoritmos, testes, segurança, OO,
+      cloud/DevOps, debugging, arquitetura, clean-code, apis).
+- [x] **24 stacks** implementadas (React, Node.js, TypeScript, PostgreSQL, Docker, JavaScript,
+      Python, Next.js, Java, Go, AWS, Angular, Vue, Svelte, C#/.NET, Kotlin, Rust, Flutter, Express,
+      GraphQL, Kubernetes, MongoDB, MySQL, Redis).
+- [x] **21 simuladores**, incluindo os do brief: JavaScript, TypeScript, Algoritmos, Testes, OO,
+      Cloud/DevOps, Debugging, APIs, Arquitetura, Clean Code, Angular, C#/.NET, Flutter, Junior SQL,
+      Senior Full Stack (o "Mid Frontend" do brief = `frontend-pleno`, que já existia).
+- [~] Meta de ~15-20 perguntas por tema: frontend (18) e backend (~40, contando stack-scoped) já
+      lá; os temas novos entraram com 5-8 cada e ainda precisam engrossar. Cada stack nova tem 3.
 - [ ] Revisar cada bloco novo de copy com a skill **marclou-review** antes de publicar (clareza,
       headline memorável, nada de "adjetivo em vez de número").
 

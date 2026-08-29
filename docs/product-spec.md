@@ -28,14 +28,16 @@ mobile, dados e QA — incluindo quem quer treinar comunicação/inglês técnic
 
 ## Arquitetura de conteúdo
 
-**Temas** (15 no brief original, 12 implementados): SQL e banco de dados, System design, Frontend,
-Backend, Comportamental/RH, Inglês para entrevista, Algoritmos e estruturas de dados, Testes
-automatizados, Segurança de aplicação, Orientação a objetos, Cloud e DevOps, Debugging — os demais
-(arquitetura, clean code, APIs) seguem o mesmo modelo de dados e podem ser adicionados sem mudança de
-código, só de conteúdo (ver [`data-model.md`](./data-model.md)).
+**Temas** (15 implementados, alinhado ao brief original): SQL e banco de dados, System design,
+Frontend, Backend, Comportamental/RH, Inglês para entrevista, Algoritmos e estruturas de dados,
+Testes automatizados, Segurança de aplicação, Orientação a objetos, Cloud e DevOps, Debugging,
+Arquitetura de software, Código limpo, Design de APIs. Novos temas continuam sendo só conteúdo —
+nenhuma mudança de código (ver [`data-model.md`](./data-model.md)).
 
-**Stacks** (24 no brief original, 11 implementadas): React, Node.js, TypeScript, PostgreSQL, Docker,
-JavaScript, Python, Next.js, Java, Go, AWS — mesmo raciocínio de extensão incremental.
+**Stacks** (24 implementadas, alinhado ao brief original): React, Node.js, TypeScript, PostgreSQL,
+Docker, JavaScript, Python, Next.js, Java, Go, AWS, Angular, Vue, Svelte, C#/.NET, Kotlin, Rust,
+Flutter/Dart, Express, GraphQL, Kubernetes, MongoDB, MySQL, Redis — mesmo raciocínio de extensão
+incremental.
 
 **Senioridades**: júnior, pleno, sênior — todas implementadas.
 
