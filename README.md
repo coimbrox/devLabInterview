@@ -53,6 +53,7 @@ docs/          Especificação de produto, arquitetura, modelo de dados, roadmap
 - [`docs/architecture.md`](docs/architecture.md) — decisões técnicas e como rodar.
 - [`docs/data-model.md`](docs/data-model.md) — schema de `Question`/`Simulator`/etc e a fórmula de scoring.
 - [`docs/roadmap.md`](docs/roadmap.md) — plano de desenvolvimento por fases.
+- [`docs/deploy.md`](docs/deploy.md) — como publicar (web na Vercel + API num host Bun) e as variáveis de ambiente.
 - [`docs/skills.md`](docs/skills.md) — as skills do projeto e quando cada uma deve disparar.
 
 ## Skills
