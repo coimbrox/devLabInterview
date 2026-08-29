@@ -7,7 +7,7 @@ com `packages/data` in-memory. Home, tema, stack, simulador (fluxo completo com 
 de perguntas e página de pergunta individual — todos testados com `bun run typecheck` limpo em todos
 os pacotes e smoke test manual dos servidores (`/api/health`, submit de simulação, SSR das 6 rotas).
 
-15 temas, 24 stacks, 245 perguntas, 24 simuladores, 4 trilhas — cobertura crescente, ainda não completa
+15 temas, 24 stacks, 306 perguntas, 24 simuladores, 4 trilhas — cobertura crescente, ainda não completa
 (o brief original pedia 15 temas × 24 stacks). O modelo de dados já suporta a expansão sem mudança de
 código — é trabalho de conteúdo, não de engenharia. `packages/data/src/content.test.ts` valida a
 integridade referencial (slugs de simulador/trilha/relacionadas, options de multiple_choice, etc.).
@@ -29,8 +29,7 @@ cenários abertos (`answer_type: "scenario"`) num hub só — antecipa parte da 
       Senior Full Stack (o "Mid Frontend" do brief = `frontend-pleno`, que já existia).
 - [x] Meta de ~13-15 perguntas por tema atingida: todos os 15 temas têm entre 10 e 14
       (frontend/backend passam de 30 contando as stack-scoped). 245 perguntas no total.
-- [x] Stacks mais buscadas aprofundadas: React (8), Node.js (9), TypeScript (8), Python (7);
-      as outras 20 stacks têm 3 perguntas dedicadas cada — próximas a engrossar.
+- [x] Todas as 24 stacks aprofundadas: 6-9 perguntas dedicadas cada (React 8, Node.js 9, TS 8, Postgres 8, resto 6-7).
 - [ ] Revisar cada bloco novo de copy com a skill **marclou-review** antes de publicar (clareza,
       headline memorável, nada de "adjetivo em vez de número").
 

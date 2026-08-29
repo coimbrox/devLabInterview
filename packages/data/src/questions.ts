@@ -6734,6 +6734,352 @@ export const questions: Question[] = [
     follow_up_questions: [],
     related_questions: ["express-o-que-falta"],
   },
+
+  // ---------- GraphQL (stack) — aprofundamento ----------
+  {
+    id: "gql-schema-first-code-first",
+    slug: "gql-schema-first-code-first",
+    title: "Schema-first x code-first",
+    question:
+      "Quais as diferenças entre definir um schema GraphQL 'schema-first' (SDL) e 'code-first', e o trade-off de cada um?",
+    expected_answer:
+      "Schema-first: você escreve o schema em SDL (`type User { ... }`) como fonte da verdade, e implementa resolvers que precisam CASAR com ele. O schema é legível, serve de contrato compartilhável com o time de front, e ferramentas geram tipos a partir dele. Risco: schema e resolvers podem divergir se não houver checagem (types gerados + testes ajudam). Code-first: você define os tipos em código (decorators/builders da lib — Nexus, TypeGraphQL, Pothos) e o SDL é GERADO a partir disso. Vantagem: uma fonte da verdade (o código), tipos do resolver e do schema sempre em sincronia, refactor com o compilador. Custo: o SDL vira artefato de build (não dá pra 'só ler o arquivo'), e você fica preso à lib. Times TS costumam preferir code-first (Pothos) pela sincronia de tipos; times poliglotas ou com forte separação front/back às vezes preferem o contrato explícito do schema-first.",
+    short_answer: "Schema-first: SDL é a fonte da verdade, resolvers têm que casar (contrato legível, mas pode divergir). Code-first: tipos em código geram o SDL (uma fonte, tipos sempre em sincronia, preso à lib).",
+    explanation:
+      "Pergunta pleno de GraphQL. Sinal bom: 'code-first mantém tipos do resolver e do schema em sincronia' e citar Pothos/Nexus.",
+    category: "Schema",
+    theme: "apis",
+    stack: "graphql",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["schema-first", "code-first", "sdl", "pothos"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: ["gql-erros-parciais"],
+    related_questions: ["gql-overfetching"],
+  },
+  {
+    id: "gql-erros-parciais",
+    slug: "gql-erros-parciais",
+    title: "Erros parciais e o campo `errors` da resposta GraphQL",
+    question:
+      "Diferente de REST, uma resposta GraphQL pode trazer `data` E `errors` ao mesmo tempo. Como você lida com isso no cliente e no schema?",
+    expected_answer:
+      "Uma query GraphQL pode pedir vários campos; se o resolver de UM falha, o GraphQL retorna os outros em `data` e coloca o erro em `errors` (com o `path` do campo que falhou), geralmente com HTTP 200. O cliente NÃO pode assumir 'status 200 = tudo certo' — tem que checar `errors` e decidir por campo o que mostrar (o resto da tela ainda funciona). No schema, há duas escolas pra erros ESPERADOS de negócio (e-mail já usado, sem permissão): (1) deixar ir pro `errors` com um `extensions.code` pra o cliente ramificar; (2) modelar como parte do schema — um union type de retorno (`CreateUserResult = User | EmailTakenError | ...`) que força o cliente a tratar no próprio type system, reservando `errors` pra falhas realmente inesperadas (bug, timeout). A escola (2) ('errors as data') dá um contrato mais explícito.",
+    short_answer: "GraphQL retorna `data` parcial + `errors` (com `path`) em 200 — o cliente checa `errors`, não só o status, e trata por campo. Erros de negócio: pôr num union type de retorno ('errors as data') dá contrato explícito.",
+    explanation:
+      "Pergunta pleno/sênior de GraphQL. Sinal de domínio: 'errors as data' / union de resultado, e 'status 200 não garante nada'.",
+    category: "Erros",
+    theme: "apis",
+    stack: "graphql",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["erros-parciais", "errors-as-data", "union-types"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: [],
+    related_questions: ["api-formato-erro", "gql-caching-rate-limit"],
+  },
+  {
+    id: "gql-federacao",
+    slug: "gql-federacao",
+    title: "Um schema, vários times: schema stitching e federação",
+    question:
+      "Quando uma organização tem vários times/serviços, como eles expõem UM grafo GraphQL sem um monólito de schema?",
+    expected_answer:
+      "O problema: você quer um endpoint GraphQL único pro cliente, mas cada time é dono de um domínio (usuários, pedidos, catálogo) e não quer editar um schema compartilhado gigante. Federação (Apollo Federation é o padrão de fato): cada serviço (subgraph) define a parte do schema que possui, e pode ESTENDER tipos de outro serviço (o serviço de pedidos adiciona um campo `pedidos` ao tipo `User` sem ser dono de `User`). Um gateway compõe os subgraphs num supergraph e, em runtime, decompõe a query do cliente em subconsultas pra cada serviço e junta os resultados (resolvendo referências por chave). Schema stitching é o antecessor, mais manual. Ganhos: times deployam independente, ownership claro. Custos: latência do gateway + N chamadas, complexidade de composição, e um contrato de federação pra manter. Vale pra org grande; overkill pra um time.",
+    short_answer: "Federação: cada serviço define/estende sua parte do schema (subgraph); um gateway compõe tudo e, em runtime, quebra a query em subconsultas e junta. Times independentes, ownership claro; custo de latência e composição.",
+    explanation:
+      "Pergunta sênior de GraphQL. Termos: 'subgraph', 'supergraph', 'gateway', 'Apollo Federation'. Sinal bom: 'overkill pra um time'.",
+    category: "Escala organizacional",
+    theme: "apis",
+    stack: "graphql",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["federacao", "schema-stitching", "gateway", "apollo"],
+    answer_type: "flashcard",
+    estimated_time: 100,
+    follow_up_questions: [],
+    related_questions: ["arq-monolito-vs-microservicos", "gql-n-mais-1"],
+  },
+
+  // ---------- Kubernetes (stack) — aprofundamento ----------
+  {
+    id: "k8s-configmap-secret",
+    slug: "k8s-configmap-secret",
+    title: "ConfigMap x Secret (e por que Secret não é 'seguro' por padrão)",
+    question:
+      "Qual a diferença entre ConfigMap e Secret no Kubernetes, e por que um Secret sozinho não protege muito?",
+    expected_answer:
+      "ConfigMap: config não sensível (feature flags, URLs, arquivos de config), injetada como variável de ambiente ou arquivo montado no Pod. Secret: mesma ideia, pra dados sensíveis (senha, token, chave TLS) — a API trata com um pouco mais de cuidado (não loga o valor, pode restringir por RBAC). MAS, por padrão, Secrets são só codificados em base64 no etcd, NÃO criptografados — quem lê o etcd ou tem permissão de `get secret` vê o valor. Pra ser de fato seguro: habilitar encryption-at-rest do etcd, RBAC restrito, e/ou um gerenciador externo (Vault, AWS/GCP Secret Manager via CSI driver ou External Secrets Operator) com rotação. Também: montar Secret como arquivo em vez de env var (env vaza mais fácil em logs/crash dumps/`/proc`), e nunca commitar o YAML do Secret com o valor.",
+    short_answer: "ConfigMap: config não sensível. Secret: dado sensível, com um pouco mais de cuidado da API — mas é só base64 no etcd por padrão, não criptografado. Ligue encryption-at-rest + RBAC, ou use Vault/External Secrets.",
+    explanation:
+      "Pergunta pleno/sênior de K8s. O 'base64 não é criptografia' é o ponto que separa. Sinal bom: montar como arquivo, External Secrets Operator.",
+    category: "Config e segredos",
+    theme: "cloud-devops",
+    stack: "kubernetes",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["configmap", "secret", "etcd", "seguranca"],
+    answer_type: "open_text",
+    estimated_time: 220,
+    follow_up_questions: ["k8s-service-ingress"],
+    related_questions: ["sec-segredos-repo", "node-env-config"],
+  },
+  {
+    id: "k8s-service-ingress",
+    slug: "k8s-service-ingress",
+    title: "Service x Ingress: como o tráfego externo chega num Pod",
+    question:
+      "Como o tráfego de fora do cluster chega num Pod? Explique o papel de Service (ClusterIP, NodePort, LoadBalancer) e Ingress.",
+    expected_answer:
+      "ClusterIP (padrão): IP interno, só alcançável de dentro do cluster — pra comunicação entre serviços. NodePort: abre a mesma porta alta em TODOS os nós; tráfego pra `<IP-do-nó>:<porta>` cai no Service. Cru, mas serve. LoadBalancer: em cloud, provisiona um balanceador externo do provedor (ELB, etc.) apontando pros nós — um por serviço exposto, o que fica caro e sem roteamento por host/path. Ingress: um objeto que define regras de roteamento HTTP(S) por host e path (`api.exemplo.com` → service A, `exemplo.com/app` → service B), TLS, redirects. Ele é implementado por um Ingress Controller (nginx, Traefik, o do cloud) que roda no cluster atrás de UM LoadBalancer, e distribui pros services por ClusterIP. Padrão comum: um LoadBalancer → Ingress Controller → Ingress rules → Services ClusterIP → Pods.",
+    short_answer: "ClusterIP: interno. NodePort: porta alta em todo nó. LoadBalancer: LB do cloud por serviço (caro, sem roteamento L7). Ingress: regras HTTP por host/path + TLS, servidas por um Ingress Controller atrás de um LB só.",
+    explanation:
+      "Pergunta pleno de K8s. Sinal de domínio: 'LoadBalancer por serviço fica caro' como o motivo do Ingress, e a cadeia LB → controller → ingress → service.",
+    category: "Rede",
+    theme: "cloud-devops",
+    stack: "kubernetes",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["service", "ingress", "clusterip", "loadbalancer"],
+    answer_type: "multiple_choice",
+    estimated_time: 100,
+    options: [
+      { id: "a", label: "Só existe um tipo de Service e ele expõe tudo pra internet", correct: false },
+      { id: "b", label: "ClusterIP (interno), NodePort (porta em todo nó), LoadBalancer (LB do cloud por serviço); Ingress roteia HTTP por host/path atrás de um único LB via Ingress Controller", correct: true },
+      { id: "c", label: "Ingress substitui os Pods", correct: false },
+      { id: "d", label: "NodePort criptografa o tráfego automaticamente", correct: false },
+    ],
+    follow_up_questions: [],
+    related_questions: ["sd-load-balancer", "aws-vpc-subnet"],
+  },
+  {
+    id: "k8s-hpa",
+    slug: "k8s-hpa",
+    title: "Autoscaling horizontal (HPA) e por que ele às vezes 'não escala'",
+    question:
+      "O que o Horizontal Pod Autoscaler faz, e quais configurações erradas fazem ele não escalar como esperado?",
+    expected_answer:
+      "O HPA ajusta o número de réplicas de um Deployment com base numa métrica (CPU/memória por padrão, ou custom/externas — RPS, tamanho de fila). Ele lê a métrica, compara com o alvo (`CPU utilization 70%`) e calcula quantas réplicas precisa. Motivos comuns pra não escalar: (1) o Pod não define `resources.requests` de CPU — o HPA calcula 'utilização' como uso/request, sem request não há base, e ele não age; (2) metrics-server não instalado ou sem dados; (3) o gargalo não é CPU (é I/O, lock, dependência lenta) — escalar réplicas não ajuda, precisa de métrica custom; (4) `maxReplicas` baixo, ou o cluster sem nós pra alocar os Pods novos (aí precisa do Cluster Autoscaler junto); (5) thrashing por falta de estabilização (janela de scale-down curta) fazendo ele subir e descer. E HPA não resolve pico instantâneo — leva alguns ciclos.",
+    short_answer: "HPA ajusta réplicas por métrica (CPU/custom) vs alvo. Não escala se: falta `resources.requests` de CPU, sem metrics-server, gargalo não é CPU, `maxReplicas` baixo, ou sem nós (precisa Cluster Autoscaler).",
+    explanation:
+      "Pergunta pleno/sênior de K8s. O 'sem requests não há base de cálculo' é o erro nº1. Conecta com a pergunta de requests/limits.",
+    category: "Escala",
+    theme: "cloud-devops",
+    stack: "kubernetes",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["hpa", "autoscaling", "metrics-server", "requests"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: [],
+    related_questions: ["k8s-requests-limits", "sd-circuit-breaker"],
+  },
+
+  // ---------- MongoDB (stack) — aprofundamento ----------
+  {
+    id: "mongo-aggregation-pipeline",
+    slug: "mongo-aggregation-pipeline",
+    title: "Aggregation pipeline e por que a ordem dos estágios importa",
+    question:
+      "O que é o aggregation pipeline do MongoDB, e por que colocar `$match` cedo e `$project` na hora certa muda a performance?",
+    expected_answer:
+      "O pipeline processa documentos por uma sequência de estágios (`$match`, `$group`, `$sort`, `$lookup`, `$project`, `$unwind`...), cada um recebendo a saída do anterior. Ordem importa: `$match` no INÍCIO filtra o máximo de documentos antes do trabalho caro, e — crucial — um `$match` no primeiro estágio pode usar ÍNDICE (depois de um `$group`/`$unwind` não usa mais, opera sobre resultados intermediários em memória). `$sort` cedo também pode usar índice; depois de um `$group` ele ordena em memória (e tem limite de 100 MB por estágio sem `allowDiskUse`). `$project`/`$unset` pra cortar campos grandes antes de um `$sort`/`$group` reduz o que trafega entre estágios. `$lookup` (o 'join') é caro — filtre antes dele. Regra mental: filtrar e reduzir cedo, operações que quebram o uso de índice o mais tarde possível.",
+    short_answer: "Sequência de estágios, saída de um vira entrada do outro. `$match`/`$sort` no início podem usar índice (depois de `$group`/`$unwind` não); `$project` cedo reduz o que trafega; `$lookup` é caro, filtre antes.",
+    explanation:
+      "Pergunta pleno/sênior de Mongo. Sinal de domínio: 'match no primeiro estágio usa índice, depois não' e o limite de 100 MB por estágio.",
+    category: "Consultas",
+    theme: "backend",
+    stack: "mongodb",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["aggregation-pipeline", "match", "lookup", "performance"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: ["mongo-write-concern"],
+    related_questions: ["mongo-indice-basico", "pg-explain-analyze"],
+  },
+  {
+    id: "mongo-write-concern",
+    slug: "mongo-write-concern",
+    title: "Write concern e read preference",
+    question:
+      "O que `write concern` e `read preference` controlam num MongoDB replicado, e qual o trade-off?",
+    expected_answer:
+      "Num replica set (primário + secundários), write concern define QUANDO um write é considerado confirmado: `w: 1` (só o primário escreveu — rápido, mas se o primário cair antes de replicar, você perde o dado), `w: majority` (a maioria dos nós confirmou — durável mesmo com failover, mas mais lento), `j: true` (esperar o journal em disco). Read preference define DE ONDE ler: `primary` (sempre consistente, mas concentra carga), `secondaryPreferred` (distribui leitura, mas os secundários podem estar atrás — replication lag, mesma questão do Postgres), `nearest` (menor latência). Trade-off central: `w:majority` + ler do primário = consistência forte, menos throughput; `w:1` + ler de secundário = rápido e escalável, mas com janela de perda e de leitura desatualizada. Escolha por operação: saldo/estoque → majority + primary; contador de views → pode relaxar.",
+    short_answer: "Write concern: quando o write é confirmado (`w:1` rápido/arriscado, `w:majority` durável/lento). Read preference: de onde ler (primary consistente, secondary distribui mas com lag). Escolha por operação.",
+    explanation:
+      "Pergunta sênior de Mongo. Paralelo direto com read replica lag do system-design/Postgres. Sinal bom: 'w:majority pra saldo, relaxa pra contador'.",
+    category: "Replicação",
+    theme: "backend",
+    stack: "mongodb",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["write-concern", "read-preference", "replica-set", "consistencia"],
+    answer_type: "flashcard",
+    estimated_time: 100,
+    follow_up_questions: [],
+    related_questions: ["sd-read-replica", "arq-consistencia-eventual"],
+  },
+  {
+    id: "mongo-schema-design-antipatterns",
+    slug: "mongo-schema-design-antipatterns",
+    title: "Antipadrões de modelagem no MongoDB",
+    question:
+      "Quais são antipadrões comuns de modelagem no MongoDB que aparecem em code review?",
+    expected_answer:
+      "(1) Arrays sem limite (massive arrays) — `comentarios: [...]` num post que pode ter milhares: o documento cresce, passa a realocar, chega perto dos 16 MB, e atualizar um item fica caro. Use uma coleção separada com referência, ou embuta só os N mais recentes. (2) Muitas coleções pequenas / uma coleção por tenant — não escala em metadados e índices. (3) 'Bloated documents' — carregar campos gigantes (um blob, histórico completo) que quase nenhuma query usa; separe. (4) Índice pra tudo — cada índice custa em escrita e RAM; índice não usado é só peso (`$indexStats` mostra). (5) Modelar como relacional — tudo normalizado com referências e um `$lookup` em toda query, jogando fora a vantagem do documento. (6) Usar `_id` aleatório sem necessidade quando um natural serviria. O fio condutor: modelar por como o app lê, e vigiar o crescimento não-limitado.",
+    short_answer: "Arrays sem limite (rumo aos 16 MB), coleções pequenas demais, documentos inchados com campos raramente usados, índice pra tudo, e modelar relacional com `$lookup` em toda query.",
+    explanation:
+      "Pergunta pleno de Mongo. Sinal de experiência: 'massive arrays', `$indexStats` pra achar índice morto, 'modelar relacional joga fora a vantagem'.",
+    category: "Modelagem de documento",
+    theme: "backend",
+    stack: "mongodb",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["antipadroes", "modelagem", "massive-arrays"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: [],
+    related_questions: ["mongo-embed-vs-reference", "clean-code-review-o-que-olhar"],
+  },
+
+  // ---------- MySQL (stack) — aprofundamento ----------
+  {
+    id: "mysql-index-covering",
+    slug: "mysql-index-covering",
+    title: "Covering index e a ordem das colunas num índice composto",
+    question:
+      "O que é um 'covering index' no MySQL/InnoDB e como a ordem das colunas num índice composto decide se ele serve uma query?",
+    expected_answer:
+      "Um índice composto `(a, b, c)` é ordenado por a, depois b, depois c. Ele serve queries que filtram por um PREFIXO na ordem: `WHERE a = ?`, `WHERE a = ? AND b = ?`, `WHERE a = ? AND b > ?` — mas NÃO `WHERE b = ?` sozinho (não é prefixo), e um range no meio (`a = ? AND b > ? AND c = ?`) 'para' o uso do índice em `c`. Regra ESR (Equality, Sort, Range): colunas de igualdade primeiro, depois a coluna do `ORDER BY`, depois as de range. Covering index: quando o índice contém TODAS as colunas que a query precisa (do `WHERE` e do `SELECT`), o InnoDB responde só lendo o índice, sem ir buscar a linha na tabela (no InnoDB, ir à tabela = mais um lookup pela PK). O `EXPLAIN` mostra `Using index` quando é covering. Por isso às vezes vale incluir uma coluna extra no índice só pra ele 'cobrir' uma query quente.",
+    short_answer: "Índice composto serve queries pelo PREFIXO das colunas na ordem (regra ESR). Covering index: contém todas as colunas que a query usa (WHERE + SELECT), então responde sem tocar a tabela (`Using index` no EXPLAIN).",
+    explanation:
+      "Pergunta pleno/sênior de MySQL. Paralelo com o índice composto do Mongo. Sinal de domínio: regra ESR, `Using index`, 'incluir coluna extra pra cobrir'.",
+    category: "Índices",
+    theme: "sql",
+    stack: "mysql",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["covering-index", "indice-composto", "esr", "explain"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: ["mysql-charset-collation"],
+    related_questions: ["mongo-indice-basico", "sql-indices-quando-usar"],
+  },
+  {
+    id: "mysql-charset-collation",
+    slug: "mysql-charset-collation",
+    title: "`utf8` x `utf8mb4` e collation",
+    question:
+      "Por que usar `utf8` no MySQL é uma armadilha, e o que uma collation controla?",
+    expected_answer:
+      "O `utf8` do MySQL (aka `utf8mb3`) só guarda até 3 bytes por caractere — não cabe emoji nem vários caracteres CJK e símbolos (que precisam de 4 bytes). Inserir um emoji numa coluna `utf8` dá erro ou trunca. O correto é `utf8mb4` (UTF-8 de verdade, 4 bytes) — hoje é o default em versões novas, mas bancos antigos ou configs herdadas ainda têm `utf8`. A COLLATION define as regras de comparação e ordenação de texto: se `'a' = 'A'` (case-insensitive vs sensitive), se `'e' = 'é'` (accent-insensitive), e a ordem alfabética por idioma. `utf8mb4_unicode_ci` / `utf8mb4_0900_ai_ci` são case- e accent-insensitive (bom pra busca amigável); `utf8mb4_bin` compara byte a byte. Cuidado: comparar colunas com collations diferentes num JOIN pode impedir o uso de índice e dar erro de 'illegal mix of collations'.",
+    short_answer: "`utf8` do MySQL é 3 bytes — não cabe emoji/vários CJK. Use `utf8mb4`. Collation = regras de comparação/ordenação (case/accent sensitivity, ordem por idioma); misturar collations num JOIN quebra índice.",
+    explanation:
+      "Pergunta pleno de MySQL. O 'utf8 não é UTF-8 completo' é um clássico. Sinal bom: 'illegal mix of collations' e collation impedindo índice.",
+    category: "Texto e encoding",
+    theme: "sql",
+    stack: "mysql",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["utf8mb4", "charset", "collation"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: [],
+    related_questions: ["mysql-vs-postgres"],
+  },
+  {
+    id: "mysql-deadlock",
+    slug: "mysql-deadlock",
+    title: "Cenário: deadlock intermitente no InnoDB",
+    question:
+      "Sua aplicação recebe 'Deadlock found when trying to get lock' de vez em quando no MySQL. O que causa e como reduzir?",
+    expected_answer:
+      "Deadlock: duas (ou mais) transações seguram locks que a outra precisa e ficam se esperando. O InnoDB DETECTA e mata uma delas (a com menos trabalho) com esse erro — então a app precisa fazer RETRY da transação abortada (é esperado, não um bug fatal). Causas comuns: transações que travam linhas em ORDEM DIFERENTE (T1 trava A depois B, T2 trava B depois A) — padronizar a ordem de acesso (ex: sempre por id crescente) elimina boa parte; transações longas segurando locks por muito tempo (encurtar, mover trabalho não-transacional pra fora); locks de range/gap do REPEATABLE READ pegando mais linhas do que o esperado; falta de índice fazendo um `UPDATE ... WHERE` travar linhas demais (a varredura trava o que percorre). Reduzir: ordem consistente de acesso, transações curtas, índices que restringem o que é travado, e retry com backoff no código.",
+    short_answer: "Transações se esperando por locks em ordem oposta. InnoDB mata uma — a app deve fazer retry. Reduza: acessar linhas sempre na mesma ordem, transações curtas, índices que travam menos linhas.",
+    explanation:
+      "Cenário pleno/sênior de MySQL. Sinal de experiência: 'retry é esperado, não bug', 'padronizar a ordem de acesso', e falta de índice travando linhas demais.",
+    category: "Transações",
+    theme: "sql",
+    stack: "mysql",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["deadlock", "locks", "innodb", "retry"],
+    answer_type: "scenario",
+    estimated_time: 280,
+    follow_up_questions: [],
+    related_questions: ["mysql-isolamento-padrao", "arq-idempotencia-retry"],
+  },
+
+  // ---------- Redis (stack) — aprofundamento ----------
+  {
+    id: "redis-single-thread",
+    slug: "redis-single-thread",
+    title: "Redis é single-thread — por que isso é uma vantagem (e o cuidado)",
+    question:
+      "O processamento de comandos do Redis é single-thread. Por que isso não o torna lento, e qual comando pode travar o servidor inteiro?",
+    expected_answer:
+      "O Redis executa comandos um de cada vez, numa thread — o que ELIMINA locks e condições de corrida entre comandos (cada comando é atômico por construção) e o torna previsível. Ele é rápido mesmo assim porque tudo é em memória e a maioria dos comandos é O(1)/O(log n), e o gargalo real costuma ser rede/CPU de serialização, não concorrência (I/O de rede é multiplexado com epoll; versões recentes têm I/O threads só pra ler/escrever socket, não pra executar). O cuidado: um comando O(N) sobre uma estrutura grande — `KEYS *` numa base com milhões de chaves, `SMEMBERS` de um set gigante, `FLUSHALL` síncrono, `LRANGE 0 -1` de uma lista enorme, um script Lua pesado — BLOQUEIA a thread, e TODOS os outros clientes esperam. Use `SCAN` (iterativo) em vez de `KEYS`, `SSCAN`/`HSCAN`, e evite operações grandes de uma vez.",
+    short_answer: "Um comando por vez → cada comando é atômico, sem lock. Rápido porque é RAM + O(1). Mas um O(N) grande (`KEYS *`, `SMEMBERS` de set gigante, Lua pesado) trava a thread e todos esperam — use `SCAN`.",
+    explanation:
+      "Pergunta pleno de Redis. O `KEYS *` em produção é o erro clássico. Sinal bom: 'cada comando é atômico por construção' e `SCAN` como alternativa.",
+    category: "Modelo de execução",
+    theme: "backend",
+    stack: "redis",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["single-thread", "atomicidade", "keys", "scan"],
+    answer_type: "open_text",
+    estimated_time: 200,
+    follow_up_questions: ["redis-lua-transacoes"],
+    related_questions: ["be-node-event-loop-bloqueio"],
+  },
+  {
+    id: "redis-lua-transacoes",
+    slug: "redis-lua-transacoes",
+    title: "`MULTI/EXEC` x script Lua pra atomicidade",
+    question:
+      "Você precisa de 'ler um valor, decidir, e escrever' de forma atômica no Redis. Qual a diferença entre usar `MULTI/EXEC` e um script Lua?",
+    expected_answer:
+      "`MULTI/EXEC` (transação) ENFILEIRA comandos e os executa juntos, sem intercalar outro cliente — mas os comandos são fixados NA HORA do `MULTI`; você não pode usar o resultado de um comando pra decidir o próximo dentro da transação. Pra 'read-modify-write' condicional com `MULTI`, você usa `WATCH` numa chave + optimistic locking: se a chave mudou entre o `WATCH` e o `EXEC`, o `EXEC` falha e você faz retry. Script Lua (`EVAL`): roda no servidor, atomicamente (a thread única não intercala nada durante o script), e você TEM lógica — lê, faz `if`, escreve, tudo numa passada, sem retry. É a forma idiomática pra rate limiting exato, locks distribuídos (checar-e-setar), operações compostas condicionais. Cuidado: script Lua longo bloqueia a thread (ver a pergunta anterior); mantenha curto e determinístico.",
+    short_answer: "`MULTI/EXEC`: enfileira comandos fixos (sem usar resultado de um no próximo); read-modify-write precisa de `WATCH` + retry. Lua (`EVAL`): roda atômico no servidor COM lógica (if, usa resultados) — idiomático pra rate limit e locks.",
+    explanation:
+      "Pergunta pleno/sênior de Redis. Sinal de domínio: 'MULTI não deixa usar resultado de um comando no próximo', `WATCH` optimistic locking, Lua pra lógica atômica.",
+    category: "Atomicidade",
+    theme: "backend",
+    stack: "redis",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["multi-exec", "lua", "watch", "atomicidade"],
+    answer_type: "flashcard",
+    estimated_time: 100,
+    follow_up_questions: [],
+    related_questions: ["redis-single-thread", "api-idempotencia-chave"],
+  },
+  {
+    id: "redis-eviction",
+    slug: "redis-eviction",
+    title: "Quando a memória enche: políticas de eviction",
+    question:
+      "O que acontece quando o Redis atinge `maxmemory`, e qual política de eviction escolher pra um cache?",
+    expected_answer:
+      "Ao bater `maxmemory`, o comportamento depende da política: `noeviction` (padrão) — writes passam a FALHAR com erro, leituras continuam (ruim pra cache: seu app começa a receber erro ao gravar); `allkeys-lru` — remove as chaves menos recentemente usadas, entre TODAS (a escolha típica pra um cache puro); `allkeys-lfu` — menos FREQUENTEMENTE usadas (melhor quando há chaves 'quentes' estáveis); `volatile-lru`/`volatile-ttl` — só removem chaves que TÊM TTL definido (pra quando o Redis guarda cache E dados persistentes na mesma instância — separar seria melhor). Pra um cache dedicado: `allkeys-lru` ou `allkeys-lfu` + `maxmemory` setado com folga pro overhead. E monitorar `evicted_keys`: eviction alto e constante = a instância está pequena pro working set, e o hit rate cai.",
+    short_answer: "Ao bater maxmemory: `noeviction` faz writes falharem; `allkeys-lru`/`lfu` removem as menos usadas (escolha pra cache); `volatile-*` só mexem em chaves com TTL. Monitore `evicted_keys` — alto = instância pequena.",
+    explanation:
+      "Pergunta pleno de Redis. Sinal bom: 'noeviction faz o app receber erro ao gravar' e monitorar `evicted_keys`.",
+    category: "Memória",
+    theme: "backend",
+    stack: "redis",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["eviction", "maxmemory", "lru", "lfu"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: [],
+    related_questions: ["redis-cache-invalidacao"],
+  },
 ];
 
 export function getQuestionBySlug(slug: string): Question | undefined {
