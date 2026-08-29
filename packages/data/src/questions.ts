@@ -1664,6 +1664,548 @@ export const questions: Question[] = [
     follow_up_questions: [],
     related_questions: ["sd-cache-estrategias", "next-estrategias-render"],
   },
+
+  // ---------- Orientação a objetos ----------
+  {
+    id: "oo-heranca-vs-composicao",
+    slug: "oo-heranca-vs-composicao",
+    title: "Herança x composição: quando cada uma",
+    question:
+      "Qual a diferença entre reusar código por herança e por composição, e por que o conselho comum é 'prefira composição'?",
+    expected_answer:
+      "Herança expressa 'é um' e acopla a subclasse à implementação da superclasse: mudar a base pode quebrar filhos (fragile base class), e a hierarquia é fixada em tempo de compilação. Composição expressa 'tem um' — o objeto delega para outros objetos que recebe, geralmente por uma interface, então dá pra trocar comportamento em runtime e testar cada peça isolada. 'Prefira composição' porque herança profunda vira uma teia rígida onde reuso força você a herdar coisas que não quer. Herança ainda é boa quando há uma relação de subtipo genuína e estável e você quer polimorfismo — mas é a exceção, não o reflexo.",
+    short_answer: "Herança = 'é um', acoplada e fixa em compile-time. Composição = 'tem um', trocável em runtime e testável. Prefira composição; herde só em subtipo real e estável.",
+    explanation:
+      "Pergunta que separa quem decorou 'os 4 pilares' de quem já manteve uma hierarquia grande. Bom sinal: citar 'fragile base class' ou dar um exemplo de herança que deu errado.",
+    category: "Design OO",
+    theme: "orientacao-objetos",
+    stack: null,
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["heranca", "composicao", "design"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: ["oo-solid-srp"],
+    related_questions: ["oo-polimorfismo"],
+  },
+  {
+    id: "oo-solid-srp",
+    slug: "oo-solid-srp",
+    title: "SOLID: o que cada princípio evita",
+    question:
+      "Explique os cinco princípios SOLID em uma frase cada, focando no problema que cada um evita.",
+    expected_answer:
+      "SRP (responsabilidade única): uma classe deve ter só um motivo pra mudar — evita que uma mudança de regra de negócio e uma de formato de relatório mexam no mesmo arquivo. OCP (aberto/fechado): estender comportamento sem editar o código existente — evita reabrir e arriscar quebrar código testado. LSP (substituição de Liskov): um subtipo tem que poder substituir o tipo base sem surpresa — evita o clássico 'Quadrado herda de Retângulo' que quebra quem chama setWidth. ISP (segregação de interface): interfaces pequenas e específicas — evita obrigar uma classe a implementar métodos que não usa. DIP (inversão de dependência): dependa de abstrações, não de implementações concretas — evita amarrar a lógica de negócio a um banco ou framework específico.",
+    short_answer: "SRP: um motivo pra mudar. OCP: estender sem editar. LSP: subtipo substitui sem surpresa. ISP: interface pequena. DIP: dependa de abstração.",
+    explanation:
+      "Flashcard-cenário. O que revela domínio real: dar o anti-exemplo de cada um (o Quadrado/Retângulo pro LSP, o import do Postgres na regra de negócio pro DIP), não só a definição.",
+    category: "Princípios",
+    theme: "orientacao-objetos",
+    stack: null,
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["solid", "principios"],
+    answer_type: "open_text",
+    estimated_time: 300,
+    follow_up_questions: [],
+    related_questions: ["oo-heranca-vs-composicao", "test-bom-teste-unitario"],
+  },
+  {
+    id: "oo-polimorfismo",
+    slug: "oo-polimorfismo",
+    title: "O que polimorfismo resolve na prática",
+    question:
+      "O que é polimorfismo e que problema concreto ele resolve — em vez de um `if/else` ou `switch` sobre o tipo?",
+    expected_answer:
+      "Polimorfismo é chamar o mesmo método em objetos de tipos diferentes e cada um responder à sua maneira. Na prática, substitui um `switch (tipo)` espalhado pelo código: em vez de `if forma é círculo ... senão se é quadrado ...` em dez lugares, cada forma implementa `area()` e o chamador só faz `forma.area()`. O ganho é que adicionar um tipo novo não exige caçar e editar todos os switches (que é o OCP) — só criar a nova classe. O custo é indireção: pra um caso único e estável, o `switch` explícito pode ser mais legível.",
+    short_answer: "Mesma chamada, comportamento por tipo. Elimina switch(tipo) repetido: tipo novo = classe nova, sem editar os chamadores.",
+    explanation:
+      "Pergunta júnior/pleno. Resposta fraca recita 'muitas formas'. Resposta forte mostra o switch que o polimorfismo mata e conecta com OCP.",
+    category: "Design OO",
+    theme: "orientacao-objetos",
+    stack: null,
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["polimorfismo", "ocp"],
+    answer_type: "multiple_choice",
+    estimated_time: 90,
+    options: [
+      { id: "a", label: "Polimorfismo é só um sinônimo de herança", correct: false },
+      { id: "b", label: "Permite chamar o mesmo método em tipos diferentes e cada um responde à sua maneira, eliminando switch(tipo) repetido", correct: true },
+      { id: "c", label: "É uma técnica de otimização de memória", correct: false },
+      { id: "d", label: "Só funciona em linguagens sem tipagem estática", correct: false },
+    ],
+    follow_up_questions: ["oo-solid-srp"],
+    related_questions: ["oo-heranca-vs-composicao"],
+  },
+  {
+    id: "oo-encapsulamento-getters",
+    slug: "oo-encapsulamento-getters",
+    title: "Encapsulamento não é 'ter getter e setter pra tudo'",
+    question:
+      "O que é encapsulamento de verdade, e por que gerar getter e setter para todos os campos privados muitas vezes derrota o propósito?",
+    expected_answer:
+      "Encapsulamento é esconder o estado interno e expor operações que mantêm os invariantes do objeto. Um getter/setter para cada campo torna o objeto um saco de dados anêmico: qualquer código externo pode mexer no estado sem passar pelas regras, e você perde a garantia de que o objeto está sempre consistente. Melhor expor métodos que representam ações de domínio (`conta.sacar(valor)` que valida saldo) do que `conta.setSaldo(...)`. Setter aberto também espalha a lógica de validação pra quem chama, em vez de concentrá-la no dono do dado.",
+    short_answer: "Encapsular = esconder estado e expor operações que preservam invariantes. Getter/setter pra tudo vira objeto anêmico sem garantia de consistência.",
+    explanation:
+      "Pergunta pleno. Sinal de senioridade: falar de 'modelo de domínio anêmico' ou dar o exemplo do `sacar()` vs `setSaldo()`.",
+    category: "Design OO",
+    theme: "orientacao-objetos",
+    stack: null,
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["encapsulamento", "modelo-anemico"],
+    answer_type: "open_text",
+    estimated_time: 200,
+    follow_up_questions: [],
+    related_questions: ["oo-solid-srp"],
+  },
+  {
+    id: "oo-injecao-dependencia",
+    slug: "oo-injecao-dependencia",
+    title: "Injeção de dependência sem framework",
+    question:
+      "O que é injeção de dependência, e por que ela ajuda a testar mesmo sem nenhum container ou framework de DI?",
+    expected_answer:
+      "Injeção de dependência é passar as dependências de um objeto de fora (pelo construtor ou por parâmetro) em vez de o objeto criá-las internamente com `new`. Sem framework nenhum: se `PedidoService` recebe um `PagamentoGateway` no construtor, o teste passa um fake/stub e verifica o comportamento sem tocar na rede; em produção você passa a implementação real. Um 'container de DI' só automatiza essa passagem quando o grafo cresce — o valor (testabilidade, trocar implementação, ver as dependências explícitas na assinatura) vem do padrão, não da ferramenta. É o D de SOLID aplicado.",
+    short_answer: "Receber dependências de fora (construtor) em vez de fazer `new` dentro. Teste injeta um fake; container só automatiza quando o grafo cresce.",
+    explanation:
+      "Pergunta pleno/sênior. Erro comum: achar que DI = usar Spring/NestJS. Resposta forte mostra o construtor recebendo a interface e o teste injetando um duplo.",
+    category: "Princípios",
+    theme: "orientacao-objetos",
+    stack: null,
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["injecao-de-dependencia", "dip", "testabilidade"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: [],
+    related_questions: ["oo-solid-srp", "test-doubles"],
+  },
+
+  // ---------- Cloud e DevOps ----------
+  {
+    id: "devops-ci-cd",
+    slug: "devops-ci-cd",
+    title: "O que um pipeline de CI/CD faz, etapa por etapa",
+    question:
+      "Descreva as etapas típicas de um pipeline de CI/CD e a diferença entre CI, CD (delivery) e CD (deployment).",
+    expected_answer:
+      "CI (integração contínua): a cada push, o pipeline instala dependências, roda lint, testes e build num ambiente limpo — o objetivo é detectar cedo que a branch integra sem quebrar. CD como 'continuous delivery': além do CI, o pipeline empacota um artefato e o deixa pronto pra ser promovido a produção com um clique/aprovação. CD como 'continuous deployment': vai além e publica automaticamente em produção quando o pipeline passa, sem gate manual. Etapas comuns: checkout → instalar deps (com cache) → lint/typecheck → testes → build → publicar artefato/imagem → deploy em staging → testes de fumaça → deploy em produção (manual ou automático).",
+    short_answer: "CI: valida cada push num ambiente limpo. Delivery: deixa o artefato pronto pra promover. Deployment: publica sozinho quando passa.",
+    explanation:
+      "Pergunta de aquecimento. O detalhe que separa: saber que 'delivery' tem gate manual e 'deployment' não, e que testes de fumaça pós-deploy fazem parte do pipeline.",
+    category: "CI/CD",
+    theme: "cloud-devops",
+    stack: null,
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["ci-cd", "pipeline"],
+    answer_type: "open_text",
+    estimated_time: 180,
+    follow_up_questions: ["devops-deploy-vs-release"],
+    related_questions: ["test-piramide"],
+  },
+  {
+    id: "devops-deploy-vs-release",
+    slug: "devops-deploy-vs-release",
+    title: "Deploy não é release",
+    question:
+      "Qual a diferença entre 'deploy' e 'release', e como feature flags exploram essa separação?",
+    expected_answer:
+      "Deploy é colocar o código novo rodando nos servidores; release é tornar um comportamento visível/ativo pros usuários. Separá-los permite fazer deploy de código a qualquer hora (baixo risco, código inativo atrás de uma flag) e 'soltar' a feature depois — para uma fração dos usuários, num horário de baixo tráfego, ou revertendo sem novo deploy se algo der errado. Feature flags são o mecanismo: o código já está em produção, mas um `if flag.enabled(user)` decide se aquele caminho roda. Também viabilizam canary e A/B.",
+    short_answer: "Deploy = código rodando no servidor. Release = comportamento visível ao usuário. Feature flag desacopla os dois: deploy frio, release controlada.",
+    explanation:
+      "Pergunta pleno. Sinal bom: mencionar canary/rollback sem redeploy. Sinal de alerta: tratar deploy e release como a mesma coisa.",
+    category: "Deploy",
+    theme: "cloud-devops",
+    stack: null,
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["deploy", "release", "feature-flags"],
+    answer_type: "flashcard",
+    estimated_time: 75,
+    follow_up_questions: [],
+    related_questions: ["devops-ci-cd"],
+  },
+  {
+    id: "devops-observabilidade",
+    slug: "devops-observabilidade",
+    title: "Logs, métricas e traces: o que cada um responde",
+    question:
+      "Quais os três pilares de observabilidade e que tipo de pergunta cada um responde melhor?",
+    expected_answer:
+      "Logs: eventos discretos com contexto ('pedido 123 falhou: gateway retornou 502') — respondem 'o que aconteceu exatamente nesta requisição?'. Métricas: números agregados no tempo (taxa de erro, p95 de latência, uso de CPU) — respondem 'o sistema está saudável agora e como isso mudou?' e são baratas de guardar e alertar. Traces (distribuídos): o caminho de uma requisição por vários serviços, com tempo em cada trecho — respondem 'onde a latência foi parar nesse fluxo?'. Os três se complementam: a métrica dispara o alerta, o trace mostra qual serviço, o log mostra o erro específico.",
+    short_answer: "Logs: o que aconteceu nesta request. Métricas: o sistema está saudável e a tendência. Traces: onde o tempo foi gasto no fluxo entre serviços.",
+    explanation:
+      "Pergunta pleno/sênior. Resposta forte descreve o fluxo de investigação (métrica alerta → trace localiza → log detalha), não só define os três.",
+    category: "Observabilidade",
+    theme: "cloud-devops",
+    stack: null,
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["observabilidade", "logs", "metricas", "traces"],
+    answer_type: "multiple_choice",
+    estimated_time: 90,
+    options: [
+      { id: "a", label: "Os três guardam exatamente a mesma informação em formatos diferentes", correct: false },
+      { id: "b", label: "Logs detalham um evento específico; métricas agregam saúde/tendência; traces mostram o tempo por serviço num fluxo", correct: true },
+      { id: "c", label: "Traces substituem logs e métricas completamente", correct: false },
+      { id: "d", label: "Métricas só servem para bilhetagem de custo", correct: false },
+    ],
+    follow_up_questions: [],
+    related_questions: ["devops-deploy-vs-release"],
+  },
+  {
+    id: "devops-infra-imutavel",
+    slug: "devops-infra-imutavel",
+    title: "Infra imutável e por que 'não dê SSH pra consertar'",
+    question:
+      "O que é infraestrutura imutável, e por que corrigir um servidor de produção via SSH é considerado anti-padrão nesse modelo?",
+    expected_answer:
+      "Infra imutável significa que servidores/containers nunca são modificados depois de criados: pra mudar qualquer coisa, você constrói uma imagem nova a partir do código (IaC, Dockerfile) e substitui as instâncias. Consertar via SSH cria 'snowflakes' — servidores com um estado que não está em lugar nenhum versionado, impossíveis de reproduzir, que divergem entre si e voltam a quebrar no próximo deploy (que sobrescreve o conserto). O modelo imutável dá rollback trivial (suba a imagem anterior), ambientes idênticos e nada de 'funciona só naquele servidor'. O preço é que toda mudança passa pelo pipeline, mesmo as urgentes.",
+    short_answer: "Servidor nunca é editado in-place; muda-se recriando do código. SSH pra consertar cria snowflake não-reproduzível que o próximo deploy apaga.",
+    explanation:
+      "Pergunta sênior. Termo-chave: 'snowflake server'. Bom candidato reconhece o trade-off (urgência passa pelo pipeline também).",
+    category: "Infraestrutura",
+    theme: "cloud-devops",
+    stack: null,
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["infra-imutavel", "iac", "snowflake"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: [],
+    related_questions: ["be-docker-multi-stage"],
+  },
+  {
+    id: "devops-blue-green-canary",
+    slug: "devops-blue-green-canary",
+    title: "Cenário: deploy sem downtime e com rollback rápido",
+    question:
+      "Você precisa publicar uma versão nova de um serviço com tráfego alto, sem downtime e com reversão rápida se der problema. Que estratégias de deploy servem e como diferem?",
+    expected_answer:
+      "Blue-green: duas frotas idênticas; a nova versão sobe na frota ociosa ('green'), é testada, e o roteador vira 100% do tráfego pra ela de uma vez — rollback é virar de volta pra 'blue'. Rápido, mas troca tudo de uma vez e exige o dobro de capacidade. Canary: a nova versão recebe uma fatia pequena do tráfego (1–5%), você observa métricas de erro/latência, e vai aumentando gradualmente; rollback é cortar a fatia. Detecta problema com blast radius menor, ao custo de rodar duas versões ao mesmo tempo (precisa compatibilidade de schema/contrato). Rolling update é o meio-termo do orquestrador: substitui instâncias aos poucos. A resposta boa escolhe canary pra tráfego alto justamente pelo blast radius, e menciona a exigência de compatibilidade entre versões.",
+    short_answer: "Blue-green: troca tudo de uma vez, rollback = virar o roteador. Canary: fatia pequena crescente, rollback = cortar a fatia, menor blast radius (exige compat entre versões).",
+    explanation:
+      "Cenário sênior. O que separa: citar 'blast radius' e a necessidade de compatibilidade de contrato/schema quando duas versões coexistem.",
+    category: "Deploy",
+    theme: "cloud-devops",
+    stack: null,
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["blue-green", "canary", "rollback", "zero-downtime"],
+    answer_type: "scenario",
+    estimated_time: 300,
+    follow_up_questions: [],
+    related_questions: ["devops-deploy-vs-release", "sd-database-sharding"],
+  },
+
+  // ---------- Debugging ----------
+  {
+    id: "debug-metodo",
+    slug: "debug-metodo",
+    title: "O método pra caçar um bug (em vez de adivinhar)",
+    question:
+      "Descreva um processo sistemático para investigar um bug que você não entende ainda. O que você faz antes de tentar corrigir?",
+    expected_answer:
+      "1) Reproduzir de forma confiável — achar os passos mínimos que disparam o bug toda vez; um bug que você não reproduz, você não conserta com confiança. 2) Isolar — reduzir a superfície: qual camada, qual entrada, remover partes até o menor caso que ainda falha. 3) Ler os sinais antes de mexer — stack trace de trás pra frente, logs no entorno do erro, o estado no momento da falha (debugger/prints). 4) Formular uma hipótese específica e falsificável ('é o cache servindo dado velho'). 5) Confirmar a hipótese com uma observação antes de corrigir — mudar um teste, um log, um breakpoint. Só então corrigir, e depois verificar que o caso de repro passa e escrever um teste que trava a regressão.",
+    short_answer: "Reproduzir → isolar → ler os sinais → hipótese falsificável → confirmar antes de corrigir → teste de regressão. Nunca 'corrige e vê se some'.",
+    explanation:
+      "Pergunta que revela maturidade na hora. O anti-padrão a ouvir: pular direto pra 'eu mexeria em X' sem reproduzir nem confirmar. Bom candidato trata a correção como a última etapa.",
+    category: "Método",
+    theme: "debugging",
+    stack: null,
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["metodo", "hipotese", "reproducao"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: ["debug-git-bisect"],
+    related_questions: ["sql-query-lenta-otimizar"],
+  },
+  {
+    id: "debug-git-bisect",
+    slug: "debug-git-bisect",
+    title: "git bisect: achar o commit que introduziu a regressão",
+    question:
+      "Um comportamento que funcionava há duas semanas está quebrado agora, e há centenas de commits no meio. Como o `git bisect` te ajuda e qual é a ideia por trás?",
+    expected_answer:
+      "`git bisect` faz busca binária no histórico. Você marca um commit `good` conhecido (duas semanas atrás) e o `bad` atual; o git faz checkout do commit do meio, você testa e responde `git bisect good` ou `bad`, e ele corta o intervalo pela metade a cada passo — ~log2(N) testes pra achar o commit exato que introduziu o problema (10 testes pra ~1000 commits). Dá pra automatizar com `git bisect run <script>` se você tem um comando que sai 0 quando OK e ≠0 quando quebrado. Requisito: um teste rápido e confiável do sintoma, e que o repo compile em cada commit do intervalo.",
+    short_answer: "Busca binária no histórico: marca good/bad, testa o commit do meio, repete. ~log2(N) passos. `git bisect run` automatiza com um script.",
+    explanation:
+      "Flashcard prático. Sinal de quem já usou: mencionar `git bisect run` e o requisito de um repro rápido e determinístico.",
+    category: "Ferramentas",
+    theme: "debugging",
+    stack: null,
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["git-bisect", "regressao", "busca-binaria"],
+    answer_type: "flashcard",
+    estimated_time: 75,
+    follow_up_questions: [],
+    related_questions: ["debug-metodo"],
+  },
+  {
+    id: "debug-heisenbug",
+    slug: "debug-heisenbug",
+    title: "Cenário: o bug some quando você adiciona um log",
+    question:
+      "Um bug intermitente desaparece assim que você adiciona um `console.log` ou roda no debugger. O que isso costuma indicar e como investigar?",
+    expected_answer:
+      "É quase sempre um problema de timing/concorrência: o log ou o breakpoint muda o escalonamento e mascara a corrida. Suspeitos: uma race condition entre operações assíncronas que dependem de ordem não garantida; acesso a estado compartilhado sem sincronização; uma promessa não aguardada cujo resultado às vezes chega antes, às vezes depois; dependência de ordem de resolução de callbacks. Como investigar: não confie no log que 'conserta' — use logging que não altera timing (buffer em memória, despejar no fim), adicione delays artificiais dos dois lados pra forçar a corrida a acontecer sempre, revise o código em volta procurando dois caminhos que tocam o mesmo dado, e escreva um teste que estressa a concorrência. A correção real é remover a dependência de ordem, não colocar um sleep.",
+    short_answer: "Sinal de race condition — o log muda o timing e esconde a corrida. Investigue com logging que não altera timing e delays forçados; corrija removendo a dependência de ordem.",
+    explanation:
+      "Cenário sênior ('heisenbug'). Bom candidato reconhece na hora que é concorrência e não tenta 'estabilizar' com sleep. Conecta com o cenário de teste flaky.",
+    category: "Método",
+    theme: "debugging",
+    stack: null,
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["heisenbug", "race-condition", "concorrencia"],
+    answer_type: "scenario",
+    estimated_time: 300,
+    follow_up_questions: [],
+    related_questions: ["test-flaky", "js-event-loop-microtask"],
+  },
+  {
+    id: "debug-ler-stack-trace",
+    slug: "debug-ler-stack-trace",
+    title: "Ler um stack trace sem se perder",
+    question:
+      "Como você lê um stack trace grande de forma eficiente pra chegar na causa?",
+    expected_answer:
+      "A mensagem de erro no topo diz o quê (`TypeError: cannot read 'id' of undefined`). O frame do topo é onde estourou; percorra os frames de cima pra baixo até o primeiro que é código SEU (não node_modules/framework) — é quase sempre lá que a causa mora. Note o arquivo:linha de cada frame relevante pra reconstruir o caminho da chamada. Em erros assíncronos, procure 'caused by' ou a async stack pra não perder a origem. Ignore o ruído de frames internos da lib, mas repare se o erro nasce de um valor que a lib recebeu de você (argumento errado). Depois de localizar, volte ao método: qual estado tornou aquele acesso inválido?",
+    short_answer: "Mensagem no topo = o quê. Desça até o primeiro frame do SEU código = quase sempre a causa. Anote arquivo:linha; cuidado com async 'caused by'.",
+    explanation:
+      "Pergunta pleno. Sinal bom: 'primeiro frame do meu código' e atenção a async stacks. Sinal ruim: ler linha por linha do topo sem estratégia.",
+    category: "Ferramentas",
+    theme: "debugging",
+    stack: null,
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["stack-trace", "leitura"],
+    answer_type: "open_text",
+    estimated_time: 180,
+    follow_up_questions: ["debug-metodo"],
+    related_questions: [],
+  },
+
+  // ---------- Java (stack) ----------
+  {
+    id: "java-equals-hashcode",
+    slug: "java-equals-hashcode",
+    title: "Por que sobrescrever `equals` sem `hashCode` quebra o HashMap",
+    question:
+      "Em Java, o que acontece se você sobrescreve `equals()` numa classe mas não sobrescreve `hashCode()`, e usa objetos dessa classe como chave de um HashMap?",
+    expected_answer:
+      "O contrato diz: objetos iguais por `equals` devem ter o mesmo `hashCode`. O HashMap primeiro usa `hashCode` pra achar o bucket e só então compara com `equals` dentro do bucket. Se dois objetos são `equals` mas têm `hashCode` diferente (o padrão de `Object` é baseado na identidade/endereço), eles caem em buckets diferentes: você guarda com uma chave e não consegue recuperar com uma chave 'igual', `containsKey` retorna false, e podem existir duplicatas lógicas. A regra: sempre sobrescreva os dois juntos, usando os mesmos campos, e mantenha `hashCode` consistente enquanto o objeto é chave (campos imutáveis de preferência).",
+    short_answer: "HashMap acha o bucket por hashCode e só aí usa equals. equals sem hashCode → objetos iguais em buckets diferentes → não recupera, containsKey false.",
+    explanation:
+      "Pergunta quase obrigatória em Java. Resposta forte descreve a mecânica bucket→equals e menciona usar campos imutáveis pra chave.",
+    category: "Contratos da linguagem",
+    theme: "backend",
+    stack: "java",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["equals", "hashcode", "hashmap", "contratos"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: ["java-checked-unchecked"],
+    related_questions: ["algo-hash-map-busca"],
+  },
+  {
+    id: "java-checked-unchecked",
+    slug: "java-checked-unchecked",
+    title: "Checked vs unchecked exceptions",
+    question:
+      "Qual a diferença entre checked e unchecked exceptions em Java, e qual a crítica comum às checked exceptions?",
+    expected_answer:
+      "Checked (herda de `Exception`, não de `RuntimeException`): o compilador obriga a tratar ou declarar com `throws` — pensadas pra condições recuperáveis e esperadas (arquivo não encontrado, I/O). Unchecked (herda de `RuntimeException`): não exigem declaração — pra erros de programação (null, índice inválido, estado ilegal). Crítica: checked exceptions poluem assinaturas ao longo de toda a cadeia de chamada, incentivam `catch` vazio pra 'calar o compilador', e não compõem bem com lambdas/streams. Por isso muito código moderno (e frameworks como Spring) prefere embrulhar em unchecked. A escolha certa é: recuperável e o chamador realmente pode agir → checked pode valer; senão → unchecked.",
+    short_answer: "Checked: compilador força tratar/declarar (condição recuperável). Unchecked: erro de programação. Crítica: checked polui assinaturas e gera catch vazio.",
+    explanation:
+      "Pergunta pleno de Java. Sinal de experiência: citar o `catch` vazio e o atrito com streams/lambdas como motivo prático da preferência por unchecked.",
+    category: "Tratamento de erro",
+    theme: "backend",
+    stack: "java",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["exceptions", "checked", "unchecked"],
+    answer_type: "multiple_choice",
+    estimated_time: 90,
+    options: [
+      { id: "a", label: "Checked e unchecked são a mesma coisa; a diferença é só o nome da superclasse", correct: false },
+      { id: "b", label: "Checked são verificadas pelo compilador (tratar/declarar); unchecked não. Crítica: checked poluem assinaturas e incentivam catch vazio", correct: true },
+      { id: "c", label: "Unchecked exceptions não podem ser capturadas com try/catch", correct: false },
+      { id: "d", label: "Checked exceptions são mais rápidas em runtime", correct: false },
+    ],
+    follow_up_questions: [],
+    related_questions: ["java-equals-hashcode"],
+  },
+  {
+    id: "java-gc-pausa",
+    slug: "java-gc-pausa",
+    title: "Cenário: pausas de latência atribuídas ao garbage collector",
+    question:
+      "Um serviço Java tem picos de latência (p99) que coincidem com atividade do garbage collector. Como você raciocina sobre a causa e o que ajusta?",
+    expected_answer:
+      "Primeiro confirmar com logs de GC (`-Xlog:gc`) ou APM: as pausas batem com coletas full/major? Causas comuns: heap subdimensionado forçando coletas frequentes; muita alocação de objetos de vida curta (churn) pressionando a young gen; objetos promovidos cedo pra old gen por young gen pequena; ou um leak que enche a old gen e leva a full GC recorrente. Ajustes/decisões: subir o heap se há espaço na máquina; escolher um coletor de baixa pausa (G1, ZAP/ZGC, Shenandoah) pra p99 sensível; reduzir alocação no caminho quente (reuso, evitar boxing, streaming em vez de listas gigantes); investigar leak com heap dump se a memória cresce monotonicamente. A resposta boa começa medindo (qual GC, qual geração, frequência) antes de mexer em flag.",
+    short_answer: "Confirme com logs de GC qual geração/coletor. Causas: heap pequeno, churn de objetos, leak. Ajustes: heap maior, coletor de baixa pausa (G1/ZGC), menos alocação no hot path.",
+    explanation:
+      "Cenário sênior. O que separa: começar por medição (logs de GC, qual geração) em vez de já sair setando `-Xmx`. Conhecer G1/ZGC pra p99 é bônus.",
+    category: "Runtime / JVM",
+    theme: "backend",
+    stack: "java",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["gc", "jvm", "latencia", "heap"],
+    answer_type: "scenario",
+    estimated_time: 300,
+    follow_up_questions: [],
+    related_questions: ["be-node-event-loop-bloqueio"],
+  },
+
+  // ---------- Go (stack) ----------
+  {
+    id: "go-goroutine-vs-thread",
+    slug: "go-goroutine-vs-thread",
+    title: "Goroutine x thread do sistema operacional",
+    question:
+      "O que é uma goroutine e como ela difere de uma thread do sistema operacional?",
+    expected_answer:
+      "Uma goroutine é uma unidade de execução leve gerenciada pelo runtime do Go, não pelo SO. Começa com uma pilha pequena (alguns KB) que cresce sob demanda, contra ~1–8 MB fixos de uma thread do SO. O scheduler do Go multiplexa muitas goroutines (M) sobre poucas threads do SO (N) — o modelo M:N — e faz a troca em pontos de yield (chamada de canal, syscall, alocação) sem custo de context switch do kernel. Resultado: dá pra ter centenas de milhares de goroutines num processo, o que seria inviável com threads do SO. O custo é que uma goroutine que faz um loop tight sem yield pode monopolizar sua thread (mitigado por preempção assíncrona nas versões recentes).",
+    short_answer: "Goroutine: leve, pilha que cresce, agendada pelo runtime (M:N sobre threads do SO). Thread do SO: pesada, pilha fixa de MB, agendada pelo kernel.",
+    explanation:
+      "Pergunta pleno de Go. Sinal de domínio: citar o modelo M:N, a pilha que cresce, e a ordem de grandeza (centenas de milhares de goroutines).",
+    category: "Concorrência",
+    theme: "backend",
+    stack: "go",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["goroutines", "scheduler", "concorrencia"],
+    answer_type: "open_text",
+    estimated_time: 200,
+    follow_up_questions: ["go-channels-vs-mutex"],
+    related_questions: ["be-node-event-loop-bloqueio"],
+  },
+  {
+    id: "go-channels-vs-mutex",
+    slug: "go-channels-vs-mutex",
+    title: "Channels ou mutex: qual usar",
+    question:
+      "Em Go, quando você usa channels para coordenar goroutines e quando um `sync.Mutex` é a escolha certa?",
+    expected_answer:
+      "O lema é 'não comunique compartilhando memória; compartilhe memória comunicando' — channels são a ferramenta padrão pra passar propriedade de um dado entre goroutines, distribuir trabalho (worker pool), sinalizar conclusão ou cancelamento (junto com `context`). Mutex é melhor quando o problema é proteger o acesso concorrente a um estado que fica no lugar — um contador, um cache, um mapa compartilhado — onde enfileirar tudo num channel seria mais lento e mais complicado. Regra prática: se você está transferindo um valor, channel; se está protegendo uma seção crítica curta sobre estado compartilhado, mutex. Usar channel pra tudo leva a designs tortos; usar mutex pra orquestração leva a deadlock.",
+    short_answer: "Channel: transferir propriedade de dado / orquestrar (worker pool, cancelamento). Mutex: proteger estado compartilhado que fica no lugar (contador, cache).",
+    explanation:
+      "Pergunta pleno/sênior. O anti-padrão a ouvir: 'sempre channel' ou 'sempre mutex'. Resposta forte dá o critério (transferir vs proteger).",
+    category: "Concorrência",
+    theme: "backend",
+    stack: "go",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["channels", "mutex", "csp"],
+    answer_type: "multiple_choice",
+    estimated_time: 90,
+    options: [
+      { id: "a", label: "Channels são sempre a escolha certa; mutex é legado", correct: false },
+      { id: "b", label: "Channel pra transferir propriedade de dado e orquestrar; mutex pra proteger estado compartilhado que permanece no lugar", correct: true },
+      { id: "c", label: "Mutex não funciona com goroutines, só com threads", correct: false },
+      { id: "d", label: "Os dois são intercambiáveis; a escolha é só estilo", correct: false },
+    ],
+    follow_up_questions: [],
+    related_questions: ["go-goroutine-vs-thread"],
+  },
+  {
+    id: "go-erro-como-valor",
+    slug: "go-erro-como-valor",
+    title: "Erro como valor de retorno em Go",
+    question:
+      "Por que Go trata erro como um valor de retorno (`if err != nil`) em vez de exceções, e quais as críticas e defesas desse modelo?",
+    expected_answer:
+      "Em Go, funções retornam `(resultado, error)` e quem chama decide na hora o que fazer. Defesa do modelo: o caminho de erro fica explícito e local — você vê no código onde cada falha é tratada, não há fluxo invisível pulando stack frames, e fica difícil ignorar um erro sem que isso apareça. Críticas: verbosidade (`if err != nil` repetido), fácil esquecer de checar (o compilador não força, embora linters ajudem), e perda de contexto se você só propaga o erro sem embrulhar (`fmt.Errorf(\"...: %w\", err)` resolve, mantendo a cadeia). `panic`/`recover` existem, mas são pra falhas realmente irrecuperáveis, não pra controle de fluxo.",
+    short_answer: "Erro é `(valor, error)` tratado pelo chamador: fluxo explícito e local, difícil ignorar sem aparecer. Crítica: verboso e sem força do compilador; `%w` preserva contexto.",
+    explanation:
+      "Pergunta pleno de Go. Sinal de experiência: mencionar `%w`/wrapping pra não perder contexto, e que `panic` não é controle de fluxo.",
+    category: "Tratamento de erro",
+    theme: "backend",
+    stack: "go",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["erros", "panic", "idiomas"],
+    answer_type: "open_text",
+    estimated_time: 200,
+    follow_up_questions: [],
+    related_questions: ["go-channels-vs-mutex"],
+  },
+
+  // ---------- AWS (stack) ----------
+  {
+    id: "aws-ec2-ecs-lambda",
+    slug: "aws-ec2-ecs-lambda",
+    title: "EC2, ECS/Fargate ou Lambda: escolher a computação",
+    question:
+      "Como você escolhe entre EC2, ECS/Fargate e Lambda para rodar uma carga na AWS?",
+    expected_answer:
+      "Lambda: funções curtas, orientadas a evento, com tráfego irregular — você paga por invocação, escala a zero, mas tem limite de tempo (~15 min), cold start e não é bom pra conexões longas ou trabalho pesado contínuo. ECS/Fargate: containers de longa duração sem gerenciar servidor — bom pra APIs e workers com tráfego mais ou menos constante, controle sobre CPU/memória, sem cold start relevante. EC2: máquinas que você administra — faz sentido quando precisa de hardware específico (GPU), software que não containeriza bem, ou controle fino de custo com instâncias reservadas/spot em escala. Critério resumido: evento esporádico → Lambda; serviço sempre no ar → Fargate; necessidade especial de máquina → EC2.",
+    short_answer: "Lambda: evento esporádico, escala a zero, limite de tempo. Fargate: serviço contínuo em container sem gerenciar host. EC2: precisa administrar a máquina.",
+    explanation:
+      "Pergunta pleno de AWS. Resposta fraca decora features; resposta forte casa perfil de carga (esporádico/contínuo/especial) com a opção.",
+    category: "Computação",
+    theme: "cloud-devops",
+    stack: "aws",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["ec2", "ecs", "fargate", "lambda"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: ["aws-modelo-responsabilidade"],
+    related_questions: ["sd-load-balancer"],
+  },
+  {
+    id: "aws-modelo-responsabilidade",
+    slug: "aws-modelo-responsabilidade",
+    title: "Modelo de responsabilidade compartilhada",
+    question:
+      "O que é o modelo de responsabilidade compartilhada da AWS e o que ele muda na sua lista de preocupações de segurança?",
+    expected_answer:
+      "A AWS é responsável pela segurança 'da' nuvem — datacenter físico, hardware, hipervisor, rede de base. O cliente é responsável pela segurança 'na' nuvem — configuração de IAM, security groups, criptografia dos dados (em repouso e trânsito), patch do SO em EC2, regras de acesso ao S3, segredos. Ou seja: a AWS não te protege de um bucket S3 público, de uma policy IAM `Action: \"*\"`, de uma porta aberta pro mundo ou de uma chave commitada. Quanto mais gerenciado o serviço (EC2 → Fargate → Lambda → S3), mais responsabilidade sobe pro lado da AWS, mas a configuração de acesso e os dados são sempre suas.",
+    short_answer: "AWS cuida da segurança 'da' nuvem (físico, hipervisor); você cuida 'na' nuvem (IAM, criptografia, config de acesso, patch). Bucket público é problema seu.",
+    explanation:
+      "Pergunta pleno. Sinal bom: exemplos concretos do lado do cliente (bucket público, IAM permissivo) e notar que serviço mais gerenciado desloca a linha.",
+    category: "Segurança",
+    theme: "cloud-devops",
+    stack: "aws",
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["responsabilidade-compartilhada", "iam", "s3"],
+    answer_type: "flashcard",
+    estimated_time: 75,
+    follow_up_questions: [],
+    related_questions: ["sec-segredos-repo"],
+  },
+  {
+    id: "aws-s3-arquitetura-estatica",
+    slug: "aws-s3-arquitetura-estatica",
+    title: "Cenário: servir um site e uploads de usuário com S3",
+    question:
+      "Você precisa servir os assets estáticos de um site com baixa latência global e também aceitar uploads de arquivo dos usuários, sem passar o upload pelo seu servidor de aplicação. Como monta isso com S3?",
+    expected_answer:
+      "Assets estáticos: guardar no S3 e servir por trás de um CDN (CloudFront), que faz cache nas bordas pra latência global; o bucket não precisa ser público — usar Origin Access Control pra só o CloudFront ler. Uploads sem passar pelo app: o cliente pede ao seu backend uma URL pré-assinada (presigned URL / presigned POST) com escopo e expiração curtos; o navegador então faz PUT/POST direto no S3 com aquela URL, sem o arquivo tocar seu servidor. O backend só assina e depois registra a chave no banco. Cuidados: limitar tamanho e content-type na policy da URL, CORS no bucket, e processar (validar/redimensionar) de forma assíncrona via evento S3 → Lambda/fila.",
+    short_answer: "Estáticos: S3 + CloudFront (cache nas bordas, bucket privado via OAC). Uploads: backend gera presigned URL curta e o cliente faz PUT direto no S3.",
+    explanation:
+      "Cenário sênior de AWS. Termo-chave: 'presigned URL'. Bônus: bucket privado com OAC em vez de público, e processamento assíncrono via evento S3.",
+    category: "Storage",
+    theme: "cloud-devops",
+    stack: "aws",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["s3", "cloudfront", "presigned-url", "cdn"],
+    answer_type: "scenario",
+    estimated_time: 320,
+    follow_up_questions: [],
+    related_questions: ["sd-cache-estrategias", "aws-ec2-ecs-lambda"],
+  },
 ];
 
 export function getQuestionBySlug(slug: string): Question | undefined {

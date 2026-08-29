@@ -37,7 +37,7 @@ sai da resposta inicial e vai para uma rota de correção separada).
 ## `ThemeMeta` / `StackMeta`
 
 Metadados de página (nome, intro, descrição curta, ícone) + `relatedStacks`/`relatedThemes` para o
-interlinking nas páginas de tema/stack (SEO). 73 perguntas cobrem 9 temas × 8 stacks hoje — adicionar
+interlinking nas páginas de tema/stack (SEO). 96 perguntas cobrem 12 temas × 11 stacks hoje — adicionar
 um tema ou stack novo é só adicionar um item em `themes.ts`/`stacks.ts` e perguntas com o `theme`/
 `stack` correspondente; nada no `apps/api` ou `apps/web` precisa mudar.
 

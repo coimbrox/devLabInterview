@@ -82,6 +82,33 @@ export const themes: ThemeMeta[] = [
       "Não é vaga de pentester — é o básico de AppSec que entrevistador de backend e full stack cobra: por que prepared statements matam SQL injection, como XSS acontece e o que o previne, como (e por que assim) guardar senha, e onde um token pode e não pode ficar. Respostas fortes citam o mecanismo, não só o nome do ataque.",
     relatedStacks: ["nodejs", "postgresql"],
   },
+  {
+    slug: "orientacao-objetos",
+    name: "Orientação a objetos",
+    icon: "boxes",
+    shortDescription: "SOLID, herança x composição e o que polimorfismo resolve na prática.",
+    intro:
+      "Entrevistas de OO cobram menos definição de cor e mais julgamento: quando herança ajuda e quando ela te prende, o que cada letra de SOLID evita na prática, e por que 'programar para a interface' facilita testar e trocar implementação. Respostas fortes usam um exemplo concreto de código que ficou ruim e como o princípio teria evitado.",
+    relatedStacks: ["typescript", "java"],
+  },
+  {
+    slug: "cloud-devops",
+    name: "Cloud e DevOps",
+    icon: "cloud",
+    shortDescription: "CI/CD, container em produção, imutabilidade de infra e os três pilares de observabilidade.",
+    intro:
+      "Não é vaga de SRE, mas todo dev pleno+ precisa saber o que acontece depois do merge: como um pipeline de CI/CD é estruturado, diferença entre deploy e release, por que infra imutável e IaC reduzem 'funciona na minha máquina', e o que logs, métricas e traces respondem cada um.",
+    relatedStacks: ["docker", "aws"],
+  },
+  {
+    slug: "debugging",
+    name: "Debugging",
+    icon: "bug",
+    shortDescription: "Método pra caçar bug: reproduzir, isolar, formular hipótese, confirmar antes de corrigir.",
+    intro:
+      "Entrevistas de debugging não querem que você adivinhe a causa — querem ver o método: como você reproduz de forma confiável, reduz a superfície do problema, lê um stack trace de trás pra frente, e usa git bisect ou binary search pra localizar a regressão. Corrigir sem confirmar a hipótese é o anti-padrão que reprova.",
+    relatedStacks: ["javascript", "nodejs"],
+  },
 ];
 
 export function getThemeBySlug(slug: string): ThemeMeta | undefined {

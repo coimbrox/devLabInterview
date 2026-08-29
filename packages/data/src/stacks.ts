@@ -81,6 +81,36 @@ export const stacks: StackMeta[] = [
       "Next.js em entrevista testa se você entende as estratégias de renderização (SSR, SSG, ISR) e escolhe a certa por rota, além da linha entre Server e Client Components no App Router: o que roda onde, o que pode virar bundle do cliente, e como o cache de fetch se comporta.",
     relatedThemes: ["frontend", "system-design"],
   },
+  {
+    slug: "java",
+    name: "Java",
+    category: "linguagem",
+    icon: "coffee",
+    shortDescription: "JVM, garbage collector, `equals`/`hashCode` e os contratos que quebram HashMap.",
+    intro:
+      "Entrevista de Java gosta de contratos e do runtime: por que sobrescrever `equals` sem `hashCode` quebra coleções baseadas em hash, o que o garbage collector faz e o que é uma pausa de GC, `checked` vs `unchecked exception`, e onde `final`, imutabilidade e `Optional` mudam o design.",
+    relatedThemes: ["orientacao-objetos", "backend"],
+  },
+  {
+    slug: "go",
+    name: "Go",
+    category: "linguagem",
+    icon: "gopher",
+    shortDescription: "Goroutines, channels, o modelo de concorrência CSP e o tratamento explícito de erro.",
+    intro:
+      "Go em entrevista testa o modelo de concorrência: o que é uma goroutine e como ela difere de uma thread do SO, como channels coordenam sem lock compartilhado ('não comunique compartilhando memória; compartilhe memória comunicando'), quando usar `sync.Mutex` mesmo assim, e por que o erro é um valor de retorno e não uma exceção.",
+    relatedThemes: ["backend", "system-design"],
+  },
+  {
+    slug: "aws",
+    name: "AWS",
+    category: "infra",
+    icon: "cloud",
+    shortDescription: "EC2 x Lambda x ECS, S3, o modelo de responsabilidade compartilhada e IAM sem estrela.",
+    intro:
+      "AWS em entrevista não cobra decorar 200 serviços — cobra escolher a computação certa (EC2, ECS/Fargate, Lambda) pelo perfil de carga, entender o modelo de responsabilidade compartilhada, saber o básico de S3 (consistência, classes de storage) e por que políticas IAM devem ser de menor privilégio em vez de `Action: \"*\"`.",
+    relatedThemes: ["cloud-devops", "system-design"],
+  },
 ];
 
 export function getStackBySlug(slug: string): StackMeta | undefined {
