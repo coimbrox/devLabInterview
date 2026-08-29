@@ -5262,6 +5262,406 @@ export const questions: Question[] = [
     follow_up_questions: [],
     related_questions: ["en-system-design-out-loud", "algo-sliding-window"],
   },
+
+  // ---------- React (stack) — aprofundamento ----------
+  {
+    id: "react-reconciliacao-key",
+    slug: "react-reconciliacao-key",
+    title: "Reconciliação e o papel da prop `key` em listas",
+    question:
+      "Como o React decide o que atualizar no DOM ao re-renderizar uma lista, e por que usar o índice do array como `key` causa bugs?",
+    expected_answer:
+      "No re-render, o React compara a nova árvore de elementos com a anterior. Pra listas, ele usa a `key` de cada item pra parear 'esse elemento novo é a continuação de qual elemento antigo?'. Com uma `key` estável e única por item (o id do dado), mover/inserir/remover um item preserva o estado e o DOM dos outros. Com `key={index}`, a key de um item muda quando a lista é reordenada ou um item é removido do meio: o React acha que o item na posição 2 continua sendo 'o item 2', reaproveita o DOM/estado errado, e você vê inputs com valor trocado, checkbox marcado no item errado, animação piscando. Índice como key só é seguro se a lista nunca reordena, nunca tem inserção/remoção no meio, e os itens não têm estado próprio.",
+    short_answer: "React pareia itens pela `key` pra saber o que reusar. `key={index}` muda quando a lista reordena/remove do meio → React reaproveita DOM/estado do item errado (input trocado, checkbox errado).",
+    explanation:
+      "Pergunta pleno de React. O bug do índice como key é clássico. Sinal bom: nomear os sintomas concretos (estado no item errado) e as condições em que índice é aceitável.",
+    category: "Modelo de renderização",
+    theme: "frontend",
+    stack: "react",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["reconciliacao", "key", "listas"],
+    answer_type: "open_text",
+    estimated_time: 220,
+    follow_up_questions: ["react-memo-usecallback"],
+    related_questions: ["fe-virtual-dom"],
+  },
+  {
+    id: "react-memo-usecallback",
+    slug: "react-memo-usecallback",
+    title: "`memo`, `useMemo` e `useCallback`: quando ajudam e quando são ruído",
+    question:
+      "Quando `React.memo`, `useMemo` e `useCallback` realmente melhoram performance, e por que aplicá-los por reflexo pode piorar?",
+    expected_answer:
+      "`React.memo` evita re-render de um componente se as props não mudaram (comparação rasa). `useMemo` cacheia o resultado de um cálculo caro entre renders; `useCallback` cacheia a identidade de uma função (útil pra não quebrar o `memo` de um filho, ou como dep estável de um efeito). Ajudam quando: há um cálculo genuinamente caro no render, ou uma subárvore grande que re-renderiza à toa por causa de uma prop de função/objeto recriada. Pioram (ou não ajudam) quando aplicados sem medir: cada um tem custo — a comparação de props, o array de deps, a alocação do cache — e pra componentes baratos isso é overhead puro; além disso, `useMemo`/`useCallback` com deps mal feitas viram fonte de bug (valor velho preso). Regra: perfile primeiro (React DevTools Profiler), otimize o que aparece, e prefira consertar a causa (estrutura de estado, componente que não devia receber aquela prop) a espalhar memo.",
+    short_answer: "memo/useMemo/useCallback ajudam com cálculo caro ou subárvore grande re-renderizando à toa. Sem medir, são overhead (cada um custa) e deps erradas viram bug. Perfile primeiro; conserte a causa.",
+    explanation:
+      "Pergunta pleno/sênior. O sinal de maturidade é 'perfile antes' e 'consertar a causa', não decorar quando usar cada hook.",
+    category: "Performance",
+    theme: "frontend",
+    stack: "react",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["memo", "usememo", "usecallback", "performance"],
+    answer_type: "multiple_choice",
+    estimated_time: 110,
+    options: [
+      { id: "a", label: "Devem ser aplicados em todo componente e todo valor por padrão, sempre melhoram", correct: false },
+      { id: "b", label: "Ajudam com cálculo caro ou re-render desnecessário de subárvore grande; sem medir são overhead e deps erradas causam bug — perfile antes", correct: true },
+      { id: "c", label: "`useMemo` e `useCallback` fazem exatamente a mesma coisa e são intercambiáveis sempre", correct: false },
+      { id: "d", label: "`React.memo` compara props profundamente (deep equal) por padrão", correct: false },
+    ],
+    follow_up_questions: [],
+    related_questions: ["fe-performance-render"],
+  },
+  {
+    id: "react-estado-derivado",
+    slug: "react-estado-derivado",
+    title: "Estado derivado: por que não copiar props pra o state",
+    question:
+      "Por que `const [nome, setNome] = useState(props.nome)` costuma ser um antipadrão, e o que fazer no lugar?",
+    expected_answer:
+      "`useState(props.nome)` só usa `props.nome` na PRIMEIRA renderização — se a prop mudar depois, o state não acompanha, e você tem duas fontes da verdade divergindo (o clássico 'o form não atualiza quando seleciono outro item'). A regra é: se um valor pode ser CALCULADO a partir de props/outro state, calcule no render (`const nomeFormatado = formata(props.nome)`) em vez de guardar em state. Só use state pra o que é genuinamente local e não derivável — o que o usuário digitou, se um modal está aberto. Se você precisa mesmo de state inicializado por prop e que 'reseta' quando a prop muda, o padrão é uma `key` no componente (forçando remontagem) ou, em último caso, sincronizar num efeito — mas quase sempre a resposta é não duplicar.",
+    short_answer: "`useState(props.x)` só lê a prop no primeiro render; depois divergem. Calcule valores deriváveis no render; use state só pro que é local e não derivável. Pra 'resetar com a prop', use `key`.",
+    explanation:
+      "Pergunta pleno de React. O bug 'form não atualiza ao trocar de item' é o sintoma clássico. Sinal bom: 'calcule no render' e a solução com `key`.",
+    category: "Estado",
+    theme: "frontend",
+    stack: "react",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["estado-derivado", "usestate", "props"],
+    answer_type: "open_text",
+    estimated_time: 200,
+    follow_up_questions: [],
+    related_questions: ["react-useeffect-quando-nao", "vue-computed-vs-watch"],
+  },
+  {
+    id: "react-context-performance",
+    slug: "react-context-performance",
+    title: "Cenário: Context faz meia tela re-renderizar",
+    question:
+      "Você põe o estado de tema e o de usuário num único Context, e agora componentes re-renderizam demais. Por quê, e como resolver?",
+    expected_answer:
+      "Todo componente que consome um Context re-renderiza sempre que o VALOR do Provider muda por identidade — e se você passa um objeto novo (`value={{ tema, setTema, user, setUser }}`) a cada render do Provider, isso é sempre. Além disso, juntar coisas não relacionadas (tema + user) num Context faz uma mudança de tema re-renderizar quem só usa o user. Soluções: (1) memoizar o `value` do Provider (`useMemo`) pra não trocar identidade à toa; (2) separar em Contexts por preocupação (ThemeContext, UserContext) pra cada consumidor só reagir ao que usa; (3) pra estado que muda muito, considerar uma lib de estado com selectors (Zustand, Redux Toolkit, Jotai) que só re-renderiza quem lê a fatia que mudou; (4) dividir 'state' e 'dispatch' em dois Contexts (quem só faz dispatch não re-renderiza com a mudança de state). Context é bom pra valores que mudam pouco (tema, locale, user), não pra estado de alta frequência.",
+    short_answer: "Consumidores re-renderizam quando o `value` do Provider muda de identidade (objeto novo a cada render). Memoize o value, separe Contexts por preocupação, ou use lib com selectors pra estado de alta frequência.",
+    explanation:
+      "Cenário pleno/sênior de React. Sinais de domínio: 'value memoizado', 'Context por preocupação', 'split state/dispatch', e 'Context não é pra estado de alta frequência'.",
+    category: "Performance",
+    theme: "frontend",
+    stack: "react",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["context", "performance", "re-render"],
+    answer_type: "scenario",
+    estimated_time: 280,
+    follow_up_questions: [],
+    related_questions: ["react-memo-usecallback", "fe-performance-render"],
+  },
+  {
+    id: "react-useeffect-quando-nao",
+    slug: "react-useeffect-quando-nao",
+    title: "Quando você NÃO precisa de useEffect",
+    question:
+      "Cite casos em que devs usam `useEffect` mas não deveriam, e o que fazer no lugar.",
+    expected_answer:
+      "(1) Transformar dados pra renderizar: não use efeito + state pra calcular uma lista filtrada — calcule no render. (2) Resetar state quando uma prop muda: use `key` pra remontar, não um efeito que faz `setState`. (3) Reagir a um evento do usuário: a lógica de 'quando clica em comprar, faz X' vai no handler do onClick, não num efeito que observa uma flag. (4) Atualizar state de um pai a partir de um filho em resposta a render: geralmente sinal de estado no lugar errado — suba o estado. (5) Buscar dados: efeito manual funciona, mas tem race conditions e falta cache/retry — prefira uma lib (TanStack Query, RTK Query) ou o data loader do framework. `useEffect` é pra SINCRONIZAR com um sistema externo (assinar um evento do DOM, um socket, um timer, medir o layout) — quando o que você quer não é 'sincronizar com algo de fora', provavelmente não é efeito.",
+    short_answer: "Não use efeito pra: transformar dados (calcule no render), resetar por prop (use `key`), reagir a evento (handler), buscar dados (lib de query). Efeito é pra sincronizar com sistema EXTERNO.",
+    explanation:
+      "Pergunta pleno/sênior — reflete o 'You Might Not Need an Effect' da doc do React. Sinal forte: 'efeito é pra sincronizar com sistema externo'.",
+    category: "Hooks",
+    theme: "frontend",
+    stack: "react",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["useeffect", "antipadrao", "hooks"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: [],
+    related_questions: ["fe-hooks-useeffect-deps", "react-estado-derivado"],
+  },
+
+  // ---------- Node.js (stack) — aprofundamento ----------
+  {
+    id: "node-streams",
+    slug: "node-streams",
+    title: "Streams e backpressure",
+    question:
+      "Por que ler um arquivo de 2 GB com `fs.readFile` e mandar na resposta é um problema, e como streams com backpressure resolvem?",
+    expected_answer:
+      "`fs.readFile` carrega o arquivo inteiro na memória antes de qualquer coisa — 2 GB por requisição, e com algumas requisições concorrentes o processo estoura (OOM). Streams processam em pedaços (chunks): `fs.createReadStream(path).pipe(res)` lê um bloco, envia, lê o próximo — memória constante independente do tamanho do arquivo. Backpressure é o mecanismo que impede o lado rápido (o disco) de afogar o lado lento (a rede/cliente): quando o buffer do destino enche, `pipe` pausa a leitura da origem e só retoma quando o destino drena (`drain`). Fazer isso na mão sem respeitar o retorno de `write()` e o evento `drain` recria o problema de memória. `pipeline()` (com callback/promise) é o jeito recomendado porque também propaga erro e faz cleanup dos streams.",
+    short_answer: "readFile carrega tudo na RAM (OOM sob concorrência). Stream processa em chunks (memória constante). Backpressure pausa a origem quando o destino não vaza; use `pipeline()` pra erro + cleanup.",
+    explanation:
+      "Pergunta pleno/sênior de Node. Termos que indicam domínio: 'backpressure', o evento `drain`, e `pipeline()` sobre `pipe()`.",
+    category: "I/O",
+    theme: "backend",
+    stack: "nodejs",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["streams", "backpressure", "pipeline", "memoria"],
+    answer_type: "open_text",
+    estimated_time: 260,
+    follow_up_questions: ["node-worker-threads"],
+    related_questions: ["be-node-event-loop-bloqueio", "debug-memory-leak"],
+  },
+  {
+    id: "node-worker-threads",
+    slug: "node-worker-threads",
+    title: "Worker threads x cluster x child_process",
+    question:
+      "Node é single-thread pro seu código. Quando você usa worker_threads, quando cluster, e quando child_process?",
+    expected_answer:
+      "worker_threads: pra trabalho CPU-bound dentro do mesmo processo — parsing pesado, cálculo, compressão, geração de PDF — que bloquearia o event loop. Threads compartilham memória via `SharedArrayBuffer` e trocam mensagens; overhead de criação é menor que um processo. cluster: pra escalar um servidor HTTP aproveitando vários cores — o master forka N workers (processos) que compartilham a porta de escuta, e o SO/Node distribui as conexões. Cada worker é um processo Node independente (sem memória compartilhada). child_process: pra rodar um programa externo (um binário, um script Python, ffmpeg) ou isolar código não confiável num processo separado. Resumo: CPU pesado no seu código → worker_threads; distribuir requisições HTTP por cores → cluster (ou rodar N instâncias atrás de um load balancer, que é o padrão em container); chamar outro programa → child_process.",
+    short_answer: "worker_threads: CPU-bound no seu código (memória compartilhável). cluster: escalar servidor HTTP por cores (processos, porta compartilhada). child_process: rodar programa externo ou isolar.",
+    explanation:
+      "Pergunta pleno/sênior de Node. Sinal bom: notar que em container o padrão costuma ser N instâncias atrás de LB em vez de cluster.",
+    category: "Concorrência",
+    theme: "backend",
+    stack: "nodejs",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["worker-threads", "cluster", "child-process"],
+    answer_type: "multiple_choice",
+    estimated_time: 100,
+    options: [
+      { id: "a", label: "São três nomes para a mesma API", correct: false },
+      { id: "b", label: "worker_threads pra CPU-bound no processo; cluster pra escalar HTTP por cores; child_process pra rodar um programa externo ou isolar", correct: true },
+      { id: "c", label: "cluster compartilha memória entre os workers como as threads", correct: false },
+      { id: "d", label: "worker_threads roda binários externos do sistema", correct: false },
+    ],
+    follow_up_questions: [],
+    related_questions: ["be-node-event-loop-bloqueio", "go-goroutine-vs-thread"],
+  },
+  {
+    id: "node-erro-async",
+    slug: "node-erro-async",
+    title: "Erro não tratado: rejection, exception e o processo que morre",
+    question:
+      "Qual a diferença entre `uncaughtException` e `unhandledRejection` no Node, e por que capturar esses eventos e 'seguir em frente' é perigoso?",
+    expected_answer:
+      "`uncaughtException`: um erro síncrono estourou até o topo sem ser capturado. `unhandledRejection`: uma Promise rejeitou e nenhum `.catch`/`try-await` a tratou. Você PODE registrar handlers pros dois, mas usá-los pra 'engolir o erro e continuar rodando' é perigoso: depois de um erro não tratado, o processo pode estar num estado inconsistente (uma transação pela metade, um lock não liberado, memória corrompida), e continuar servindo requisições em cima disso gera bugs difusos piores que um crash. A prática recomendada: no handler, logar com contexto, disparar métrica/alerta, tentar um graceful shutdown (parar de aceitar conexões, drenar as em andamento) e deixar o processo MORRER — um supervisor (systemd, Kubernetes, PM2) o reinicia limpo. `unhandledRejection` em versões recentes do Node já derruba o processo por padrão, o que é o comportamento certo.",
+    short_answer: "uncaughtException: erro síncrono no topo. unhandledRejection: Promise rejeitada sem catch. Não 'continue' após eles — o estado pode estar inconsistente. Logue, alerte, graceful shutdown, deixe morrer, supervisor reinicia.",
+    explanation:
+      "Pergunta pleno/sênior de Node. O anti-padrão a reconhecer: handler que engole o erro e mantém o processo. Conecta com graceful shutdown.",
+    category: "Tratamento de erro",
+    theme: "backend",
+    stack: "nodejs",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["uncaught-exception", "unhandled-rejection", "graceful-shutdown"],
+    answer_type: "open_text",
+    estimated_time: 240,
+    follow_up_questions: [],
+    related_questions: ["be-graceful-shutdown", "express-erro-async"],
+  },
+  {
+    id: "node-require-vs-import",
+    slug: "node-require-vs-import",
+    title: "CommonJS x ES Modules no Node",
+    question:
+      "Quais as diferenças práticas entre CommonJS (`require`) e ES Modules (`import`) no Node, e o que costuma dar errado ao migrar?",
+    expected_answer:
+      "CommonJS: `require` é síncrono e resolvido em runtime (dá pra `require` condicional, dentro de função), `module.exports` é um objeto mutável, `__dirname`/`__filename` existem. ES Modules: `import` é estático (hoisted, analisado antes de executar — permite tree-shaking), assíncrono por baixo, os bindings exportados são 'ao vivo' (readonly pra quem importa), e não tem `__dirname` (usa `import.meta.url`). Atritos na migração: extensão obrigatória nos imports relativos em ESM (`'./x.js'`, não `'./x'`); o `package.json` precisa marcar o tipo como module (ou usar arquivos `.mjs`); `require` de um pacote só-ESM não funciona (e o inverso tem pegadinhas de interop de default export); top-level `await` só existe em ESM; e mocking em teste muda (jest com ESM é mais chato). Muitos projetos ficam em CJS ou usam um bundler pra evitar a dor.",
+    short_answer: "CJS: require síncrono, runtime, `__dirname`. ESM: import estático (tree-shakeable), bindings ao vivo, `import.meta.url`, top-level await. Migração morde em: extensão obrigatória, `\"type\": \"module\"`, interop CJS↔ESM, mocking.",
+    explanation:
+      "Pergunta pleno de Node. Sinais de experiência: 'extensão obrigatória', interop de default export, top-level await só em ESM.",
+    category: "Módulos",
+    theme: "backend",
+    stack: "nodejs",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["commonjs", "esm", "modulos"],
+    answer_type: "flashcard",
+    estimated_time: 100,
+    follow_up_questions: [],
+    related_questions: ["js-hoisting-tdz"],
+  },
+  {
+    id: "node-env-config",
+    slug: "node-env-config",
+    title: "Configuração por ambiente sem vazar segredo",
+    question:
+      "Como um serviço Node deve receber configuração (URLs, chaves, flags) entre dev, staging e produção?",
+    expected_answer:
+      "Config vem do AMBIENTE, não do código: `process.env`, populado por um `.env` só em dev (com `.env` no `.gitignore` e um `.env.example` versionado sem valores), e por variáveis injetadas pelo orquestrador/secret manager em staging/prod. Boas práticas: validar e tipar a config no boot (com Zod/envalid) e falhar rápido se faltar algo obrigatório, em vez de descobrir com um `undefined` no meio de um request; centralizar num módulo `config.ts` que lê `process.env` uma vez e o resto do código importa dali (nada de `process.env.X` espalhado); nunca commitar segredo (se vazou, rotacione — ver a pergunta de segredos); e distinguir config (varia por ambiente) de constante (não varia — fica no código). Doze-fatores: um mesmo build, comportamento definido por env.",
+    short_answer: "Do ambiente via `process.env` (`.env` só em dev, gitignorado; secret manager em prod). Valide/tipe no boot e falhe rápido. Centralize num `config.ts`. Nunca commite segredo. Um build, env define o comportamento.",
+    explanation:
+      "Pergunta pleno de Node. Sinal bom: 'valide no boot e falhe rápido' e o módulo config central. Conecta com segurança de segredos.",
+    category: "Configuração",
+    theme: "backend",
+    stack: "nodejs",
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["config", "env", "12-factor"],
+    answer_type: "flashcard",
+    estimated_time: 75,
+    follow_up_questions: [],
+    related_questions: ["sec-segredos-repo"],
+  },
+
+  // ---------- Python (stack) — aprofundamento ----------
+  {
+    id: "py-is-vs-eq",
+    slug: "py-is-vs-eq",
+    title: "`is` x `==` e o cache de inteiros pequenos",
+    question:
+      "Qual a diferença entre `is` e `==` em Python, e por que `a is b` às vezes dá `True` pra números pequenos e `False` pra grandes?",
+    expected_answer:
+      "`==` compara VALOR (chama `__eq__`); `is` compara IDENTIDADE (é o mesmo objeto na memória, mesmo `id()`). Você usa `is` só pra singletons: `x is None`, `x is True/False`, comparação de sentinelas. A pegadinha: CPython faz cache de inteiros pequenos (de -5 a 256) e de algumas strings 'internadas' — então `a = 100; b = 100; a is b` costuma dar `True` porque os dois nomes apontam pro MESMO objeto cacheado; com `a = 1000; b = 1000`, cada literal cria um objeto novo e `a is b` dá `False`. Isso é detalhe de implementação, não garantia da linguagem — nunca dependa dele. A regra: valor → `==`; identidade real (None, mesma instância) → `is`.",
+    short_answer: "`==` compara valor; `is` compara identidade (mesmo objeto). CPython cacheia ints -5..256, então `100 is 100` é True e `1000 is 1000` é False. Use `is` só pra None/singleton; nunca dependa do cache.",
+    explanation:
+      "Pergunta júnior/pleno de Python. O experimento com 256 vs 257 é o teste clássico. Sinal bom: 'detalhe de implementação, não dependa'.",
+    category: "Modelo de objetos",
+    theme: "backend",
+    stack: "python",
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["is", "eq", "identidade", "int-cache"],
+    answer_type: "multiple_choice",
+    estimated_time: 90,
+    options: [
+      { id: "a", label: "`is` e `==` são sinônimos em Python", correct: false },
+      { id: "b", label: "`==` compara valor, `is` compara identidade; CPython cacheia inteiros pequenos, então `is` entre iguais pode dar True pra pequenos e False pra grandes — não confie nisso", correct: true },
+      { id: "c", label: "`is` é a forma recomendada de comparar strings e números", correct: false },
+      { id: "d", label: "`==` compara identidade e `is` compara valor", correct: false },
+    ],
+    follow_up_questions: ["py-decorators"],
+    related_questions: ["js-hoisting-tdz"],
+  },
+  {
+    id: "py-decorators",
+    slug: "py-decorators",
+    title: "Decorators: o que são e uma pegadinha comum",
+    question:
+      "O que é um decorator em Python e qual pegadinha aparece ao escrever um sem `functools.wraps`?",
+    expected_answer:
+      "Um decorator é uma função que recebe outra função (ou classe) e devolve uma versão modificada — `@log` é açúcar pra `minha_func = log(minha_func)`. Usa-se pra cross-cutting concerns: logging, cache (`functools.lru_cache`), retry, timing, checagem de permissão, registro de rotas. A pegadinha: dentro do decorator você geralmente define um `wrapper` que chama a função original; se você não aplicar `@functools.wraps(func)` nesse wrapper, a função decorada perde o `__name__`, a docstring, a assinatura e as anotações — vira `wrapper` pra todo mundo que inspeciona (debugger, docs, frameworks que leem a assinatura). Outra: decorator com argumentos precisa de um nível a mais de aninhamento (`decorator(args)` retorna o decorator de verdade). E decorators rodam na definição do módulo, não na chamada — efeito colateral pesado ali atrasa o import.",
+    short_answer: "Função que recebe e devolve uma função (`@d` = `f = d(f)`), pra logging/cache/retry/etc. Sem `functools.wraps` no wrapper, a função decorada perde nome, docstring e assinatura.",
+    explanation:
+      "Pergunta pleno de Python. A pegadinha do `functools.wraps` é o teste padrão. Bônus: decorator com args (nível extra) e 'roda no import'.",
+    category: "Recursos da linguagem",
+    theme: "backend",
+    stack: "python",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["decorators", "functools", "wraps"],
+    answer_type: "open_text",
+    estimated_time: 220,
+    follow_up_questions: [],
+    related_questions: ["py-arg-default-mutavel"],
+  },
+  {
+    id: "py-async-io",
+    slug: "py-async-io",
+    title: "`asyncio`: quando ajuda e quando não",
+    question:
+      "Como `async`/`await` do Python (asyncio) difere de threads, e em que tipo de carga ele ajuda?",
+    expected_answer:
+      "asyncio roda um event loop single-thread: `await` num ponto de I/O (rede, disco assíncrono) cede o controle pro loop, que roda outra corrotina enquanto aquela espera — concorrência cooperativa, sem o custo de threads nem as races de memória compartilhada (dentro da mesma thread). Ajuda MUITO em carga I/O-bound com alta concorrência: milhares de conexões, chamadas a várias APIs em paralelo, websockets. NÃO ajuda em CPU-bound — uma corrotina que faz um loop pesado sem `await` bloqueia o loop inteiro (igual bloquear o event loop do Node); pra isso, `run_in_executor` (thread/process pool). Pegadinha: não dá pra misturar livremente — chamar uma função bloqueante síncrona (um driver de banco não-async, `requests`, `time.sleep`) dentro de uma corrotina trava tudo; o ecossistema precisa ser async de ponta a ponta (`asyncpg`, `httpx`, `aiofiles`).",
+    short_answer: "Event loop single-thread; `await` no I/O cede pra outra corrotina. Ótimo pra I/O-bound concorrente, inútil pra CPU-bound (bloqueia o loop). Chamada síncrona bloqueante dentro de corrotina trava tudo — precisa ser async de ponta a ponta.",
+    explanation:
+      "Pergunta pleno/sênior de Python. Paralelo direto com o event loop do Node. Sinal de experiência: 'não misture bloqueante síncrono' e `run_in_executor` pra CPU.",
+    category: "Concorrência",
+    theme: "backend",
+    stack: "python",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["asyncio", "async-await", "io-bound", "gil"],
+    answer_type: "open_text",
+    estimated_time: 260,
+    follow_up_questions: [],
+    related_questions: ["py-gil", "be-node-event-loop-bloqueio"],
+  },
+  {
+    id: "py-dunder-context-manager",
+    slug: "py-dunder-context-manager",
+    title: "Context managers e o `with`",
+    question:
+      "O que o `with` faz em Python e como você escreve um context manager?",
+    expected_answer:
+      "`with recurso() as r:` garante setup e teardown em torno de um bloco, mesmo se o bloco lançar exceção — o padrão pra arquivos, conexões, locks, transações, timers. Um objeto vira context manager implementando `__enter__` (roda na entrada, o retorno vira o `as r`) e `__exit__(exc_type, exc, tb)` (roda na saída, sempre — recebe a exceção se houve, e pode suprimi-la retornando `True`). Forma mais enxuta: o decorator `@contextlib.contextmanager` sobre uma função geradora — o código antes do `yield` é o enter, o `yield` entrega o recurso, o código depois (idealmente num `finally`) é o exit. Vantagem sobre `try/finally` manual espalhado: o cleanup fica junto da aquisição, num lugar, e o call site fica limpo. `contextlib.ExitStack` compõe vários dinamicamente.",
+    short_answer: "`with` garante setup/teardown ao redor de um bloco mesmo com exceção. Implemente `__enter__`/`__exit__`, ou use `@contextlib.contextmanager` sobre um gerador (antes do yield = enter, depois = exit).",
+    explanation:
+      "Pergunta pleno de Python. Sinal bom: conhecer o `@contextmanager` com gerador e `__exit__` podendo suprimir a exceção.",
+    category: "Recursos da linguagem",
+    theme: "backend",
+    stack: "python",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["context-manager", "with", "contextlib"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: [],
+    related_questions: ["rust-sem-gc"],
+  },
+
+  // ---------- TypeScript (stack) — mais aprofundamento ----------
+  {
+    id: "ts-generics-constraints",
+    slug: "ts-generics-constraints",
+    title: "Generics com `extends` (constraints)",
+    question:
+      "Para que serve `<T extends ...>` num generic de TypeScript? Dê um exemplo de por que a constraint importa.",
+    expected_answer:
+      "Sem constraint, um `<T>` é totalmente desconhecido — dentro da função você não pode acessar nenhuma propriedade de um valor `T` porque ele poderia ser qualquer coisa. `<T extends { id: string }>` diz 'T é algum tipo que TEM PELO MENOS um `id: string`', então dentro você pode ler `x.id` com segurança, e o chamador ainda passa o tipo concreto dele (não perde os outros campos). Exemplo clássico: `function pluck<T, K extends keyof T>(obj: T, chave: K): T[K]` — `K extends keyof T` garante que `chave` só pode ser uma chave real de `obj`, e o retorno `T[K]` é o tipo exato daquele campo. Sem a constraint `K extends keyof T`, você aceitaria qualquer string e perderia a checagem e o tipo de retorno preciso. Constraints são como você mantém o generic flexível SEM abrir mão de saber algo sobre o tipo.",
+    short_answer: "`<T extends X>` restringe T a tipos que satisfazem X, liberando acesso seguro ao que X garante. Ex: `K extends keyof T` faz `pluck(obj, chave)` só aceitar chaves reais e retornar `T[K]` exato.",
+    explanation:
+      "Pergunta pleno de TS. O exemplo `keyof` é o teste padrão. Sinal bom: 'flexível sem abrir mão de saber algo sobre o tipo'.",
+    category: "Sistema de tipos",
+    theme: "frontend",
+    stack: "typescript",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["generics", "constraints", "keyof"],
+    answer_type: "open_text",
+    estimated_time: 220,
+    follow_up_questions: ["ts-discriminated-union"],
+    related_questions: ["fe-typescript-generics-componente", "ts-tipos-utilitarios"],
+  },
+  {
+    id: "ts-discriminated-union",
+    slug: "ts-discriminated-union",
+    title: "Uniões discriminadas e exaustividade",
+    question:
+      "O que é uma união discriminada em TypeScript e como você garante que um `switch` sobre ela trate todos os casos?",
+    expected_answer:
+      "Uma união discriminada é um `type` que combina variantes, cada uma com uma propriedade literal comum (a 'tag'/'discriminante') que o compilador usa pra estreitar: `type Evento = { tipo: 'click'; x: number } | { tipo: 'scroll'; delta: number }`. Num `switch (e.tipo)`, dentro de `case 'click'` o TS sabe que `e` tem `x`. Pra garantir exaustividade — que adicionar uma variante nova sem tratá-la vire erro de compilação — você põe um `default` que atribui a variável a uma constante `never`: `const _exhaustive: never = e;`. Se sobra alguma variante não tratada, ela não é `never`, e o compilador reclama exatamente ali. É o jeito de fazer o sistema de tipos te lembrar de todos os pontos que precisam mudar quando o modelo cresce.",
+    short_answer: "Variantes com uma propriedade literal comum (a tag) que o compilador usa pra estreitar num `switch`. Exaustividade: `default` com `const _: never = valor` — variante nova não tratada vira erro de compilação.",
+    explanation:
+      "Pergunta pleno/sênior de TS. O truque do `never` no default é o teste. Conecta com a pergunta de `never`.",
+    category: "Sistema de tipos",
+    theme: "frontend",
+    stack: "typescript",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["discriminated-union", "exhaustiveness", "never"],
+    answer_type: "open_text",
+    estimated_time: 220,
+    follow_up_questions: [],
+    related_questions: ["ts-any-unknown-never", "oo-polimorfismo"],
+  },
+  {
+    id: "ts-strict-mode",
+    slug: "ts-strict-mode",
+    title: "O que `strict: true` liga, e por que vale a pena",
+    question:
+      "O que a flag `strict` do TypeScript ativa, e por que times a ligam mesmo custando esforço num código legado?",
+    expected_answer:
+      "`strict: true` liga um conjunto: `strictNullChecks` (o mais impactante — `null`/`undefined` deixam de ser atribuíveis a qualquer tipo, você é forçado a tratar), `noImplicitAny` (parâmetro/variável sem tipo inferível vira erro em vez de virar `any` silencioso), `strictFunctionTypes`, `strictPropertyInitialization` (campo de classe tem que ser inicializado), `strictBindCallApply`, `alwaysStrict`, `useUnknownInCatchVariables`. Vale a pena porque a maioria dos bugs que TS pega de verdade — 'cannot read property of undefined' — só aparece com `strictNullChecks`; sem ele, o compilador te dá uma falsa sensação de segurança. Migração de legado: liga `strict` com `// @ts-expect-error`/`strictNullChecks` por diretório, ou usa `--strict` só em arquivos novos, e vai reduzindo a dívida. O custo é real mas único; o benefício é contínuo.",
+    short_answer: "Liga strictNullChecks (o principal — null/undefined não são mais universais), noImplicitAny, strictPropertyInitialization e outros. Vale porque o bug nº 1 (undefined) só é pego com strictNullChecks.",
+    explanation:
+      "Pergunta pleno de TS. Sinal de domínio: destacar `strictNullChecks` como o que realmente muda o jogo, e ter um plano de migração pra legado.",
+    category: "Configuração",
+    theme: "frontend",
+    stack: "typescript",
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["strict", "strictnullchecks", "tsconfig"],
+    answer_type: "flashcard",
+    estimated_time: 75,
+    follow_up_questions: [],
+    related_questions: ["ts-any-unknown-never", "kt-null-safety"],
+  },
 ];
 
 export function getQuestionBySlug(slug: string): Question | undefined {
