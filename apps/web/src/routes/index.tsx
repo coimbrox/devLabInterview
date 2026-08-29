@@ -1,27 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { api } from "~/lib/api";
+import { getHomeData } from "@devterview/data";
 import { AdSlot } from "~/components/AdSlot";
 import { Eyebrow, SeniorityBadge } from "~/components/Badge";
 import { SearchBox } from "~/components/SearchBox";
 import type { Question, Simulator, StackMeta, ThemeMeta, Track } from "@devterview/data";
 
 export const Route = createFileRoute("/")({
-  loader: async () => {
-    const [themesRes, stacksRes, simulatorsRes, tracksRes, questionsRes] = await Promise.all([
-      api.api.themes.get(),
-      api.api.stacks.get(),
-      api.api.simulators.get(),
-      api.api.tracks.get(),
-      api.api.questions.get({ query: { pageSize: "6" } }),
-    ]);
-    return {
-      themes: (themesRes.data ?? []) as ThemeMeta[],
-      stacks: (stacksRes.data ?? []) as StackMeta[],
-      simulators: (simulatorsRes.data ?? []) as Simulator[],
-      tracks: (tracksRes.data ?? []) as Track[],
-      trending: (questionsRes.data?.items ?? []) as Question[],
-    };
-  },
+  loader: () => getHomeData(),
   component: Home,
 });
 

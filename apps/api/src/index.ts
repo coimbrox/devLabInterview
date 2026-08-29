@@ -1,101 +1,72 @@
 import { Elysia, t } from "elysia";
 import { cors } from "@elysiajs/cors";
 import {
-  themes,
-  stacks,
-  questions,
-  simulators,
-  tracks,
-  getThemeBySlug,
-  getStackBySlug,
-  getQuestionBySlug,
-  getQuestionsByTheme,
-  getQuestionsByStack,
-  getSimulatorBySlug,
-  getTrackBySlug,
-  scoreSimulation,
-  type QuestionAnswer,
+  getThemes,
+  getThemePage,
+  getStacks,
+  getStackPage,
+  getAllSimulators,
+  getSimulatorPage,
+  submitSimulation,
+  getQuestions,
+  getQuestionPage,
+  getAllTracks,
+  getTrackPage,
+  search,
 } from "@devterview/data";
 
 const PORT = Number(process.env.PORT ?? 4000);
 
-// Em produção, defina WEB_ORIGIN com o domínio do apps/web (ex: https://devterview.app)
-// para restringir o CORS. Sem a variável, libera geral (bom pra dev).
+// Em produção, defina WEB_ORIGIN com o domínio do apps/web para restringir o CORS.
+// Sem a variável, libera geral (bom pra dev).
 const WEB_ORIGIN = process.env.WEB_ORIGIN;
-const corsOrigin = WEB_ORIGIN
-  ? WEB_ORIGIN.split(",").map((o) => o.trim())
-  : true;
-
-function simulatorsForTheme(themeSlug: string) {
-  return simulators.filter((s) => s.theme === themeSlug);
-}
-
-function simulatorsForStack(stackSlug: string) {
-  return simulators.filter((s) => s.stack === stackSlug);
-}
+const corsOrigin = WEB_ORIGIN ? WEB_ORIGIN.split(",").map((o) => o.trim()) : true;
 
 export const app = new Elysia()
   .use(cors({ origin: corsOrigin }))
   .get("/api/health", () => ({ ok: true, service: "devterview-api" }))
 
   // ---------- Themes ----------
-  .get("/api/themes", () => themes)
-  .get("/api/themes/:slug", ({ params, set }) => {
-    const theme = getThemeBySlug(params.slug);
-    if (!theme) {
+  .get("/api/themes", () => getThemes())
+  .get("/api/themes/:slug", async ({ params, set }) => {
+    const page = await getThemePage(params.slug);
+    if (!page) {
       set.status = 404;
       return { error: "theme_not_found" };
     }
-    const themeQuestions = getQuestionsByTheme(theme.slug);
-    return {
-      theme,
-      questions: themeQuestions,
-      simulators: simulatorsForTheme(theme.slug),
-      relatedStacks: stacks.filter((s) => theme.relatedStacks.includes(s.slug)),
-    };
+    return page;
   })
 
   // ---------- Stacks ----------
-  .get("/api/stacks", () => stacks)
-  .get("/api/stacks/:slug", ({ params, set }) => {
-    const stack = getStackBySlug(params.slug);
-    if (!stack) {
+  .get("/api/stacks", () => getStacks())
+  .get("/api/stacks/:slug", async ({ params, set }) => {
+    const page = await getStackPage(params.slug);
+    if (!page) {
       set.status = 404;
       return { error: "stack_not_found" };
     }
-    const stackQuestions = getQuestionsByStack(stack.slug);
-    return {
-      stack,
-      questions: stackQuestions,
-      simulators: simulatorsForStack(stack.slug),
-      relatedThemes: themes.filter((t) => stack.relatedThemes.includes(t.slug)),
-    };
+    return page;
   })
 
   // ---------- Simulators ----------
-  .get("/api/simulators", () => simulators)
-  .get("/api/simulators/:slug", ({ params, set }) => {
-    const simulator = getSimulatorBySlug(params.slug);
-    if (!simulator) {
+  .get("/api/simulators", () => getAllSimulators())
+  .get("/api/simulators/:slug", async ({ params, set }) => {
+    const page = await getSimulatorPage(params.slug);
+    if (!page) {
       set.status = 404;
       return { error: "simulator_not_found" };
     }
-    const simulatorQuestions = simulator.questionSlugs
-      .map((slug) => getQuestionBySlug(slug))
-      .filter((q): q is NonNullable<typeof q> => Boolean(q));
-    return { simulator, questions: simulatorQuestions };
+    return page;
   })
   .post(
     "/api/simulators/:slug/submit",
-    ({ params, body, set }) => {
-      const simulator = getSimulatorBySlug(params.slug);
-      if (!simulator) {
+    async ({ params, body, set }) => {
+      const outcome = await submitSimulation(params.slug, body.answers);
+      if (!outcome) {
         set.status = 404;
         return { error: "simulator_not_found" };
       }
-      const answers: QuestionAnswer[] = body.answers;
-      const result = scoreSimulation(answers);
-      return { simulator, result };
+      return outcome;
     },
     {
       body: t.Object({
@@ -103,73 +74,45 @@ export const app = new Elysia()
           t.Object({
             questionSlug: t.String(),
             correct: t.Boolean(),
-          })
+          }),
         ),
       }),
-    }
+    },
   )
 
   // ---------- Questions (library) ----------
-  .get("/api/questions", ({ query }) => {
-    let result = questions;
-    if (query.theme) result = result.filter((q) => q.theme === query.theme);
-    if (query.stack) result = result.filter((q) => q.stack === query.stack);
-    if (query.seniority) result = result.filter((q) => q.seniority === query.seniority);
-    if (query.answerType) result = result.filter((q) => q.answer_type === query.answerType);
-
-    const page = Number(query.page ?? 1);
-    const pageSize = Number(query.pageSize ?? 12);
-    const start = (page - 1) * pageSize;
-    const paged = result.slice(start, start + pageSize);
-
-    return {
-      items: paged,
-      total: result.length,
-      page,
-      pageSize,
-      totalPages: Math.max(1, Math.ceil(result.length / pageSize)),
-    };
-  })
-  .get("/api/questions/:slug", ({ params, set }) => {
-    const question = getQuestionBySlug(params.slug);
-    if (!question) {
+  .get("/api/questions", ({ query }) =>
+    getQuestions({
+      theme: query.theme,
+      stack: query.stack,
+      seniority: query.seniority,
+      answerType: query.answerType,
+      page: query.page ? Number(query.page) : undefined,
+      pageSize: query.pageSize ? Number(query.pageSize) : undefined,
+    }),
+  )
+  .get("/api/questions/:slug", async ({ params, set }) => {
+    const page = await getQuestionPage(params.slug);
+    if (!page) {
       set.status = 404;
       return { error: "question_not_found" };
     }
-    const related = question.related_questions
-      .map((slug) => getQuestionBySlug(slug))
-      .filter((q): q is NonNullable<typeof q> => Boolean(q));
-    const followUps = question.follow_up_questions
-      .map((slug) => getQuestionBySlug(slug))
-      .filter((q): q is NonNullable<typeof q> => Boolean(q));
-    return { question, related, followUps };
+    return page;
   })
 
   // ---------- Tracks ----------
-  .get("/api/tracks", () => tracks)
-  .get("/api/tracks/:slug", ({ params, set }) => {
-    const track = getTrackBySlug(params.slug);
-    if (!track) {
+  .get("/api/tracks", () => getAllTracks())
+  .get("/api/tracks/:slug", async ({ params, set }) => {
+    const page = await getTrackPage(params.slug);
+    if (!page) {
       set.status = 404;
       return { error: "track_not_found" };
     }
-    const stepSimulators = track.steps.map((step) => ({
-      ...step,
-      simulator: getSimulatorBySlug(step.simulatorSlug),
-    }));
-    return { track, steps: stepSimulators };
+    return page;
   })
 
   // ---------- Search ----------
-  .get("/api/search", ({ query }) => {
-    const q = (query.q ?? "").toLowerCase().trim();
-    if (!q) return { themes: [], stacks: [], questions: [] };
-    return {
-      themes: themes.filter((t) => t.name.toLowerCase().includes(q)),
-      stacks: stacks.filter((s) => s.name.toLowerCase().includes(q)),
-      questions: questions.filter((qq) => qq.title.toLowerCase().includes(q)).slice(0, 10),
-    };
-  })
+  .get("/api/search", ({ query }) => search(query.q ?? ""))
 
   .listen(PORT);
 

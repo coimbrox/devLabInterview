@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { api } from "~/lib/api";
+import { getThemePage } from "@devterview/data";
 import { Eyebrow, SeniorityBadge, DifficultyBadge } from "~/components/Badge";
 import { AdSlot } from "~/components/AdSlot";
 import { faqPageJsonLd, ldScript, type FaqItem } from "~/lib/seo";
@@ -22,14 +22,9 @@ function buildThemeFaq(theme: ThemeMeta): FaqItem[] {
 
 export const Route = createFileRoute("/temas/$slug")({
   loader: async ({ params }) => {
-    const res = await api.api.themes({ slug: params.slug }).get();
-    if (!res.data || "error" in res.data) throw notFound();
-    return res.data as {
-      theme: ThemeMeta;
-      questions: Question[];
-      simulators: Simulator[];
-      relatedStacks: StackMeta[];
-    };
+    const data = await getThemePage(params.slug);
+    if (!data) throw notFound();
+    return data;
   },
   head: ({ loaderData }) =>
     loaderData

@@ -1,28 +1,22 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { api } from "~/lib/api";
+import { getQuestions, getThemePage } from "@devterview/data";
 import { Eyebrow, SeniorityBadge, DifficultyBadge } from "~/components/Badge";
 import { AdSlot } from "~/components/AdSlot";
 import type { Question, Simulator, ThemeMeta } from "@devterview/data";
 
 export const Route = createFileRoute("/desafios")({
   loader: async () => {
-    const [scenarioRes, englishRes] = await Promise.all([
-      api.api.questions.get({ query: { answerType: "scenario", pageSize: "100" } }),
-      api.api.themes({ slug: "ingles" }).get(),
+    const [scenarios, english] = await Promise.all([
+      getQuestions({ answerType: "scenario", pageSize: 100 }),
+      getThemePage("ingles"),
     ]);
-
-    const english =
-      englishRes.data && !("error" in englishRes.data)
-        ? (englishRes.data as {
-            theme: ThemeMeta;
-            questions: Question[];
-            simulators: Simulator[];
-          })
-        : null;
-
     return {
-      scenarios: (scenarioRes.data?.items ?? []) as Question[],
-      english,
+      scenarios: scenarios.items,
+      english: english as {
+        theme: ThemeMeta;
+        questions: Question[];
+        simulators: Simulator[];
+      } | null,
     };
   },
   head: () => ({

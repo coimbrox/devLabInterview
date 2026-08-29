@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { api } from "~/lib/api";
+import { getQuestionPage } from "@devterview/data";
 import { SeniorityBadge, DifficultyBadge } from "~/components/Badge";
 import { AdSlot } from "~/components/AdSlot";
 import { ldScript, qaPageJsonLd } from "~/lib/seo";
@@ -7,9 +7,9 @@ import type { Question } from "@devterview/data";
 
 export const Route = createFileRoute("/perguntas/$slug")({
   loader: async ({ params }) => {
-    const res = await api.api.questions({ slug: params.slug }).get();
-    if (!res.data || "error" in res.data) throw notFound();
-    return res.data as { question: Question; related: Question[]; followUps: Question[] };
+    const data = await getQuestionPage(params.slug);
+    if (!data) throw notFound();
+    return data;
   },
   head: ({ loaderData }) =>
     loaderData

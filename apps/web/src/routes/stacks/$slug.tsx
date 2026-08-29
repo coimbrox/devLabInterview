@@ -1,19 +1,14 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { api } from "~/lib/api";
+import { getStackPage } from "@devterview/data";
 import { Eyebrow, SeniorityBadge, DifficultyBadge } from "~/components/Badge";
 import { AdSlot } from "~/components/AdSlot";
 import type { Question, Simulator, StackMeta, ThemeMeta } from "@devterview/data";
 
 export const Route = createFileRoute("/stacks/$slug")({
   loader: async ({ params }) => {
-    const res = await api.api.stacks({ slug: params.slug }).get();
-    if (!res.data || "error" in res.data) throw notFound();
-    return res.data as {
-      stack: StackMeta;
-      questions: Question[];
-      simulators: Simulator[];
-      relatedThemes: ThemeMeta[];
-    };
+    const data = await getStackPage(params.slug);
+    if (!data) throw notFound();
+    return data;
   },
   head: ({ loaderData }) =>
     loaderData

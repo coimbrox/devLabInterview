@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { api } from "~/lib/api";
+import { getSimulatorPage, scoreSimulation } from "@devterview/data";
 import { Eyebrow, SeniorityBadge } from "~/components/Badge";
 import type { Question, Simulator, SimulationResult } from "@devterview/data";
 
 export const Route = createFileRoute("/simulador/$slug")({
   loader: async ({ params }) => {
-    const res = await api.api.simulators({ slug: params.slug }).get();
-    if (!res.data || "error" in res.data) throw notFound();
-    return res.data as { simulator: Simulator; questions: Question[] };
+    const data = await getSimulatorPage(params.slug);
+    if (!data) throw notFound();
+    return data as { simulator: Simulator; questions: Question[] };
   },
   head: ({ loaderData }) =>
     loaderData
@@ -62,13 +62,11 @@ function SimulatorPage() {
       setIndex(index + 1);
       return;
     }
-    // last question — submit
+    // última pergunta — pontuar (scoreSimulation é puro; as perguntas já
+    // vieram no loader, então não precisa ir ao banco)
     setSubmitting(true);
     try {
-      const res = await api.api.simulators({ slug: simulator.slug }).submit.post({ answers: next });
-      if (res.data && "result" in res.data) {
-        setResult(res.data.result as SimulationResult);
-      }
+      setResult(scoreSimulation(next, questions));
     } finally {
       setSubmitting(false);
       setStage("results");

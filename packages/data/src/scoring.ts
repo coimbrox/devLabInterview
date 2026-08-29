@@ -1,5 +1,4 @@
 import type { Difficulty, Question } from "./types";
-import { getQuestionBySlug } from "./questions";
 
 const DIFFICULTY_WEIGHT: Record<Difficulty, number> = {
   facil: 1,
@@ -38,10 +37,17 @@ export interface SimulationResult {
 /**
  * Pontuação ponderada por dificuldade: uma pergunta difícil vale mais que uma fácil.
  * below 40% => precisa reforçar base | 40–70% => intermediário | acima de 70% => pronto
+ *
+ * Função PURA: o chamador resolve as perguntas (por slug) antes e passa aqui.
+ * Respostas cujo slug não está em `questions` são ignoradas.
  */
-export function scoreSimulation(answers: QuestionAnswer[]): SimulationResult {
+export function scoreSimulation(
+  answers: QuestionAnswer[],
+  questions: Question[],
+): SimulationResult {
+  const bySlug = new Map(questions.map((q) => [q.slug, q]));
   const resolved = answers
-    .map((a) => ({ answer: a, question: getQuestionBySlug(a.questionSlug) }))
+    .map((a) => ({ answer: a, question: bySlug.get(a.questionSlug) }))
     .filter((x): x is { answer: QuestionAnswer; question: Question } => Boolean(x.question));
 
   let correctWeight = 0;

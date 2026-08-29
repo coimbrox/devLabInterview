@@ -1,8 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { api } from "~/lib/api";
+import { getQuestions, getThemes, getStacks } from "@devterview/data";
 import { Eyebrow, SeniorityBadge, DifficultyBadge } from "~/components/Badge";
-import { themes, stacks } from "@devterview/data";
-import type { Question } from "@devterview/data";
+import type { Question, StackMeta, ThemeMeta } from "@devterview/data";
 
 interface QuestionsSearch {
   theme?: string;
@@ -22,16 +21,18 @@ export const Route = createFileRoute("/perguntas/")({
   }),
   loaderDeps: ({ search }) => search,
   loader: async ({ deps }) => {
-    const res = await api.api.questions.get({
-      query: {
-        ...(deps.theme ? { theme: deps.theme } : {}),
-        ...(deps.stack ? { stack: deps.stack } : {}),
-        ...(deps.seniority ? { seniority: deps.seniority } : {}),
-        page: String(deps.page ?? 1),
-        pageSize: "20",
-      },
-    });
-    return res.data as { items: Question[]; total: number; page: number; totalPages: number };
+    const [questions, themes, stacks] = await Promise.all([
+      getQuestions({
+        theme: deps.theme,
+        stack: deps.stack,
+        seniority: deps.seniority,
+        page: deps.page ?? 1,
+        pageSize: 20,
+      }),
+      getThemes(),
+      getStacks(),
+    ]);
+    return { ...questions, themes, stacks };
   },
   head: () => ({
     meta: [
@@ -49,10 +50,21 @@ const SENIORITIES = ["junior", "pleno", "senior"];
 
 function QuestionsLibrary() {
   const search = Route.useSearch();
-  const data = Route.useLoaderData() as { items: Question[]; total: number; page: number; totalPages: number } | undefined;
+  const data = Route.useLoaderData() as
+    | {
+        items: Question[];
+        total: number;
+        page: number;
+        totalPages: number;
+        themes: ThemeMeta[];
+        stacks: StackMeta[];
+      }
+    | undefined;
   const navigate = Route.useNavigate();
 
   const items = data?.items ?? [];
+  const themes = data?.themes ?? [];
+  const stacks = data?.stacks ?? [];
   const filtered = search.q
     ? items.filter((q: Question) => q.title.toLowerCase().includes(search.q!.toLowerCase()))
     : items;

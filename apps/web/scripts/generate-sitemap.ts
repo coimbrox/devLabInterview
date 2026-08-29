@@ -6,7 +6,7 @@
  */
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { themes, stacks, questions, simulators } from "@devterview/data";
+import { themes, stacks, questions, simulators } from "@devterview/data/seed";
 
 const SITE_URL = (process.env.SITE_URL ?? "https://devterview.app").replace(/\/$/, "");
 const PUBLIC_DIR = join(import.meta.dirname, "..", "public");

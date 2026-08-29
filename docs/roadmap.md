@@ -2,15 +2,15 @@
 
 ## Onde estamos
 
-MVP funcional rodando ponta a ponta: Elysia (API) ↔ Eden Treaty ↔ TanStack Start (SSR) ↔ Tailwind v4,
-com `packages/data` in-memory. Home, tema, stack, simulador (fluxo completo com scoring), biblioteca
-de perguntas e página de pergunta individual — todos testados com `bun run typecheck` limpo em todos
-os pacotes e smoke test manual dos servidores (`/api/health`, submit de simulação, SSR das 6 rotas).
+Site rodando ponta a ponta em **Supabase** (Postgres gerenciado) ↔ `packages/data/src/queries.ts`
+↔ TanStack Start (SSR) ↔ Tailwind v4. O `apps/web` lê o Supabase direto (SSR e cliente), então é
+**um deploy só na Vercel**; o `apps/api` (Elysia + `type App`) continua no repo como REST opcional.
+`scoreSimulation` virou função pura. Home, tema, stack, simulador (fluxo completo verificado no
+browser), biblioteca e pergunta individual — `typecheck` + `test` + `build` limpos.
 
-15 temas, 24 stacks, 306 perguntas, 24 simuladores, 4 trilhas — cobertura crescente, ainda não completa
-(o brief original pedia 15 temas × 24 stacks). O modelo de dados já suporta a expansão sem mudança de
-código — é trabalho de conteúdo, não de engenharia. `packages/data/src/content.test.ts` valida a
-integridade referencial (slugs de simulador/trilha/relacionadas, options de multiple_choice, etc.).
+15 temas, 24 stacks, 306 perguntas, 24 simuladores, 4 trilhas — todos os 15 temas com 10-14
+perguntas, todas as 24 stacks com 6-9. A fonte da verdade continua sendo os arrays em
+`packages/data/src/*.ts` (validados por `content.test.ts`); `seed.ts` grava no Supabase.
 
 O tema **`ingles`** (Inglês para entrevista) + a rota `/desafios` já entraram: 7 desafios em inglês
 (explicar projeto, defender trade-offs, system design em voz alta, STAR, vocabulário de incidente),
@@ -44,13 +44,17 @@ cenários abertos (`answer_type: "scenario"`) num hub só — antecipa parte da 
 - [ ] Auditoria de Core Web Vitals (LCP/CLS) antes de ligar ads de verdade.
 - [ ] Estender JSON-LD para a página de stack e para o simulador (`Quiz`/`LearningResource`).
 
-## Fase 3 — Persistência real
+## Fase 3 — Persistência real ✅
 
-- [ ] Trocar `packages/data` de arrays in-memory para um banco de verdade (Postgres é o candidato
-      natural, dado o resto da stack) sem quebrar o contrato de `apps/api` — ver `architecture.md`.
-- [ ] Decidir ORM (Drizzle é o que mais combina com o resto da stack tipada) — **usar a skill
-      `grill-me` antes de comprometer essa decisão**, é cara de reverter depois.
-- [ ] Migração de seed a partir dos arrays atuais (viram o seed inicial do banco).
+- [x] `packages/data` deixou de ser in-memory: agora consulta **Supabase** (Postgres gerenciado)
+      via `@supabase/supabase-js` em `queries.ts`. Sem ORM — as queries são finas e tipadas na mão.
+- [x] Schema em `supabase/migrations/0001_content_schema.sql` (tabelas + RLS de leitura pública +
+      grants). `scoreSimulation` virou função pura.
+- [x] `packages/data/src/seed.ts` grava os arrays-fonte no banco (upsert idempotente por `slug`).
+- [x] `apps/web` lê o Supabase direto (SSR e cliente) → **um deploy só na Vercel**. `apps/api`
+      (Elysia + `type App`) fica como REST opcional.
+- [ ] Migrar de anon key + RLS pública para um esquema com policies mais finas quando entrar login
+      (Fase 5) e escrita de progresso.
 
 ## Fase 4 — Monetização com ads
 

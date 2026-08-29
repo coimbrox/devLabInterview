@@ -1,7 +1,10 @@
 # Modelo de dados
 
-Fonte: [`packages/data/src/types.ts`](../packages/data/src/types.ts). Todo o conteúdo hoje é
-in-memory (arrays TypeScript) — ver [`architecture.md`](./architecture.md) para o porquê.
+Tipos: [`packages/data/src/types.ts`](../packages/data/src/types.ts). O conteúdo vive no **Supabase**
+(schema em [`supabase/migrations/0001_content_schema.sql`](../supabase/migrations/0001_content_schema.sql)),
+consultado por `queries.ts`. A **fonte da verdade editável** continua sendo os arrays em
+`packages/data/src/{themes,stacks,questions,simulators,tracks}.ts` — `seed.ts` os grava no banco e
+`content.test.ts` valida a integridade referencial deles. Ver [`architecture.md`](./architecture.md).
 
 ## `Question`
 
@@ -79,3 +82,7 @@ A correção de `multiple_choice` é automática (comparação com `options[].co
 `scenario` e `flashcard` são **autoavaliados** pelo usuário ("acertei" / "não acertei") — não há como
 validar automaticamente uma resposta livre sem um modelo de linguagem em produção, o que está fora do
 escopo do MVP (ver `product-spec.md`).
+
+`scoreSimulation` é uma **função pura**: `scoreSimulation(answers, questions)` — o chamador resolve as
+perguntas (o loader do simulador já as traz). Respostas cujo slug não está em `questions` são
+ignoradas. O submit do simulador no `apps/web` pontua no cliente, sem ir ao banco.
