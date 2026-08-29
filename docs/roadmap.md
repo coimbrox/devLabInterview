@@ -1,0 +1,70 @@
+# Roadmap de desenvolvimento
+
+## Onde estamos
+
+MVP funcional rodando ponta a ponta: Elysia (API) ↔ Eden Treaty ↔ TanStack Start (SSR) ↔ Tailwind v4,
+com `packages/data` in-memory. Home, tema, stack, simulador (fluxo completo com scoring), biblioteca
+de perguntas e página de pergunta individual — todos testados com `bun run typecheck` limpo em todos
+os pacotes e smoke test manual dos servidores (`/api/health`, submit de simulação, SSR das 6 rotas).
+
+5 temas, 5 stacks, 38 perguntas, 5 simuladores, 3 trilhas — cobertura representativa, não completa
+(o brief original pedia 15 temas × 24 stacks). O modelo de dados já suporta a expansão sem mudança de
+código — é trabalho de conteúdo, não de engenharia.
+
+## Fase 1 — Expansão de conteúdo (maior alavanca de SEO agora)
+
+- [ ] Completar os 15 temas e as 24 stacks do brief original em `packages/data`.
+- [ ] Meta de ~15-20 perguntas por tema (hoje: 6-8) — cobertura maior por página = mais long tail.
+- [ ] Simuladores restantes listados no brief (JavaScript, TypeScript, Angular, C#/.NET, Flutter,
+      Junior SQL, Mid Frontend, Senior Full Stack — ver `product-spec.md`).
+- [ ] Revisar cada bloco novo de copy com a skill **marclou-review** antes de publicar (clareza,
+      headline memorável, nada de "adjetivo em vez de número").
+
+## Fase 2 — SEO técnico
+
+- [ ] JSON-LD (`Question`, `FAQPage`) nas páginas de pergunta e tema.
+- [ ] `sitemap.xml` dinâmico (gerado a partir de `packages/data`) + `robots.txt`.
+- [ ] OG image dinâmica por página (tema/stack/pergunta) — tratar como thumbnail de YouTube, não
+      decoração (ver skill **marclou-review**, princípio 5).
+- [ ] Auditoria de Core Web Vitals (LCP/CLS) antes de ligar ads de verdade.
+
+## Fase 3 — Persistência real
+
+- [ ] Trocar `packages/data` de arrays in-memory para um banco de verdade (Postgres é o candidato
+      natural, dado o resto da stack) sem quebrar o contrato de `apps/api` — ver `architecture.md`.
+- [ ] Decidir ORM (Drizzle é o que mais combina com o resto da stack tipada) — **usar a skill
+      `grill-me` antes de comprometer essa decisão**, é cara de reverter depois.
+- [ ] Migração de seed a partir dos arrays atuais (viram o seed inicial do banco).
+
+## Fase 4 — Monetização com ads
+
+- [ ] Trocar `<AdSlot />` (placeholder) pela integração real (AdSense ou rede equivalente), lazy
+      loaded, sem CLS.
+- [ ] Analytics (pageviews, tempo de sessão, funil simulador iniciado → completado).
+- [ ] Painel simples de quais páginas/temas geram mais sessão longa — para priorizar a Fase 1.
+
+## Fase 5 — Conta e progresso (opcional, avaliar demanda antes)
+
+- [ ] Login opcional (nunca obrigatório pra usar o simulador — ver `product-spec.md`).
+- [ ] Progresso salvo entre simulações, histórico de score por tema/stack ao longo do tempo.
+
+## Fase 6 — Decisão de monetização direta (checkpoint, não compromisso)
+
+Antes de qualquer trabalho de Stripe: rodar a skill **revenue-centric-design** para avaliar se faz
+sentido introduzir um tier pago (ex: simulados ilimitados, histórico avançado) sem canibalizar o
+tráfego orgânico que sustenta o modelo de ads. Só then decidir se `apps/api` ganha rotas de billing.
+
+## Fase 7 — Crescimento de conteúdo
+
+- [ ] Blog/SEO hub como área própria (hoje as páginas de tema/stack já cobrem parte da intenção).
+- [ ] Páginas de comparação dedicadas ("React interview questions vs Angular interview questions").
+- [ ] Variante em inglês do conteúdo (o brief já lista "inglês para entrevistas" como tema — dá pra
+      ir além e ter páginas bilíngues).
+
+## Item técnico transversal (fazer cedo, custa pouco)
+
+- [ ] Testes automatizados de `packages/data/src/scoring.ts` (é lógica pura, fácil de cobrir com
+      Vitest e barato de manter correta conforme o conteúdo cresce).
+- [ ] CI (GitHub Actions) rodando `turbo run typecheck` e `turbo run build` em PRs.
+- [ ] Sempre que uma animação nova entrar na Fase 2 (OG image, transições de quiz), rodar
+      **animate** pra implementar e **review-animations** pra revisar antes de mergear.
