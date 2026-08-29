@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 const NAV = [
   { label: "Temas", href: "/temas/sql" },
   { label: "Stacks", href: "/stacks/react" },
+  { label: "Desafios", href: "/desafios" },
   { label: "Perguntas", href: "/perguntas" },
 ];
 

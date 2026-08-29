@@ -853,6 +853,173 @@ export const questions: Question[] = [
     follow_up_questions: [],
     related_questions: ["comp-conflito-equipe"],
   },
+  // ---------- Inglês para entrevista (desafios) ----------
+  {
+    id: "en-walk-me-through-project",
+    slug: "en-walk-me-through-project",
+    title: "\"Walk me through a project you're proud of\" (in English)",
+    question:
+      "In English, walk the interviewer through a recent project you're proud of. Keep it to about two minutes, spoken out loud.",
+    expected_answer:
+      "A strong answer follows a clear shape: one sentence of context (what the project was and why it mattered), one sentence on your specific role, then the bulk on one technical decision you made and the reasoning behind it, and finally the outcome — ideally with a number (\"cut load time from 4s to 900ms\", \"handled 3x the traffic\"). Avoid listing every technology you touched; pick the one decision that best shows how you think. Signal phrases interviewers expect: \"The main challenge was...\", \"I decided to... because...\", \"The trade-off was...\", \"In the end...\".",
+    short_answer:
+      "Context (1 line) → your role (1 line) → one technical decision + why → outcome with a number. Not a tech stack dump.",
+    explanation:
+      "O erro clássico em inglês é despejar lista de tecnologias pra preencher o silêncio. Peça que a pessoa conte a mesma história em português primeiro, depois em inglês — o conteúdo não pode encolher só porque a língua mudou.",
+    category: "Explicar projeto",
+    theme: "ingles",
+    stack: null,
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["ingles", "storytelling", "star"],
+    answer_type: "open_text",
+    estimated_time: 180,
+    follow_up_questions: ["en-disagreed-with-teammate"],
+    related_questions: ["comp-prazo-apertado"],
+  },
+  {
+    id: "en-explain-a-tradeoff",
+    slug: "en-explain-a-tradeoff",
+    title: "Explain a technical trade-off you made (in English)",
+    question:
+      "Scenario: the interviewer asks, in English, \"Tell me about a technical trade-off you had to make.\" Respond out loud, in English.",
+    expected_answer:
+      "Name the two options plainly, state which constraint forced the choice, say what you gave up, and confirm it held up (or what you'd revisit). Example arc: \"We had to choose between adding a cache and rewriting the query. The cache was faster to ship and we had a release deadline, so we took it — the cost was a stale-data window of up to 60 seconds, which was acceptable for that screen. If write volume had been higher, I'd have pushed for the query rewrite instead.\" Lead with the trade-off, not the backstory.",
+    short_answer:
+      "Two options → the constraint that decided it → what you gave up → whether it held. Trade-off first, backstory second.",
+    explanation:
+      "\"Trade-off first\" é uma convenção forte em entrevista anglófona: o entrevistador quer ouvir o eixo da decisão nos primeiros 10 segundos, não depois de um minuto de contexto.",
+    category: "Explicar decisões",
+    theme: "ingles",
+    stack: null,
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["ingles", "trade-offs", "comunicacao"],
+    answer_type: "scenario",
+    estimated_time: 240,
+    follow_up_questions: [],
+    related_questions: ["be-rest-vs-graphql", "sql-indices-quando-usar"],
+  },
+  {
+    id: "en-system-design-out-loud",
+    slug: "en-system-design-out-loud",
+    title: "Design a URL shortener — thinking out loud in English",
+    question:
+      "Scenario: a system design round in English. Prompt: \"Design a URL shortener.\" Narrate your reasoning in English, the way you would to the interviewer.",
+    expected_answer:
+      "Open by asking clarifying questions in English (\"Before I design anything — what read/write ratio should I assume? Do we need custom aliases? Analytics?\"). Then state assumptions out loud, sketch the core flow (hash or counter → base62 → store mapping → redirect on read), and call out the main trade-offs verbally: collision handling, cache for hot links, DB choice for a read-heavy key-value workload. Useful spoken connectors: \"Let's start with the requirements\", \"The main bottleneck here is reads, so...\", \"One option is X; the downside is Y\", \"I'll come back to that\". The grade is on structured narration in English, not on a perfect diagram.",
+    short_answer:
+      "Clarify in English → state assumptions → core flow → name trade-offs out loud. Narration structure matters more than the diagram.",
+    explanation:
+      "System design em inglês penaliza quem fica em silêncio pensando. Treine as frases-ponte (\"let me think about that for a second\", \"the trade-off here is\") até saírem sem esforço — elas compram tempo sem parecer travado.",
+    category: "System design em inglês",
+    theme: "ingles",
+    stack: null,
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["ingles", "system-design", "think-aloud"],
+    answer_type: "scenario",
+    estimated_time: 360,
+    follow_up_questions: [],
+    related_questions: ["sd-url-shortener", "sd-cache-estrategias"],
+  },
+  {
+    id: "en-disagreed-with-teammate",
+    slug: "en-disagreed-with-teammate",
+    title: "\"Tell me about a time you disagreed with a teammate\" (in English)",
+    question:
+      "Answer the behavioral question \"Tell me about a time you disagreed with a coworker\" in English, using the STAR structure.",
+    expected_answer:
+      "Situation and Task in one or two sentences each, then most of the time on Action — what you specifically did: how you raised the disagreement, what evidence you brought, how you kept it about the problem and not the person. Result should be concrete and, ideally, show you were sometimes the one who changed your mind. Keep it to under two minutes. Avoid picking a story where the other person is simply \"wrong and stupid\" — interviewers read that as a red flag about how you collaborate.",
+    short_answer:
+      "STAR, heavy on Action. Pick a story where the disagreement was resolved with evidence — bonus if you were the one who updated your view.",
+    explanation:
+      "STAR é praticamente esperado em entrevista comportamental anglófona. Quem responde sem estrutura soa desorganizado mesmo com inglês fluente; quem estrutura soa preparado mesmo com inglês travado.",
+    category: "Comportamental em inglês",
+    theme: "ingles",
+    stack: null,
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["ingles", "star", "comportamental"],
+    answer_type: "open_text",
+    estimated_time: 180,
+    follow_up_questions: [],
+    related_questions: ["comp-conflito-equipe", "comp-decisao-tecnica-discordancia"],
+  },
+  {
+    id: "en-clarifying-phrases",
+    slug: "en-clarifying-phrases",
+    title: "Phrases for clarifying and buying time in English",
+    question:
+      "Flashcard: what are natural English phrases for asking a clarifying question, buying a moment to think, or admitting you don't know — without sounding lost?",
+    expected_answer:
+      "Clarifying: \"Just to make sure I understand the requirements...\", \"When you say X, do you mean...?\", \"Should I assume...?\". Buying time: \"Let me think about that for a second.\", \"That's a good question — give me a moment to structure my answer.\". Not knowing: \"I haven't worked with that directly, but here's how I'd approach it...\", \"I'm not certain — my best guess is X, and I'd verify by...\". All of these sound more senior than filler silence or a rushed wrong answer.",
+    short_answer:
+      "\"Just to make sure I understand...\", \"Let me think about that for a second.\", \"I haven't used that directly, but I'd approach it by...\"",
+    explanation:
+      "Essas frases são o kit de sobrevivência da entrevista em inglês. Decorar 3-4 delas até virarem reflexo evita o pior cenário: silêncio interpretado como não saber o conteúdo.",
+    category: "Vocabulário",
+    theme: "ingles",
+    stack: null,
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["ingles", "vocabulario", "comunicacao"],
+    answer_type: "flashcard",
+    estimated_time: 60,
+    follow_up_questions: [],
+    related_questions: [],
+  },
+  {
+    id: "en-investigate-slow-endpoint",
+    slug: "en-investigate-slow-endpoint",
+    title: "Explain how you'd debug a slow endpoint (in English)",
+    question:
+      "Scenario: \"A production endpoint that used to respond in 100ms now takes 3 seconds. Walk me through how you'd investigate — in English.\"",
+    expected_answer:
+      "Narrate a funnel, out loud, in English: start with observability (\"First I'd check the dashboards — is it all requests or a subset? When did it start? Does it line up with a deploy or a traffic change?\"), then narrow (logs, traces, slow-query logs), form a hypothesis (\"most likely a missing index after the table grew, or an N+1 that only shows up at this data size\"), and say how you'd confirm it before changing anything (EXPLAIN, a trace, reproducing in staging). The interviewer is grading the ordered reasoning and the English narration, not a lucky guess.",
+    short_answer:
+      "Observability first (scope + timing + recent changes) → narrow with logs/traces → hypothesis → confirm before fixing. Narrated in English.",
+    explanation:
+      "Mesmo conteúdo do cenário de query lenta, mas o desafio aqui é conduzir a investigação em voz alta em inglês sem perder a ordem. Quem pula direto pra \"I'd add an index\" perde nos dois idiomas.",
+    category: "Explicar decisões",
+    theme: "ingles",
+    stack: null,
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["ingles", "debugging", "think-aloud"],
+    answer_type: "scenario",
+    estimated_time: 300,
+    follow_up_questions: [],
+    related_questions: ["sql-query-lenta-otimizar", "be-node-event-loop-bloqueio"],
+  },
+  {
+    id: "en-idiomatic-phrasing",
+    slug: "en-idiomatic-phrasing",
+    title: "Idiomatic phrasing: which sentence sounds natural?",
+    question:
+      "You want to say that the payment service stopped responding in production. Which phrasing sounds most natural to a native-speaking interviewer?",
+    expected_answer:
+      "\"The payment service went down in production\" (or \"...is down\") is the idiomatic choice. \"The payment service stayed without answer\" and \"The payment service died itself\" are literal translations from Portuguese that native speakers don't use; \"The payment service is disappeared\" is ungrammatical. Knowing a few of these set phrases — \"it's down\", \"it's flaky\", \"it timed out\", \"it's throwing 500s\" — makes technical English sound fluent fast.",
+    short_answer: "\"The payment service went down in production.\" — \"is down\" / \"went down\" is the set phrase.",
+    explanation:
+      "Vocabulário idiomático de incidente (\"down\", \"flaky\", \"timed out\", \"throwing errors\") rende muito: são poucas expressões e cobrem metade das conversas técnicas do dia a dia em inglês.",
+    category: "Vocabulário",
+    theme: "ingles",
+    stack: null,
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["ingles", "vocabulario"],
+    answer_type: "multiple_choice",
+    estimated_time: 60,
+    options: [
+      { id: "a", label: "The payment service went down in production", correct: true },
+      { id: "b", label: "The payment service stayed without answer in production", correct: false },
+      { id: "c", label: "The payment service died itself in production", correct: false },
+      { id: "d", label: "The payment service is disappeared in production", correct: false },
+    ],
+    follow_up_questions: ["en-clarifying-phrases"],
+    related_questions: [],
+  },
   {
     id: "comp-pergunta-para-entrevistador",
     slug: "comp-pergunta-para-entrevistador",

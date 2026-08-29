@@ -108,6 +108,7 @@ export const app = new Elysia()
     if (query.theme) result = result.filter((q) => q.theme === query.theme);
     if (query.stack) result = result.filter((q) => q.stack === query.stack);
     if (query.seniority) result = result.filter((q) => q.seniority === query.seniority);
+    if (query.answerType) result = result.filter((q) => q.answer_type === query.answerType);
 
     const page = Number(query.page ?? 1);
     const pageSize = Number(query.pageSize ?? 12);

@@ -80,6 +80,27 @@ export const simulators: Simulator[] = [
     ],
   },
   {
+    slug: "ingles-tecnico",
+    title: "English Technical Interview Simulator",
+    shortDescription: "7 desafios em inglês: explicar projeto, defender trade-offs, system design e RH falando em voz alta.",
+    intro:
+      "Simulação inteira em inglês. Os prompts pedem resposta falada — descreva sistemas, defenda decisões técnicas e conte histórias de projeto usando as estruturas que entrevistadores anglófonos esperam. Autoavaliação: você julga se conseguiu se fazer entender com clareza, não se a gramática estava perfeita.",
+    theme: "ingles",
+    stack: null,
+    seniority: "pleno",
+    questionCount: 7,
+    estimatedMinutes: 24,
+    questionSlugs: [
+      "en-walk-me-through-project",
+      "en-clarifying-phrases",
+      "en-explain-a-tradeoff",
+      "en-disagreed-with-teammate",
+      "en-investigate-slow-endpoint",
+      "en-idiomatic-phrasing",
+      "en-system-design-out-loud",
+    ],
+  },
+  {
     slug: "backend-junior",
     title: "Backend Interview Simulator — Júnior",
     shortDescription: "6 perguntas sobre APIs, HTTP e os fundamentos que toda entrevista de backend cobra cedo.",

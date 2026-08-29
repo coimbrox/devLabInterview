@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApoieRouteImport } from './routes/apoie'
+import { Route as DesafiosRouteImport } from './routes/desafios'
 import { Route as PerguntasIndexRouteImport } from './routes/perguntas/index'
 import { Route as PerguntasSlugRouteImport } from './routes/perguntas/$slug'
 import { Route as SimuladorSlugRouteImport } from './routes/simulador/$slug'
@@ -25,6 +26,11 @@ const IndexRoute = IndexRouteImport.update({
 const ApoieRoute = ApoieRouteImport.update({
   id: '/apoie',
   path: '/apoie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesafiosRoute = DesafiosRouteImport.update({
+  id: '/desafios',
+  path: '/desafios',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PerguntasIndexRoute = PerguntasIndexRouteImport.update({
@@ -56,6 +62,7 @@ const TemasSlugRoute = TemasSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/apoie': typeof ApoieRoute
+  '/desafios': typeof DesafiosRoute
   '/perguntas/$slug': typeof PerguntasSlugRoute
   '/simulador/$slug': typeof SimuladorSlugRoute
   '/stacks/$slug': typeof StacksSlugRoute
@@ -65,6 +72,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/apoie': typeof ApoieRoute
+  '/desafios': typeof DesafiosRoute
   '/perguntas/$slug': typeof PerguntasSlugRoute
   '/simulador/$slug': typeof SimuladorSlugRoute
   '/stacks/$slug': typeof StacksSlugRoute
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/apoie': typeof ApoieRoute
+  '/desafios': typeof DesafiosRoute
   '/perguntas/$slug': typeof PerguntasSlugRoute
   '/simulador/$slug': typeof SimuladorSlugRoute
   '/stacks/$slug': typeof StacksSlugRoute
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/apoie'
+    | '/desafios'
     | '/perguntas/$slug'
     | '/simulador/$slug'
     | '/stacks/$slug'
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/apoie'
+    | '/desafios'
     | '/perguntas/$slug'
     | '/simulador/$slug'
     | '/stacks/$slug'
@@ -104,6 +115,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/apoie'
+    | '/desafios'
     | '/perguntas/$slug'
     | '/simulador/$slug'
     | '/stacks/$slug'
@@ -114,6 +126,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApoieRoute: typeof ApoieRoute
+  DesafiosRoute: typeof DesafiosRoute
   PerguntasSlugRoute: typeof PerguntasSlugRoute
   SimuladorSlugRoute: typeof SimuladorSlugRoute
   StacksSlugRoute: typeof StacksSlugRoute
@@ -135,6 +148,13 @@ declare module '@tanstack/react-router' {
       path: '/apoie'
       fullPath: '/apoie'
       preLoaderRoute: typeof ApoieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/desafios': {
+      id: '/desafios'
+      path: '/desafios'
+      fullPath: '/desafios'
+      preLoaderRoute: typeof DesafiosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/perguntas/': {
@@ -178,6 +198,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApoieRoute: ApoieRoute,
+  DesafiosRoute: DesafiosRoute,
   PerguntasSlugRoute: PerguntasSlugRoute,
   SimuladorSlugRoute: SimuladorSlugRoute,
   StacksSlugRoute: StacksSlugRoute,

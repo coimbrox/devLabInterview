@@ -31,6 +31,17 @@ export const tracks: Track[] = [
     seniority: "senior",
     steps: [{ label: "Simule os cenários abertos de system design", simulatorSlug: "system-design-senior" }],
   },
+  {
+    slug: "entrevista-em-ingles",
+    title: "Trilha: entrevista técnica em inglês",
+    description:
+      "Para quem tem o conteúdo mas trava quando a entrevista é em inglês. Aquece com os fundamentos falados e fecha com o simulador inteiro em inglês.",
+    seniority: "pleno",
+    steps: [
+      { label: "Reforce os fundamentos que também caem em inglês", simulatorSlug: "backend-junior" },
+      { label: "Simule a entrevista inteira em inglês", simulatorSlug: "ingles-tecnico" },
+    ],
+  },
 ];
 
 export function getTrackBySlug(slug: string): Track | undefined {

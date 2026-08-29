@@ -46,6 +46,15 @@ export const themes: ThemeMeta[] = [
       "A parte comportamental não é menos técnica — é a prova de que você sabe comunicar decisões técnicas para humanos. Use estrutura (situação, ação, resultado), seja específico com números e nunca esconda um erro real: entrevistadores confiam mais em quem admite o que deu errado.",
     relatedStacks: [],
   },
+  {
+    slug: "ingles",
+    name: "Inglês para entrevista",
+    icon: "languages",
+    shortDescription: "Desafios em inglês: explicar decisões técnicas e responder RH numa segunda língua.",
+    intro:
+      "Entrevista técnica em inglês não cobra gramática — cobra a mesma clareza que você teria em português, sob a fricção extra de traduzir na hora. Os desafios abaixo são prompts em inglês para você responder em voz alta: descreva sistemas, defenda trade-offs e conte histórias de projeto usando as estruturas que entrevistadores anglófonos esperam (STAR, \"trade-off first\", pensar alto).",
+    relatedStacks: [],
+  },
 ];
 
 export function getThemeBySlug(slug: string): ThemeMeta | undefined {
