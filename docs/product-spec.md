@@ -28,13 +28,14 @@ mobile, dados e QA — incluindo quem quer treinar comunicação/inglês técnic
 
 ## Arquitetura de conteúdo
 
-**Temas** (15 no brief original, 5 implementados no MVP): SQL e banco de dados, System design,
-Frontend, Backend, Comportamental/RH — os demais (algoritmos, cloud/DevOps, testes, segurança, OO,
-arquitetura, clean code, APIs, debugging, inglês) seguem o mesmo modelo de dados e podem ser
-adicionados sem mudança de código, só de conteúdo (ver [`data-model.md`](./data-model.md)).
+**Temas** (15 no brief original, 9 implementados): SQL e banco de dados, System design, Frontend,
+Backend, Comportamental/RH, Inglês para entrevista, Algoritmos e estruturas de dados, Testes
+automatizados, Segurança de aplicação — os demais (cloud/DevOps, OO, arquitetura, clean code, APIs,
+debugging) seguem o mesmo modelo de dados e podem ser adicionados sem mudança de código, só de
+conteúdo (ver [`data-model.md`](./data-model.md)).
 
-**Stacks** (24 no brief original, 5 implementadas no MVP): React, Node.js, TypeScript, PostgreSQL,
-Docker — mesmo raciocínio de extensão incremental.
+**Stacks** (24 no brief original, 8 implementadas): React, Node.js, TypeScript, PostgreSQL, Docker,
+JavaScript, Python, Next.js — mesmo raciocínio de extensão incremental.
 
 **Senioridades**: júnior, pleno, sênior — todas implementadas.
 

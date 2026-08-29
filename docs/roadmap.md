@@ -7,21 +7,29 @@ com `packages/data` in-memory. Home, tema, stack, simulador (fluxo completo com 
 de perguntas e página de pergunta individual — todos testados com `bun run typecheck` limpo em todos
 os pacotes e smoke test manual dos servidores (`/api/health`, submit de simulação, SSR das 6 rotas).
 
-6 temas, 5 stacks, 47 perguntas, 6 simuladores, 4 trilhas — cobertura representativa, não completa
+9 temas, 8 stacks, 73 perguntas, 9 simuladores, 4 trilhas — cobertura crescente, ainda não completa
 (o brief original pedia 15 temas × 24 stacks). O modelo de dados já suporta a expansão sem mudança de
-código — é trabalho de conteúdo, não de engenharia.
+código — é trabalho de conteúdo, não de engenharia. `packages/data/src/content.test.ts` valida a
+integridade referencial (slugs de simulador/trilha/relacionadas, options de multiple_choice, etc.).
 
 O tema **`ingles`** (Inglês para entrevista) + a rota `/desafios` já entraram: 7 desafios em inglês
 (explicar projeto, defender trade-offs, system design em voz alta, STAR, vocabulário de incidente),
 o simulador `ingles-tecnico` e a trilha `entrevista-em-ingles`. `/desafios` também reúne todos os
 cenários abertos (`answer_type: "scenario"`) num hub só — antecipa parte da Fase 7.
 
+Rodada de expansão mais recente: temas **`algoritmos`**, **`testes`** e **`seguranca`** (~6 perguntas
+cada) e stacks **`javascript`**, **`python`** e **`nextjs`** (~3 cada), com os simuladores
+`algoritmos-pleno`, `javascript-pleno` e `testes-pleno`.
+
 ## Fase 1 — Expansão de conteúdo (maior alavanca de SEO agora)
 
-- [ ] Completar os 15 temas e as 24 stacks do brief original em `packages/data`.
-- [ ] Meta de ~15-20 perguntas por tema (hoje: 6-8) — cobertura maior por página = mais long tail.
-- [ ] Simuladores restantes listados no brief (JavaScript, TypeScript, Angular, C#/.NET, Flutter,
-      Junior SQL, Mid Frontend, Senior Full Stack — ver `product-spec.md`).
+- [~] Completar os 15 temas e as 24 stacks do brief original em `packages/data`. Hoje: 9 temas,
+      8 stacks. Faltam temas (cloud/DevOps, OO, arquitetura, clean code, APIs, debugging) e stacks
+      (Angular, Vue, C#/.NET, Java, Go, Kubernetes, AWS, MongoDB, Redis, GraphQL, ...).
+- [~] Meta de ~15-20 perguntas por tema (frontend/backend já em 13-14; algoritmos/testes/seguranca
+      em 5-6; comportamental em 6) — cobertura maior por página = mais long tail.
+- [~] Simuladores restantes listados no brief — feitos: JavaScript, Algoritmos, Testes (todos pleno).
+      Faltam: TypeScript, Angular, C#/.NET, Flutter, Junior SQL, Mid Frontend, Senior Full Stack.
 - [ ] Revisar cada bloco novo de copy com a skill **marclou-review** antes de publicar (clareza,
       headline memorável, nada de "adjetivo em vez de número").
 

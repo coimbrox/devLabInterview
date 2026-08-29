@@ -51,6 +51,36 @@ export const stacks: StackMeta[] = [
       "Docker em entrevista costuma testar entendimento prático: diferença entre imagem e container, como camadas afetam o tamanho e cache de build, e como orquestrar múltiplos serviços localmente.",
     relatedThemes: ["backend", "system-design"],
   },
+  {
+    slug: "javascript",
+    name: "JavaScript",
+    category: "linguagem",
+    icon: "braces",
+    shortDescription: "A linguagem que todo mundo acha que sabe — até a pergunta sobre hoisting, this ou o event loop.",
+    intro:
+      "JavaScript em entrevista raramente é sobre framework. É sobre os cantos da linguagem que quebram código em produção: hoisting e a temporal dead zone, o valor de `this`, coerção de tipo, closures e a ordem exata entre callback, microtask e macrotask no event loop.",
+    relatedThemes: ["frontend", "algoritmos"],
+  },
+  {
+    slug: "python",
+    name: "Python",
+    category: "linguagem",
+    icon: "code",
+    shortDescription: "GIL, generators e as pegadinhas de mutabilidade que aparecem em toda entrevista de Python.",
+    intro:
+      "Entrevista de Python gosta de testar entendimento de modelo de execução: o que o GIL impede (e o que não impede), diferença entre lista e generator em memória, o clássico argumento default mutável, e quando list comprehension ajuda ou atrapalha a legibilidade.",
+    relatedThemes: ["backend", "algoritmos"],
+  },
+  {
+    slug: "nextjs",
+    name: "Next.js",
+    category: "frontend",
+    icon: "triangle",
+    shortDescription: "SSR, SSG, ISR e a fronteira entre Server e Client Components — onde a maioria erra.",
+    intro:
+      "Next.js em entrevista testa se você entende as estratégias de renderização (SSR, SSG, ISR) e escolhe a certa por rota, além da linha entre Server e Client Components no App Router: o que roda onde, o que pode virar bundle do cliente, e como o cache de fetch se comporta.",
+    relatedThemes: ["frontend", "system-design"],
+  },
 ];
 
 export function getStackBySlug(slug: string): StackMeta | undefined {

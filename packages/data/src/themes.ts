@@ -26,7 +26,7 @@ export const themes: ThemeMeta[] = [
     shortDescription: "Renderização, estado, performance e o que realmente acontece no navegador.",
     intro:
       "Entrevistas de frontend combinam fundamentos (event loop, DOM, CSS) com as decisões do dia a dia: como estruturar estado, quando otimizar re-renders, como lidar com dados assíncronos. Frameworks mudam; os fundamentos que aparecem aqui não.",
-    relatedStacks: ["react", "typescript"],
+    relatedStacks: ["react", "typescript", "javascript", "nextjs"],
   },
   {
     slug: "backend",
@@ -35,7 +35,7 @@ export const themes: ThemeMeta[] = [
     shortDescription: "APIs, concorrência, filas e como um serviço se comporta sob carga.",
     intro:
       "Backend é sobre contratos e comportamento sob estresse: como sua API responde a erros, concorrência e picos de tráfego. Espere perguntas sobre design de API, idempotência, transações e os limites entre camadas.",
-    relatedStacks: ["nodejs", "postgresql"],
+    relatedStacks: ["nodejs", "postgresql", "python"],
   },
   {
     slug: "comportamental",
@@ -54,6 +54,33 @@ export const themes: ThemeMeta[] = [
     intro:
       "Entrevista técnica em inglês não cobra gramática — cobra a mesma clareza que você teria em português, sob a fricção extra de traduzir na hora. Os desafios abaixo são prompts em inglês para você responder em voz alta: descreva sistemas, defenda trade-offs e conte histórias de projeto usando as estruturas que entrevistadores anglófonos esperam (STAR, \"trade-off first\", pensar alto).",
     relatedStacks: [],
+  },
+  {
+    slug: "algoritmos",
+    name: "Algoritmos e estruturas de dados",
+    icon: "binary",
+    shortDescription: "Complexidade, as estruturas que resolvem 80% dos problemas e como raciocinar sobre custo.",
+    intro:
+      "A maioria das entrevistas de algoritmo não quer que você invente algo novo — quer ver se você reconhece o padrão (hash map, dois ponteiros, BFS/DFS) e sabe justificar o custo em tempo e espaço. Antes de codar, diga em voz alta a complexidade da abordagem ingênua e por que dá pra melhorar.",
+    relatedStacks: ["javascript", "python"],
+  },
+  {
+    slug: "testes",
+    name: "Testes automatizados",
+    icon: "flask-conical",
+    shortDescription: "Pirâmide de testes, o que é um bom teste unitário e como caçar teste intermitente.",
+    intro:
+      "Entrevistas sobre testes separam quem escreve teste porque o CI exige de quem usa teste como ferramenta de design. Espere perguntas sobre a pirâmide (unidade x integração x e2e), test doubles, o que faz um teste ser frágil, e por que cobertura alta não significa código bem testado.",
+    relatedStacks: ["javascript", "typescript"],
+  },
+  {
+    slug: "seguranca",
+    name: "Segurança de aplicação",
+    icon: "shield",
+    shortDescription: "Injection, XSS, armazenamento de senha e segredo — o mínimo que todo dev precisa saber.",
+    intro:
+      "Não é vaga de pentester — é o básico de AppSec que entrevistador de backend e full stack cobra: por que prepared statements matam SQL injection, como XSS acontece e o que o previne, como (e por que assim) guardar senha, e onde um token pode e não pode ficar. Respostas fortes citam o mecanismo, não só o nome do ataque.",
+    relatedStacks: ["nodejs", "postgresql"],
   },
 ];
 
