@@ -6394,6 +6394,346 @@ export const questions: Question[] = [
     follow_up_questions: [],
     related_questions: ["svelte-stores", "react-context-performance"],
   },
+
+  // ---------- C# / .NET (stack) — aprofundamento ----------
+  {
+    id: "cs-idisposable-using",
+    slug: "cs-idisposable-using",
+    title: "`IDisposable`, `using` e recursos não gerenciados",
+    question:
+      "Pra que serve `IDisposable`/`using` em C#, se o .NET já tem garbage collector?",
+    expected_answer:
+      "O GC gerencia MEMÓRIA, mas não sabe quando liberar recursos NÃO gerenciados: handles de arquivo, conexões de rede/banco, locks, handles do SO, objetos gráficos. Esses precisam ser liberados de forma determinística, não 'quando o GC quiser'. `IDisposable.Dispose()` é o método pra isso, e `using (var x = ...) { }` (ou `using var x = ...;`) garante que `Dispose` é chamado ao sair do escopo, mesmo com exceção — é o try/finally embutido. Se você esquece o `using` numa conexão de banco, ela fica presa até o GC coletar o objeto e rodar o finalizer (não determinístico), e você esgota o pool de conexões antes disso. O padrão completo (Dispose + finalizer + `GC.SuppressFinalize`) é pra quem escreve a classe que segura o recurso; quem só usa precisa lembrar do `using`.",
+    short_answer: "GC cuida de memória, não de recursos do SO (arquivo, conexão, lock). `using`/`Dispose()` libera de forma determinística ao sair do escopo (try/finally embutido). Esquecer num DB connection esgota o pool.",
+    explanation:
+      "Pergunta pleno de C#. Paralelo com context manager do Python e `drop` do Rust. Sinal bom: 'GC é memória, não recurso do SO'.",
+    category: "Recursos e memória",
+    theme: "backend",
+    stack: "csharp",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["idisposable", "using", "recursos-nao-gerenciados"],
+    answer_type: "open_text",
+    estimated_time: 200,
+    follow_up_questions: ["cs-nullable-reference-types"],
+    related_questions: ["py-dunder-context-manager", "rust-sem-gc"],
+  },
+  {
+    id: "cs-nullable-reference-types",
+    slug: "cs-nullable-reference-types",
+    title: "Nullable reference types (`string?`) no C# moderno",
+    question:
+      "O que a feature 'nullable reference types' do C# 8+ faz, e por que é opt-in em vez de padrão?",
+    expected_answer:
+      "Historicamente, qualquer tipo de referência em C# podia ser `null`, e `NullReferenceException` era o erro nº1. Nullable reference types traz o modelo do Kotlin/TS pro C#: com a feature ligada (`<Nullable>enable</Nullable>`), `string` significa 'não nulo' e `string?` significa 'pode ser nulo', e o compilador AVISA (warning, não erro) quando você desreferencia algo que pode ser null sem checar, ou atribui null a um não-nulável. É opt-in e por warning porque ligar num codebase grande gera centenas de avisos de uma vez — o modelo antigo assumia tudo nulável, então quase toda API precisa ser anotada. Times ligam por projeto/arquivo e vão anotando. É análise estática de fluxo (o compilador entende `if (x != null)`), não muda o runtime — no IL, `string` e `string?` são a mesma coisa.",
+    short_answer: "`string` = não-nulo, `string?` = pode ser nulo, com warning do compilador ao desreferenciar sem checar. Opt-in por warning porque ligar num codebase antigo gera centenas de avisos (o modelo velho assumia tudo nulável).",
+    explanation:
+      "Pergunta pleno de C#. Sinal de domínio: 'é análise de fluxo estática, não muda o runtime' e o paralelo com Kotlin/TS strictNullChecks.",
+    category: "Sistema de tipos",
+    theme: "backend",
+    stack: "csharp",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["nullable-reference-types", "null-safety"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: [],
+    related_questions: ["kt-null-safety", "ts-strict-mode"],
+  },
+  {
+    id: "cs-ienumerable-vs-list",
+    slug: "cs-ienumerable-vs-list",
+    title: "Retornar `IEnumerable<T>` x `List<T>` x `IReadOnlyList<T>`",
+    question:
+      "Qual tipo você expõe no retorno de um método que devolve uma coleção em C#, e por que importa?",
+    expected_answer:
+      "Expor `List<T>` num retorno público vaza detalhe de implementação e dá ao chamador poder de mutar a coleção interna (`.Add`, `.Clear`), além de te prender a `List` pra sempre. `IEnumerable<T>` é o mais abstrato — só permite iterar — mas carrega a armadilha da avaliação diferida: se por baixo é uma query LINQ preguiçosa, cada `foreach` reexecuta, e o chamador não sabe. `IReadOnlyList<T>` / `IReadOnlyCollection<T>` comunicam 'já materializado, você pode contar e indexar, mas não mexer' — geralmente a melhor escolha pra um retorno, devolvendo um `.ToList()` por trás. Regra: `IEnumerable<T>` pra streams/pipelines onde a preguiça é intencional e documentada; `IReadOnlyList<T>` pra 'aqui está a coleção pronta'; nunca `List<T>` público a menos que a mutabilidade seja o contrato.",
+    short_answer: "`List<T>` público vaza implementação e deixa mutar. `IEnumerable<T>` é abstrato mas pode ser lazy (reexecuta). `IReadOnlyList<T>` (com `.ToList()` por baixo) comunica 'pronto e imutável' — geralmente o melhor.",
+    explanation:
+      "Pergunta pleno/sênior de C#. Conecta com a pergunta de LINQ lazy. Sinal bom: a armadilha do `IEnumerable` lazy no retorno.",
+    category: "Design de API",
+    theme: "backend",
+    stack: "csharp",
+    difficulty: "medio",
+    seniority: "senior",
+    tags: ["ienumerable", "ireadonlylist", "design-de-api", "encapsulamento"],
+    answer_type: "open_text",
+    estimated_time: 220,
+    follow_up_questions: [],
+    related_questions: ["cs-linq-lazy", "oo-encapsulamento-getters"],
+  },
+
+  // ---------- Kotlin (stack) — aprofundamento ----------
+  {
+    id: "kt-sealed-when",
+    slug: "kt-sealed-when",
+    title: "`sealed class`/`sealed interface` e `when` exaustivo",
+    question:
+      "O que uma hierarquia `sealed` permite no Kotlin que uma hierarquia aberta não permite?",
+    expected_answer:
+      "`sealed` restringe as subclasses/implementações a um conjunto fechado, conhecido em tempo de compilação (todas no mesmo módulo/pacote). O ganho principal: um `when` sobre um tipo sealed pode ser EXAUSTIVO — o compilador sabe todas as variantes, então você não precisa de `else`, e se alguém adicionar uma variante nova e esquecer de tratá-la em algum `when`, vira erro de compilação. É o equivalente das uniões discriminadas do TS: modela um estado com N formas (`Loading`, `Success(data)`, `Error(msg)`) e garante que todo ponto que consome trate todas. Com hierarquia aberta, o compilador não pode assumir que conhece todas as subclasses, então todo `when` precisa de `else` e a exaustividade não é verificada. `sealed interface` (Kotlin 1.5+) permite que uma variante implemente várias hierarquias sealed.",
+    short_answer: "Subclasses num conjunto fechado conhecido em compile time → `when` exaustivo sem `else`, e variante nova não tratada vira erro. Equivalente da união discriminada do TS pra modelar estado com N formas.",
+    explanation:
+      "Pergunta pleno de Kotlin. Paralelo direto com discriminated unions do TS. Sinal bom: 'when exaustivo sem else' e o exemplo Loading/Success/Error.",
+    category: "Sistema de tipos",
+    theme: "backend",
+    stack: "kotlin",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["sealed", "when", "exhaustiveness"],
+    answer_type: "open_text",
+    estimated_time: 200,
+    follow_up_questions: ["kt-extension-functions"],
+    related_questions: ["ts-discriminated-union"],
+  },
+  {
+    id: "kt-extension-functions",
+    slug: "kt-extension-functions",
+    title: "Extension functions: o que são e o que NÃO são",
+    question:
+      "O que é uma extension function no Kotlin, e por que ela não é 'adicionar um método de verdade' à classe?",
+    expected_answer:
+      "`fun String.encurtar(n: Int): String = ...` deixa você chamar `texto.encurtar(10)` como se `String` tivesse esse método, sem herdar nem editar a classe. Útil pra: adicionar utilitários a tipos de bibliotecas/SDK, escrever DSLs, e organizar código sem uma classe `StringUtils` estática. Mas por baixo é AÇÚCAR pra uma função estática que recebe o receptor como primeiro parâmetro — o que implica: (1) resolução ESTÁTICA, pelo tipo declarado, não polimórfica — se você tem `open class A`, `class B : A`, uma extension `A.f()` e `B.f()`, chamar por uma referência do tipo `A` sempre roda `A.f()` mesmo que o objeto seja `B`; (2) não acessa membros privados da classe; (3) se a classe ganhar um MÉTODO real com a mesma assinatura, o método real ganha e sua extension fica silenciosamente 'coberta'. Ou seja: conveniência sintática, não extensão de OO.",
+    short_answer: "`fun Tipo.metodo()` deixa chamar como método sem herdar/editar a classe. Mas é função estática açucarada: resolução pelo tipo DECLARADO (não polimórfica), sem acesso a privados, e um método real de mesma assinatura a cobre.",
+    explanation:
+      "Pergunta pleno/sênior de Kotlin. O ponto que separa: 'resolução estática, não polimórfica' — pega quem acha que é override de verdade.",
+    category: "Recursos da linguagem",
+    theme: "backend",
+    stack: "kotlin",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["extension-functions", "resolucao-estatica"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: [],
+    related_questions: ["oo-polimorfismo"],
+  },
+  {
+    id: "kt-scope-functions",
+    slug: "kt-scope-functions",
+    title: "`let`, `run`, `with`, `apply`, `also` — qual usar",
+    question:
+      "Kotlin tem cinco scope functions parecidas. Como você escolhe entre `let`, `apply` e `also` (as mais usadas)?",
+    expected_answer:
+      "Diferem em dois eixos: como o objeto é referenciado dentro do bloco (`it` ou `this`) e o que o bloco RETORNA (o objeto ou o resultado do bloco). `let` — `it`, retorna o resultado do bloco: pra transformar um valor ou executar algo só se não-nulo (`x?.let { ... }`). `apply` — `this`, retorna o OBJETO: pra configurar/inicializar um objeto (`Config().apply { host = ...; port = ... }`). `also` — `it`, retorna o objeto: pra um efeito colateral no meio de uma cadeia sem quebrá-la (`.also { log(it) }`, `.also { require(it.isValid()) }`). `run` e `with` são pra agrupar chamadas num objeto retornando o resultado. Antipadrão: aninhar scope functions até o `it`/`this` virar sopa de letrinhas — se ficou confuso, use uma variável nomeada.",
+    short_answer: "`let` (it, retorna o bloco): transformar / rodar se não-nulo. `apply` (this, retorna o objeto): configurar. `also` (it, retorna o objeto): efeito colateral numa cadeia (log, validar). Não aninhe até virar sopa.",
+    explanation:
+      "Pergunta pleno de Kotlin. Sinal bom: os dois eixos (it vs this, retorna objeto vs bloco) e o antipadrão de aninhamento.",
+    category: "Recursos da linguagem",
+    theme: "backend",
+    stack: "kotlin",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["scope-functions", "let", "apply", "also"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: [],
+    related_questions: ["kt-null-safety"],
+  },
+
+  // ---------- Rust (stack) — aprofundamento ----------
+  {
+    id: "rust-string-str",
+    slug: "rust-string-str",
+    title: "`String` x `&str` (e `Vec<T>` x `&[T]`)",
+    question:
+      "Qual a diferença entre `String` e `&str` em Rust, e por que uma função deve normalmente receber `&str`?",
+    expected_answer:
+      "`String` é dona: um buffer no heap, crescível, que ela desaloca ao sair de escopo. `&str` é uma FATIA emprestada — um ponteiro + tamanho pra uma sequência UTF-8 que vive em outro lugar (dentro de uma `String`, num literal `\"...\"` que está no binário, etc.). Uma função que só LÊ o texto deve receber `&str`: assim ela aceita tanto uma `String` (via deref coercion, `&minha_string` vira `&str`) quanto um literal quanto uma sub-fatia, sem forçar o chamador a alocar/clonar. Receber `String` obriga o chamador a entregar a posse (mover ou clonar). Mesma lógica pra `Vec<T>` (dono) x `&[T]` (fatia emprestada): parâmetro de leitura → `&[T]`. Você só recebe `String`/`Vec` quando precisa MESMO da posse (guardar o valor, mutá-lo e devolver).",
+    short_answer: "`String`: dona, heap, crescível. `&str`: fatia emprestada de texto que vive em outro lugar. Parâmetro de leitura → `&str` (aceita String, literal, sub-fatia sem alocar). Só receba `String` se precisa da posse.",
+    explanation:
+      "Pergunta pleno de Rust. Sinal de domínio: 'deref coercion', 'parâmetro de leitura recebe a fatia emprestada', e o paralelo Vec/&[T].",
+    category: "Ownership",
+    theme: "backend",
+    stack: "rust",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["string", "str", "slices", "borrow"],
+    answer_type: "open_text",
+    estimated_time: 200,
+    follow_up_questions: ["rust-traits"],
+    related_questions: ["rust-ownership"],
+  },
+  {
+    id: "rust-traits",
+    slug: "rust-traits",
+    title: "Traits: dispatch estático (`impl Trait`) x dinâmico (`dyn Trait`)",
+    question:
+      "O que é uma trait em Rust, e qual a diferença entre usar `impl Trait`/genéricos e `Box<dyn Trait>`?",
+    expected_answer:
+      "Uma trait define comportamento compartilhado (métodos) que tipos podem implementar — é o mecanismo de polimorfismo do Rust (nem herança de classe). Dispatch estático: `fn f<T: Desenhavel>(x: T)` ou `fn f(x: impl Desenhavel)` — o compilador gera uma versão especializada da função pra cada tipo concreto usado (monomorfização). Zero custo em runtime (chamada direta, inlinável), mas infla o binário e o tipo é fixado em compile time — não dá pra ter um `Vec` de coisas de tipos diferentes. Dispatch dinâmico: `Box<dyn Desenhavel>` / `&dyn Desenhavel` — um 'fat pointer' (dados + vtable); a chamada de método passa pela vtable em runtime (pequeno custo, sem inline). Necessário quando você precisa de uma coleção heterogênea (`Vec<Box<dyn Desenhavel>>`) ou de escolher o tipo em runtime. Regra: genérico/`impl Trait` por padrão; `dyn` quando precisa de heterogeneidade ou pra cortar o tamanho do binário.",
+    short_answer: "Trait = comportamento compartilhado (o polimorfismo do Rust). Genérico/`impl Trait`: monomorfização, custo zero, tipo fixo em compile time. `dyn Trait`: vtable, custo pequeno em runtime, permite coleção heterogênea.",
+    explanation:
+      "Pergunta sênior de Rust. Termos: 'monomorfização', 'fat pointer', 'vtable'. Sinal bom: 'genérico por padrão, dyn pra heterogeneidade'.",
+    category: "Traits e polimorfismo",
+    theme: "backend",
+    stack: "rust",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["traits", "dyn", "impl-trait", "monomorfizacao"],
+    answer_type: "open_text",
+    estimated_time: 260,
+    follow_up_questions: [],
+    related_questions: ["oo-polimorfismo", "rust-ownership"],
+  },
+  {
+    id: "rust-clone-vs-borrow",
+    slug: "rust-clone-vs-borrow",
+    title: "Cenário: lutando com o borrow checker — `.clone()` é sempre a saída?",
+    question:
+      "Você está começando em Rust e toda vez que o borrow checker reclama, você coloca um `.clone()` e passa. Por que isso é um cheiro, e o que fazer melhor?",
+    expected_answer:
+      "`.clone()` cega resolve o erro de compilação copiando o dado pra ter uma posse própria — mas cada clone é uma alocação/cópia que você provavelmente não precisa, e você está lutando contra o modelo em vez de aprender ele. Alternativas, na ordem: (1) emprestar em vez de mover — passar `&x` e receber `&T` onde a função só lê; ajustar assinaturas pra pedir referências. (2) reordenar o código pra que os empréstimos não se sobreponham no tempo (terminar de usar `a` antes de mutar `b`). (3) usar tipos que expressam a intenção — `Rc<T>`/`Arc<T>` pra compartilhamento real de posse, `Cow<T>` pra 'empresta, clona só se precisar mutar'. (4) às vezes o `.clone()` é REALMENTE a resposta certa (dado pequeno, código não-quente, clareza vale mais) — mas deve ser uma decisão, não um reflexo. O borrow checker reclamando geralmente aponta um design onde a posse não está clara.",
+    short_answer: "`.clone()` cego custa alocação e evita aprender o modelo. Prefira: emprestar (`&T` em parâmetros de leitura), reordenar pra empréstimos não se sobreporem, `Rc`/`Arc`/`Cow` pra compartilhamento real. Clone consciente às vezes é ok.",
+    explanation:
+      "Cenário pleno de Rust — a experiência universal de quem começa. Sinal de maturidade: 'clone consciente às vezes é a resposta certa' + as alternativas concretas.",
+    category: "Ownership",
+    theme: "backend",
+    stack: "rust",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["clone", "borrow-checker", "rc-arc", "cow"],
+    answer_type: "scenario",
+    estimated_time: 240,
+    follow_up_questions: [],
+    related_questions: ["rust-ownership", "rust-string-str"],
+  },
+
+  // ---------- Flutter / Dart (stack) — aprofundamento ----------
+  {
+    id: "flutter-keys",
+    slug: "flutter-keys",
+    title: "`Key` no Flutter: quando você precisa de uma",
+    question:
+      "Quando adicionar uma `Key` a um widget muda o comportamento no Flutter, e qual a diferença entre `ValueKey` e `GlobalKey`?",
+    expected_answer:
+      "Ao reconstruir, o Flutter faz o pareamento entre o widget novo e o Element existente por TIPO e posição na árvore. Isso quebra em listas de widgets STATEFUL que reordenam/inserem/removem: sem key, o Flutter parеia por posição e o estado (scroll, texto digitado, animação) cola no widget errado — mesmo bug do `key={index}` no React. Uma `ValueKey`/`ObjectKey` estável (o id do item) faz o pareamento por identidade, preservando o estado certo. `GlobalKey` é diferente e mais pesada: dá uma identidade ÚNICA na árvore inteira, permite acessar o State ou o contexto daquele widget de fora (`_formKey.currentState.validate()`), e mover um subtree com estado pra outro lugar da árvore sem perder o estado. Use `ValueKey` em listas; `GlobalKey` só quando precisa MESMO do acesso externo (forms) — ela tem custo e não deve ser recriada a cada build.",
+    short_answer: "Key importa em listas de widgets stateful que reordenam — sem ela o estado cola no widget errado (igual `key={index}` no React). `ValueKey`: identidade em listas. `GlobalKey`: identidade única na árvore + acesso ao State de fora (forms), mais pesada.",
+    explanation:
+      "Pergunta pleno de Flutter. Paralelo direto com a pergunta de reconciliação/key do React. Sinal bom: distinguir ValueKey (listas) de GlobalKey (acesso externo, forms).",
+    category: "Widgets e estado",
+    theme: "frontend",
+    stack: "flutter",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["keys", "valuekey", "globalkey", "listas"],
+    answer_type: "open_text",
+    estimated_time: 220,
+    follow_up_questions: ["flutter-async-future-stream"],
+    related_questions: ["react-reconciliacao-key"],
+  },
+  {
+    id: "flutter-async-future-stream",
+    slug: "flutter-async-future-stream",
+    title: "`FutureBuilder` e `StreamBuilder`",
+    question:
+      "Pra que servem `FutureBuilder` e `StreamBuilder` no Flutter, e qual erro comum de reconstrução aparece com eles?",
+    expected_answer:
+      "São widgets que reconstroem em resposta a uma computação assíncrona: `FutureBuilder` pra um resultado único (uma chamada de API), `StreamBuilder` pra uma sequência (websocket, mudanças de um banco reativo, sensor). Você passa o future/stream e um `builder` que recebe um `AsyncSnapshot` com `connectionState` e `data`/`error` — e trata loading, erro e sucesso. O erro clássico: criar o future/stream DENTRO do `build()` (`FutureBuilder(future: buscarDados(), ...)`). Como `build` roda a cada reconstrução (setState de um pai, rotação de tela), você dispara uma requisição nova toda vez e o widget pisca de volta pra loading. A correção: criar o future/stream UMA vez — no `initState` de um StatefulWidget guardando numa variável, ou via um gerenciador de estado — e passar a referência estável pro builder.",
+    short_answer: "Reconstroem conforme um future (resultado único) ou stream (sequência) — o builder trata loading/erro/dado via AsyncSnapshot. Erro: criar o future dentro do `build()` → nova requisição a cada rebuild. Crie no `initState` e guarde.",
+    explanation:
+      "Pergunta pleno de Flutter. O 'future criado no build' é a pegadinha nº1. Conecta com 'useEffect no build' do React.",
+    category: "Assincronia",
+    theme: "frontend",
+    stack: "flutter",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["futurebuilder", "streambuilder", "async", "rebuild"],
+    answer_type: "scenario",
+    estimated_time: 200,
+    follow_up_questions: [],
+    related_questions: ["flutter-stateless-stateful", "next-hydration-mismatch"],
+  },
+  {
+    id: "flutter-const-rebuild",
+    slug: "flutter-const-rebuild",
+    title: "`const` widgets e o custo de reconstrução",
+    question:
+      "Por que marcar widgets como `const` no Flutter ajuda a performance, e o que mais evita reconstrução desnecessária?",
+    expected_answer:
+      "Um `const` widget é criado UMA vez em compile time e reutilizado — quando o pai reconstrói, o Flutter vê que a instância `const` é literalmente a mesma (identidade), pula a comparação e não reconstrói aquela subárvore. Sem `const`, cada `build` do pai cria uma instância nova do filho, e o Flutter tem que comparar pra decidir se muda o Element. Em telas com muitos widgets estáticos (ícones, textos fixos, paddings), isso soma. Outras práticas: quebrar a árvore pra que só a parte que muda esteja abaixo do `setState` (um widget pequeno com estado, não a tela inteira); passar filhos como `child`/`children` pré-construídos pra um widget que reconstrói (o `child` não é reconstruído junto); usar `const` construtores nos seus próprios widgets sempre que os campos permitirem. O `flutter analyze` / lints sugerem `const` onde cabe.",
+    short_answer: "`const` widget é criado 1x e reusado por identidade — o pai reconstruindo não recria nem re-compara a subárvore. Também: isolar o `setState` num widget pequeno, e passar `child` pré-construído pra widgets que reconstroem.",
+    explanation:
+      "Pergunta pleno de Flutter. Sinal bom: 'isolar o setState num widget pequeno' e o truque do `child` pré-construído.",
+    category: "Performance",
+    theme: "frontend",
+    stack: "flutter",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["const", "rebuild", "performance"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: [],
+    related_questions: ["flutter-stateless-stateful", "react-memo-usecallback"],
+  },
+
+  // ---------- Express (stack) — aprofundamento ----------
+  {
+    id: "express-router-modular",
+    slug: "express-router-modular",
+    title: "`express.Router` e organização de rotas",
+    question:
+      "Como `express.Router` ajuda a organizar uma API que cresceu, e o que montar num router x no app?",
+    expected_answer:
+      "`express.Router()` é um mini-app: você define rotas e middleware nele e o 'monta' num prefixo (`app.use('/usuarios', usuariosRouter)`). Ganhos: cada recurso/feature vira um arquivo (`routes/usuarios.ts`) com suas rotas e middleware locais (auth, validação específica), o `index` só faz o wiring, e o prefixo fica num lugar só (mudar `/usuarios` pra `/v2/usuarios` é uma linha). Middleware montado no app (`app.use(helmet())`, body parser, request id, CORS) vale pra tudo e vem antes dos routers; middleware montado num router vale só pra aquele grupo. O error handler e o 404 ficam no app, depois de todos os routers. Antipadrão: um `routes.ts` de 2000 linhas com tudo, ou lógica de negócio dentro do arquivo de rota (a rota deveria só validar, chamar um serviço e responder).",
+    short_answer: "Router = mini-app montado num prefixo. Cada recurso num arquivo com suas rotas/middleware locais; o app monta os routers e tem o middleware global + error handler + 404. Rota só valida, chama serviço, responde.",
+    explanation:
+      "Pergunta pleno de Express. Sinal bom: 'middleware do app vale pra tudo, do router só pro grupo' e 'lógica de negócio não fica na rota'.",
+    category: "Organização",
+    theme: "backend",
+    stack: "express",
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["router", "organizacao", "modularizacao"],
+    answer_type: "flashcard",
+    estimated_time: 75,
+    follow_up_questions: ["express-validacao"],
+    related_questions: ["express-middleware", "clean-funcao-pequena"],
+  },
+  {
+    id: "express-validacao",
+    slug: "express-validacao",
+    title: "Validar entrada numa rota Express",
+    question:
+      "Como você valida o corpo/query/params de uma requisição no Express de forma que a rota não vire uma pilha de `if`?",
+    expected_answer:
+      "Definir um SCHEMA (Zod, Joi, Yup, ou `express-validator`) e aplicá-lo como middleware ANTES do handler: o middleware valida `req.body`/`query`/`params`, e ou rejeita com 400 + um corpo de erro estruturado (quais campos, por quê), ou anexa a versão já parseada/tipada (`req.validated`) e chama `next()`. Vantagens sobre `if (!req.body.email) return res.status(400)...`: um lugar por rota, mensagens consistentes, coerção de tipo (query string `\"5\"` vira `number`), e — com Zod + TS — o tipo do handler sai do schema (`z.infer`), então não tem cast manual. Regra: validação de FORMATO (tipo, obrigatório, range) no middleware; validação de REGRA DE NEGÓCIO (e-mail já existe, saldo insuficiente) no serviço, retornando 409/422. Nunca confie que o cliente mandou o que deveria.",
+    short_answer: "Schema (Zod/Joi) como middleware antes do handler: rejeita com 400 estruturado ou anexa `req.validated` tipado. Formato no middleware; regra de negócio no serviço (409/422). Com Zod+TS o tipo do handler sai do schema.",
+    explanation:
+      "Pergunta pleno de Express. Conecta com a pergunta 'o que o Express não te dá'. Sinal bom: 'formato no middleware, regra de negócio no serviço' e `z.infer`.",
+    category: "Validação",
+    theme: "backend",
+    stack: "express",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["validacao", "zod", "middleware"],
+    answer_type: "open_text",
+    estimated_time: 200,
+    follow_up_questions: [],
+    related_questions: ["api-status-codes-corretos", "sec-sql-injection"],
+  },
+  {
+    id: "express-vs-fastify-elysia",
+    slug: "express-vs-fastify-elysia",
+    title: "Express x frameworks mais novos (Fastify, Elysia, Hono)",
+    question:
+      "Express ainda é o default do Node. O que frameworks mais novos como Fastify, Elysia ou Hono trazem, e quando trocar vale a pena?",
+    expected_answer:
+      "Express: maduro, ecossistema gigante, minimalista — mas a API é de 2010 (callbacks, sem async nativo no core, sem tipagem forte, sem validação/serialização embutida), e o Express 5 demorou anos. Fastify: foco em performance (serialização JSON via schema é rápida), validação/schema de entrada e saída embutida (JSON Schema), plugins encapsulados, tipagem melhor. Elysia (Bun) / Hono (multi-runtime): tipagem end-to-end de verdade — o tipo das rotas é inferido e um cliente tipado (Eden, Hono client) consome sem codegen —, validação embutida, e performance alta. Quando trocar vale: projeto novo onde tipagem ponta a ponta e validação embutida economizam tempo; gargalo comprovado de throughput; ou você já está no Bun. Quando NÃO: codebase Express grande e estável (o custo de migrar raramente se paga só por 'é mais moderno'), ou dependência de um middleware Express específico sem equivalente.",
+    short_answer: "Fastify: performance + schema de entrada/saída embutido. Elysia/Hono: tipagem end-to-end e cliente tipado sem codegen, validação embutida. Troque em projeto novo ou gargalo real; fique no Express se o codebase é grande e estável.",
+    explanation:
+      "Pergunta pleno/sênior. Este projeto usa Elysia justamente por isso (Eden Treaty). Sinal de maturidade: 'não migre só por ser moderno'.",
+    category: "Ecossistema",
+    theme: "backend",
+    stack: "express",
+    difficulty: "medio",
+    seniority: "senior",
+    tags: ["fastify", "elysia", "hono", "comparacao"],
+    answer_type: "flashcard",
+    estimated_time: 100,
+    follow_up_questions: [],
+    related_questions: ["express-o-que-falta"],
+  },
 ];
 
 export function getQuestionBySlug(slug: string): Question | undefined {
