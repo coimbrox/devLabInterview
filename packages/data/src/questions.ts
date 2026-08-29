@@ -5662,6 +5662,386 @@ export const questions: Question[] = [
     follow_up_questions: [],
     related_questions: ["ts-any-unknown-never", "kt-null-safety"],
   },
+
+  // ---------- Docker (stack) — aprofundamento ----------
+  {
+    id: "docker-imagem-vs-container",
+    slug: "docker-imagem-vs-container",
+    title: "Imagem x container x camadas",
+    question:
+      "Qual a diferença entre uma imagem e um container Docker, e como as camadas afetam build e tamanho?",
+    expected_answer:
+      "Uma imagem é um template imutável, empacotado em camadas empilhadas (cada instrução do Dockerfile — `RUN`, `COPY`, `ADD` — vira uma camada read-only). Um container é uma instância em execução dessa imagem, com uma fina camada gravável no topo pra o que ele escreve em runtime. Camadas são cacheadas por conteúdo: se nada mudou até a instrução N, o build reaproveita as camadas até ali. Por isso a ordem no Dockerfile importa — copiar `package.json` e rodar `install` ANTES de copiar o código-fonte faz o `install` só re-rodar quando as dependências mudam. Camadas também são compartilhadas entre imagens, economizando disco e download. `RUN` que instala e depois limpa em comandos separados não reduz o tamanho (a camada anterior já gravou os arquivos) — precisa ser no mesmo `RUN`.",
+    short_answer: "Imagem = template imutável em camadas cacheadas por conteúdo. Container = instância rodando + camada gravável no topo. Ordene o Dockerfile do que muda menos pro que muda mais pra aproveitar cache.",
+    explanation:
+      "Pergunta pleno de Docker. Sinais de domínio: 'copie package.json antes do código', e 'limpar em RUN separado não reduz tamanho'.",
+    category: "Fundamentos",
+    theme: "backend",
+    stack: "docker",
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["imagem", "container", "camadas", "cache"],
+    answer_type: "open_text",
+    estimated_time: 200,
+    follow_up_questions: ["docker-multi-stage-detalhe"],
+    related_questions: ["be-docker-multi-stage"],
+  },
+  {
+    id: "docker-multi-stage-detalhe",
+    slug: "docker-multi-stage-detalhe",
+    title: "Multi-stage build: o que fica de fora da imagem final",
+    question:
+      "Como um multi-stage build reduz o tamanho e a superfície de ataque da imagem final?",
+    expected_answer:
+      "Você define vários `FROM` no mesmo Dockerfile. Um stage 'builder' tem o toolchain completo (compilador, dev dependencies, headers) e produz o artefato — um binário, um `dist/`, os `node_modules` de produção. O stage final parte de uma base mínima (`alpine`, `distroless`, `scratch`) e `COPY --from=builder` só o artefato pronto. Resultado: a imagem que vai pra produção não carrega compilador, gerenciador de pacotes, código-fonte nem dev deps — menos MB pra baixar/armazenar e menos coisa que pode ter CVE ou servir de ferramenta pra um atacante que entrou no container. Combina com rodar como usuário não-root e com `.dockerignore` pra o build nem enxergar `.git`, `node_modules` local, secrets.",
+    short_answer: "Stage builder tem o toolchain e gera o artefato; stage final parte de base mínima e `COPY --from=builder` só o artefato. Sem compilador/dev deps/fonte na imagem de prod → menor e menos superfície de ataque.",
+    explanation:
+      "Pergunta pleno. Já existe `be-docker-multi-stage`; esta foca no ângulo de segurança/superfície. Sinal bom: distroless/scratch, não-root, .dockerignore.",
+    category: "Build",
+    theme: "backend",
+    stack: "docker",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["multi-stage", "tamanho", "seguranca"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: [],
+    related_questions: ["be-docker-multi-stage", "sec-defense-in-depth"],
+  },
+  {
+    id: "docker-volume-vs-bind",
+    slug: "docker-volume-vs-bind",
+    title: "Volume x bind mount x tmpfs",
+    question:
+      "Quais as diferenças entre um volume nomeado, um bind mount e tmpfs no Docker, e quando usar cada um?",
+    expected_answer:
+      "Bind mount: mapeia um caminho do host direto pra dentro do container (`-v $(pwd):/app`). Ótimo em dev (hot reload do código-fonte), mas acopla ao layout do host e ao SO (permissões, path). Volume nomeado: um diretório gerenciado pelo Docker (`docker volume create dados`), independente do host, portável, com backup/restore por comandos do Docker, driver plugável (pode ser NFS, cloud). É o certo pra dados persistentes de produção (banco, uploads). tmpfs: fica só na RAM, some quando o container para — pra dados sensíveis temporários (segredo descriptografado) ou scratch rápido que não deve tocar o disco. Regra: código em dev → bind mount; estado de produção → volume nomeado; temporário/sensível → tmpfs.",
+    short_answer: "Bind mount: path do host (dev, hot reload). Volume nomeado: gerenciado pelo Docker, portável, backup — estado de produção. tmpfs: só RAM, some ao parar — temporário/sensível.",
+    explanation:
+      "Pergunta pleno de Docker. Sinal bom: 'bind mount pra dev, volume nomeado pra prod' e o caso do tmpfs pra segredo.",
+    category: "Armazenamento",
+    theme: "backend",
+    stack: "docker",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["volumes", "bind-mount", "tmpfs", "persistencia"],
+    answer_type: "multiple_choice",
+    estimated_time: 90,
+    options: [
+      { id: "a", label: "São três nomes para a mesma feature", correct: false },
+      { id: "b", label: "Bind mount mapeia um path do host (dev); volume nomeado é gerenciado pelo Docker e portável (estado de produção); tmpfs fica só na RAM (temporário/sensível)", correct: true },
+      { id: "c", label: "Volume nomeado é apagado toda vez que o container reinicia", correct: false },
+      { id: "d", label: "tmpfs persiste os dados no disco do host permanentemente", correct: false },
+    ],
+    follow_up_questions: [],
+    related_questions: ["docker-imagem-vs-container"],
+  },
+  {
+    id: "docker-compose-rede",
+    slug: "docker-compose-rede",
+    title: "docker compose: rede entre serviços e ordem de subida",
+    question:
+      "No docker compose, como um serviço acha o outro pela rede, e por que `depends_on` não garante que o outro está pronto?",
+    expected_answer:
+      "O compose cria uma rede bridge pro projeto e cada serviço fica acessível pelos outros pelo NOME do serviço como hostname (`postgres://db:5432`, não `localhost`). A resolução é por DNS interno do Docker. `depends_on` controla a ORDEM de INÍCIO (o Docker sobe `db` antes de `api`), mas 'iniciado' não é 'pronto' — o processo do Postgres pode levar segundos pra aceitar conexão depois do container subir, e a `api` já tentou conectar e falhou. Soluções: `depends_on` com `condition: service_healthy` (exige um `healthcheck` definido no serviço `db`), ou um script de espera (`wait-for-it`, retry com backoff na própria app na inicialização) — a app resiliente que reconecta é a solução mais robusta e serve também pra quando o banco cai em produção.",
+    short_answer: "Serviços se acham pelo NOME do serviço como hostname (rede do compose). `depends_on` ordena o start, não a prontidão — use `condition: service_healthy` + healthcheck, ou retry de conexão na app.",
+    explanation:
+      "Pergunta pleno de Docker. O 'iniciado != pronto' é a pegadinha clássica. Sinal forte: 'app que reconecta serve pra prod também'.",
+    category: "Orquestração local",
+    theme: "backend",
+    stack: "docker",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["docker-compose", "rede", "depends-on", "healthcheck"],
+    answer_type: "open_text",
+    estimated_time: 200,
+    follow_up_questions: [],
+    related_questions: ["k8s-probes"],
+  },
+
+  // ---------- JavaScript (stack) — aprofundamento ----------
+  {
+    id: "js-coercao-igualdade",
+    slug: "js-coercao-igualdade",
+    title: "`==` x `===` e coerção de tipo",
+    question:
+      "Qual a diferença entre `==` e `===` em JavaScript, e por que a recomendação é usar `===` quase sempre?",
+    expected_answer:
+      "`===` (igualdade estrita) compara valor E tipo, sem conversão: `1 === '1'` é `false`. `==` (frouxa) converte os operandos pra um tipo comum antes de comparar, seguindo regras complicadas: `1 == '1'` é `true`, `0 == false` é `true`, `'' == 0` é `true`, `null == undefined` é `true` (mas `null == 0` é `false`), `[] == ''` é `true`, `NaN == NaN` é `false`. Essas regras são difíceis de lembrar e geram bugs sutis. Usa-se `===` por padrão; o único `==` amplamente aceito é `x == null` pra checar `null` OU `undefined` de uma vez. Pra converter de propósito, faça explícito (`Number(x)`, `String(x)`, `Boolean(x)`).",
+    short_answer: "`===` compara valor e tipo sem converter; `==` converte antes, com regras que geram bugs (`'' == 0`, `[] == ''`). Use `===`; o único `==` ok é `x == null` (pega null e undefined).",
+    explanation:
+      "Pergunta júnior de JS. Sinal bom: citar `x == null` como o uso legítimo de `==` e 'converta explícito quando quiser converter'.",
+    category: "Fundamentos da linguagem",
+    theme: "frontend",
+    stack: "javascript",
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["igualdade", "coercao", "==="],
+    answer_type: "multiple_choice",
+    estimated_time: 75,
+    options: [
+      { id: "a", label: "`==` e `===` são idênticos; `===` é só mais moderno", correct: false },
+      { id: "b", label: "`===` compara valor e tipo sem converter; `==` converte antes (com regras propensas a bug). Use `===`; `x == null` é o único `==` amplamente aceito", correct: true },
+      { id: "c", label: "`===` converte os tipos e `==` não", correct: false },
+      { id: "d", label: "`NaN === NaN` retorna `true`", correct: false },
+    ],
+    follow_up_questions: ["js-array-metodos"],
+    related_questions: ["js-hoisting-tdz"],
+  },
+  {
+    id: "js-array-metodos",
+    slug: "js-array-metodos",
+    title: "map/filter/reduce x for, e mutação",
+    question:
+      "Quando usar `map`/`filter`/`reduce` em vez de um `for`, e qual cuidado com métodos de array que mutam?",
+    expected_answer:
+      "`map`/`filter`/`reduce` expressam a INTENÇÃO (transformar, selecionar, agregar) e retornam um array/valor NOVO, sem mutar o original — bom pra código declarativo e pra fluxos imutáveis (React state, por exemplo). `for`/`for...of` ganham quando: você precisa de `break`/`continue`, o corpo tem efeito colateral (não é uma transformação pura), performance em caminho ultra-quente (raro importar), ou a lógica não encaixa numa das três. Cuidado com os métodos que MUTAM o array no lugar e retornam algo confuso: `sort`, `reverse`, `splice`, `push`, `fill`, `copyWithin` — `arr.sort()` reordena `arr` e ainda retorna `arr`, então `const b = a.sort()` deixa `a` bagunçado. Os novos `toSorted`, `toReversed`, `toSpliced`, `with` são as versões imutáveis. `slice` (não `splice`) e `concat` não mutam.",
+    short_answer: "map/filter/reduce: intenção clara, retorna novo (imutável). for: precisa de break/continue, efeito colateral, ou não encaixa. Cuidado: sort/reverse/splice/push MUTAM — use toSorted/toReversed/slice.",
+    explanation:
+      "Pergunta júnior/pleno de JS. Sinal bom: saber quais métodos mutam (sort/reverse/splice) e as alternativas imutáveis novas.",
+    category: "Fundamentos da linguagem",
+    theme: "frontend",
+    stack: "javascript",
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["arrays", "map-filter-reduce", "mutacao", "imutabilidade"],
+    answer_type: "flashcard",
+    estimated_time: 75,
+    follow_up_questions: [],
+    related_questions: ["js-coercao-igualdade"],
+  },
+  {
+    id: "js-spread-shallow",
+    slug: "js-spread-shallow",
+    title: "Cópia rasa: spread, Object.assign e o objeto aninhado",
+    question:
+      "Por que `const copia = { ...original }` não protege objetos aninhados de mutação, e quais as opções pra cópia profunda?",
+    expected_answer:
+      "Spread e `Object.assign` fazem cópia RASA: as propriedades de primeiro nível são copiadas, mas se um valor é um objeto/array, a cópia guarda a MESMA referência que o original. Então `copia.endereco.cidade = 'X'` altera `original.endereco.cidade` também. Opções pra cópia profunda: `structuredClone(obj)` (nativo, moderno, lida com Map/Set/Date/circular, mas não com funções nem DOM nodes); `JSON.parse(JSON.stringify(obj))` (rápido de escrever mas perde `undefined`, funções, `Date` vira string, quebra com circular e `BigInt`); libs (`lodash.cloneDeep`); ou, o mais idiomático em fluxos imutáveis, não clonar tudo — recriar só o caminho que muda (`{ ...obj, endereco: { ...obj.endereco, cidade: 'X' } }`) ou usar Immer.",
+    short_answer: "Spread/Object.assign copiam só o primeiro nível; aninhados continuam compartilhando referência. Profundo: `structuredClone` (nativo), JSON round-trip (com perdas), ou recriar só o caminho que muda.",
+    explanation:
+      "Pergunta pleno de JS. Sinal de domínio: `structuredClone` e as perdas do JSON round-trip; bônus: 'recriar só o caminho' pra state imutável.",
+    category: "Fundamentos da linguagem",
+    theme: "frontend",
+    stack: "javascript",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["shallow-copy", "deep-copy", "structuredclone", "spread"],
+    answer_type: "open_text",
+    estimated_time: 200,
+    follow_up_questions: [],
+    related_questions: ["react-estado-derivado", "oo-imutabilidade"],
+  },
+
+  // ---------- Next.js (stack) — aprofundamento ----------
+  {
+    id: "next-metadata-seo",
+    slug: "next-metadata-seo",
+    title: "Metadata API e SEO no App Router",
+    question:
+      "Como o App Router do Next.js lida com `<title>`, meta tags e dados estruturados por rota, e o que muda em relação a fazer isso na mão?",
+    expected_answer:
+      "Você exporta um objeto `metadata` (estático) ou uma função `generateMetadata` (assíncrona, recebe params — pra título/descrição dependentes do conteúdo, tipo `/posts/[slug]`) de um `layout.tsx` ou `page.tsx`. O Next mescla os metadados pela hierarquia de layouts (o mais específico sobrescreve), injeta no `<head>` no HTML do servidor (importante: chega no primeiro byte, então crawlers e previews de link veem), e cobre title template, `openGraph`, `twitter`, `robots`, `alternates`/canonical, e ícones. Pra Open Graph image dinâmica, `opengraph-image.tsx` com `ImageResponse` gera a imagem por rota no edge. Vantagem sobre montar `<head>` manualmente: é por rota, com fallback/merge, tipado, e SSR de verdade — não um `useEffect` que ajusta o title depois da hidratação (tarde demais pro crawler).",
+    short_answer: "Exporte `metadata` ou `generateMetadata(params)` de page/layout; o Next mescla pela hierarquia e injeta no `<head>` do HTML do servidor. `opengraph-image.tsx` gera OG image por rota. Melhor que ajustar title num useEffect.",
+    explanation:
+      "Pergunta pleno de Next. Conecta com a Fase 2 de SEO/OG image. Sinal bom: 'chega no primeiro byte, o crawler vê' e `generateMetadata` assíncrono pra conteúdo dinâmico.",
+    category: "SEO",
+    theme: "frontend",
+    stack: "nextjs",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["metadata", "seo", "opengraph", "app-router"],
+    answer_type: "open_text",
+    estimated_time: 220,
+    follow_up_questions: ["next-route-handlers"],
+    related_questions: ["next-estrategias-render"],
+  },
+  {
+    id: "next-route-handlers",
+    slug: "next-route-handlers",
+    title: "Route Handlers x Server Actions",
+    question:
+      "No Next.js App Router, quando você usa um Route Handler (`route.ts`) e quando uma Server Action?",
+    expected_answer:
+      "Route Handler (`app/api/.../route.ts` exportando `GET`, `POST`, etc.): um endpoint HTTP de verdade, com Request/Response padrão. Use pra: webhooks, APIs consumidas por clientes externos ou mobile, endpoints que precisam de método/headers/status HTTP explícitos, streaming, ou qualquer coisa que não é 'o próprio app React chamando'. Server Action (função `'use server'` chamada de um componente/form): RPC tipado do cliente pro servidor, sem você escrever fetch nem definir rota — ótimo pra mutações disparadas por formulário/interação do próprio app (criar, atualizar, deletar), com integração a `revalidatePath`/`revalidateTag` e progressive enhancement (o form funciona sem JS). Resumo: consumidor externo ou semântica HTTP → Route Handler; mutação do próprio app a partir da UI → Server Action.",
+    short_answer: "Route Handler: endpoint HTTP real (webhooks, API externa, streaming, controle de status/headers). Server Action: RPC tipado do app pro servidor pra mutações da própria UI, com revalidate e progressive enhancement.",
+    explanation:
+      "Pergunta pleno/sênior de Next. Sinal bom: 'externo → route handler, mutação da própria UI → server action' e citar progressive enhancement.",
+    category: "Backend do Next",
+    theme: "frontend",
+    stack: "nextjs",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["route-handlers", "server-actions", "app-router"],
+    answer_type: "multiple_choice",
+    estimated_time: 100,
+    options: [
+      { id: "a", label: "São a mesma coisa; Server Action é só o nome novo de Route Handler", correct: false },
+      { id: "b", label: "Route Handler = endpoint HTTP real (webhook, API externa, streaming); Server Action = RPC tipado pra mutação disparada pela própria UI, com revalidate e progressive enhancement", correct: true },
+      { id: "c", label: "Server Actions só rodam no cliente", correct: false },
+      { id: "d", label: "Route Handlers não podem retornar JSON", correct: false },
+    ],
+    follow_up_questions: [],
+    related_questions: ["next-fetch-cache", "next-server-client-components"],
+  },
+  {
+    id: "next-hydration-mismatch",
+    slug: "next-hydration-mismatch",
+    title: "Cenário: erro de hydration mismatch",
+    question:
+      "O console mostra 'Hydration failed: server HTML didn't match the client'. O que causa isso no Next e como resolver?",
+    expected_answer:
+      "O servidor renderiza um HTML; no cliente, o React hidrata esperando gerar exatamente o mesmo. Se o primeiro render do cliente produz algo diferente, quebra. Causas comuns: usar valores que diferem entre servidor e cliente no render (`Date.now()`, `Math.random()`, `new Date().toLocaleString()` com timezone/locale diferente, `window`/`localStorage` — que não existem no servidor); HTML inválido/aninhamento proibido (`<p>` dentro de `<p>`, `<div>` dentro de `<p>`) que o navegador 'conserta' e o React não; e extensões de navegador que alteram o DOM antes da hidratação. Soluções: renderizar o valor variável só depois de montar (`useEffect` + estado, ou um `useSyncExternalStore`); `suppressHydrationWarning` no elemento específico quando a diferença é esperada e inofensiva (um timestamp); `next/dynamic` com `ssr: false` pra componentes que só fazem sentido no cliente; e corrigir HTML inválido.",
+    short_answer: "O primeiro render do cliente difere do HTML do servidor. Causas: Date.now/random/locale, `window`/`localStorage` no render, HTML inválido, extensões. Resolva renderizando o valor variável pós-mount, `suppressHydrationWarning`, ou `dynamic({ ssr: false })`.",
+    explanation:
+      "Cenário pleno de Next. Sinal de experiência: listar as causas concretas (locale/timezone, window no render, HTML inválido) e as três saídas.",
+    category: "Renderização",
+    theme: "frontend",
+    stack: "nextjs",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["hydration", "ssr", "mismatch"],
+    answer_type: "scenario",
+    estimated_time: 260,
+    follow_up_questions: [],
+    related_questions: ["next-server-client-components", "fe-virtual-dom"],
+  },
+
+  // ---------- PostgreSQL (stack) — aprofundamento ----------
+  {
+    id: "pg-explain-analyze",
+    slug: "pg-explain-analyze",
+    title: "Ler um EXPLAIN ANALYZE",
+    question:
+      "O que você procura primeiro ao ler a saída de `EXPLAIN ANALYZE` de uma query lenta no PostgreSQL?",
+    expected_answer:
+      "Comparar as linhas ESTIMADAS (`rows=`) com as REAIS (`actual rows=`): uma diferença grande indica estatísticas desatualizadas (rodar `ANALYZE`) e explica planos ruins. Procurar `Seq Scan` em tabela grande onde deveria haver `Index Scan` — falta índice, ou o índice não é usável (função aplicada na coluna, tipo incompatível, `LIKE '%x'`). Olhar o nó mais caro pelo `actual time` acumulado e por loops (`loops=` alto num nó = ele roda N vezes, sinal de nested loop ruim). `Rows Removed by Filter` alto = a query lê muito e joga fora, candidato a índice mais seletivo ou parcial. Buffers (`EXPLAIN (ANALYZE, BUFFERS)`) mostram se está lendo do cache ou do disco. E o total no fim: `Planning Time` vs `Execution Time`.",
+    short_answer: "Estimado vs real (divergência → ANALYZE); Seq Scan em tabela grande; o nó mais caro por actual time e loops; Rows Removed by Filter alto; BUFFERS pra cache vs disco.",
+    explanation:
+      "Pergunta pleno/sênior de Postgres. Sinais de domínio: 'estimado vs real', `loops=`, `Rows Removed by Filter`, `BUFFERS`.",
+    category: "Performance",
+    theme: "sql",
+    stack: "postgresql",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["explain-analyze", "planner", "performance"],
+    answer_type: "open_text",
+    estimated_time: 260,
+    follow_up_questions: ["pg-jsonb"],
+    related_questions: ["sql-query-lenta-otimizar", "mysql-clustered-index"],
+  },
+  {
+    id: "pg-jsonb",
+    slug: "pg-jsonb",
+    title: "`jsonb` no PostgreSQL: quando usar e como indexar",
+    question:
+      "Quando faz sentido guardar dados em uma coluna `jsonb` no Postgres em vez de colunas normais, e como indexar consultas nela?",
+    expected_answer:
+      "`jsonb` é bom pra dados semiestruturados e variáveis por linha — payload de webhook, atributos de produto que diferem por categoria, snapshot de configuração, metadados que evoluem. Vantagem sobre `json` (texto): é binário, permite operadores (`->`, `->>`, `@>`, `?`) e índices. Ruim quando os campos são estáveis e você faz JOIN/agregação/constraint sobre eles — aí colunas normais com tipos e índices B-tree são melhores (e o banco garante a forma). Indexação: índice GIN pra consultas de contenção/existência (com o operador `@>` passando um objeto, ou o operador `?` testando uma chave); ou índice B-tree numa EXPRESSÃO pra um campo específico muito consultado (um índice sobre `dados->>'email'`). Antipadrão: usar `jsonb` pra tudo e virar um banco 'schemaless' dentro do relacional, perdendo o que ele tem de melhor.",
+    short_answer: "jsonb pra dados semiestruturados/variáveis por linha (payloads, atributos por categoria). Campos estáveis → colunas normais. Indexe com GIN (contenção `@>`, existência `?`) ou B-tree numa expressão pra um campo.",
+    explanation:
+      "Pergunta pleno/sênior de Postgres. Sinal de domínio: GIN vs B-tree expressão, e o antipadrão 'schemaless dentro do relacional'.",
+    category: "Tipos e índices",
+    theme: "sql",
+    stack: "postgresql",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["jsonb", "gin", "indices"],
+    answer_type: "open_text",
+    estimated_time: 220,
+    follow_up_questions: [],
+    related_questions: ["mongo-embed-vs-reference"],
+  },
+  {
+    id: "pg-vacuum-bloat",
+    slug: "pg-vacuum-bloat",
+    title: "MVCC, bloat e o papel do VACUUM",
+    question:
+      "Por que o PostgreSQL precisa do VACUUM, e o que é 'table bloat'?",
+    expected_answer:
+      "O MVCC do Postgres não sobrescreve nem apaga linhas na hora: um `UPDATE` cria uma nova versão da linha e marca a antiga como morta; um `DELETE` só marca. Versões mortas ainda ocupam espaço no arquivo até o VACUUM passar e marcá-las como reutilizáveis (`autovacuum` faz isso em background). Se a taxa de escrita é alta e o autovacuum não acompanha (mal configurado, ou uma transação longa segurando linhas 'vivas pra ela'), as tabelas e índices incham com espaço morto — 'bloat' — o que deixa scans mais lentos (mais páginas pra ler) e infla o disco. `VACUUM` normal recupera espaço pra reuso; `VACUUM FULL` reescreve a tabela compactando (mas trava a tabela). Transação longa aberta é o vilão nº1 do bloat porque impede o vacuum de limpar o que ela ainda poderia enxergar.",
+    short_answer: "MVCC não apaga na hora: UPDATE/DELETE deixam versões mortas que o VACUUM recolhe. Autovacuum atrasado + escrita alta ou transação longa → tabelas/índices incham (bloat) → scans lentos e disco cheio.",
+    explanation:
+      "Pergunta sênior de Postgres. Sinal de domínio: 'transação longa é o vilão do bloat' e a diferença VACUUM x VACUUM FULL.",
+    category: "Operação",
+    theme: "sql",
+    stack: "postgresql",
+    difficulty: "dificil",
+    seniority: "senior",
+    tags: ["mvcc", "vacuum", "bloat", "autovacuum"],
+    answer_type: "flashcard",
+    estimated_time: 100,
+    follow_up_questions: [],
+    related_questions: ["sql-transacoes-isolamento", "mysql-isolamento-padrao"],
+  },
+
+  // ---------- Java (stack) — aprofundamento ----------
+  {
+    id: "java-string-imutavel",
+    slug: "java-string-imutavel",
+    title: "String imutável, o pool e `StringBuilder`",
+    question:
+      "Por que `String` é imutável em Java, e por que concatenar strings num loop com `+` é um problema?",
+    expected_answer:
+      "`String` imutável dá: segurança pra usar como chave de `HashMap` (o hash não muda), compartilhamento seguro entre threads sem cópia, e o 'string pool' — literais iguais podem apontar pro mesmo objeto. O problema do `+` em loop: cada `s = s + x` cria uma String NOVA copiando todo o conteúdo anterior mais `x`; num loop de N iterações isso é O(N²) de cópia e lixo pra o GC. O compilador otimiza um `+` isolado (vira `StringBuilder` por baixo), mas NÃO consegue otimizar o loop porque cada iteração é uma expressão separada. A solução é usar `StringBuilder` explicitamente (buffer mutável, `append` amortizado O(1)), ou `String.join`/`Collectors.joining` / streams pra juntar coleções.",
+    short_answer: "Imutável → chave de mapa segura, thread-safe, string pool. `s = s + x` num loop cria uma String nova copiando tudo a cada volta = O(N²). Use `StringBuilder` (append amortizado) ou `String.join`.",
+    explanation:
+      "Pergunta júnior/pleno de Java. Sinal bom: 'o compilador otimiza um + isolado mas não o loop' e citar String.join pra coleções.",
+    category: "Fundamentos da linguagem",
+    theme: "backend",
+    stack: "java",
+    difficulty: "facil",
+    seniority: "junior",
+    tags: ["string", "imutabilidade", "stringbuilder", "string-pool"],
+    answer_type: "open_text",
+    estimated_time: 180,
+    follow_up_questions: ["java-optional"],
+    related_questions: ["java-equals-hashcode", "algo-amortizado"],
+  },
+  {
+    id: "java-optional",
+    slug: "java-optional",
+    title: "`Optional`: para que serve e como NÃO usar",
+    question:
+      "Qual o propósito de `Optional<T>` em Java e quais são os usos errados comuns?",
+    expected_answer:
+      "`Optional<T>` sinaliza no TIPO DE RETORNO de um método que a ausência de valor é um resultado esperado e normal (`findById` que pode não achar), forçando quem chama a lidar com o vazio (`orElse`, `orElseThrow`, `map`, `ifPresent`) em vez de receber `null` e esquecer de checar. Usos errados: (1) como campo de classe ou parâmetro de método — não é serializável de forma limpa, infla o objeto, e pra parâmetro basta uma sobrecarga ou `@Nullable`; (2) `Optional` de coleção — retorne uma lista vazia, não `Optional<List>`; (3) `opt.get()` sem checar `isPresent()` — recria o NPE (é o `!!` do Java); (4) `if (opt.isPresent()) { opt.get() ... }` — verboso, prefira `map`/`ifPresent`/`orElse`. Regra: `Optional` como valor de retorno pra 'pode não existir', nunca como campo, parâmetro ou wrapper de coleção.",
+    short_answer: "Sinaliza ausência esperada no RETORNO de um método, forçando tratar o vazio. Errado: como campo, como parâmetro, `Optional<List>`, e `.get()` sem checar (é o `!!` do Java).",
+    explanation:
+      "Pergunta pleno de Java. Sinal de domínio: 'só como retorno', e `.get()` sem checar como o NPE de volta. Conecta com `!!` do Kotlin.",
+    category: "Tratamento de erro",
+    theme: "backend",
+    stack: "java",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["optional", "null", "boas-praticas"],
+    answer_type: "flashcard",
+    estimated_time: 90,
+    follow_up_questions: [],
+    related_questions: ["kt-null-safety", "rust-result-option"],
+  },
+  {
+    id: "java-streams",
+    slug: "java-streams",
+    title: "Streams do Java: preguiça e operações terminais",
+    question:
+      "Como funciona uma `Stream` do Java em termos de avaliação, e qual a diferença entre operação intermediária e terminal?",
+    expected_answer:
+      "Operações intermediárias (`filter`, `map`, `sorted`, `distinct`) são preguiçosas: elas montam o pipeline mas não processam nada — retornam uma nova Stream. O trabalho só acontece quando uma operação TERMINAL é chamada (`collect`, `forEach`, `reduce`, `count`, `findFirst`, `anyMatch`). Nesse momento, os elementos fluem pelo pipeline geralmente um a um (não 'faz todo o filter, depois todo o map'), o que permite curto-circuito (`findFirst` para no primeiro que serve, sem processar o resto) e trabalhar com streams infinitas. Pegadinhas: uma Stream é de uso único (consumiu, acabou — reusar dá `IllegalStateException`); `peek` é pra debug, não pra efeito colateral; e o lambda de uma operação não deve mutar estado externo (quebra em `parallelStream`). `parallel()` só compensa com muito dado e operação cara, e nunca com ordem/efeito colateral importando.",
+    short_answer: "Intermediárias (filter/map/sorted) são preguiçosas e montam o pipeline; a terminal (collect/count/findFirst) dispara o processamento, elemento a elemento, com curto-circuito. Stream é de uso único; não mute estado externo no lambda.",
+    explanation:
+      "Pergunta pleno de Java. Paralelo com LINQ lazy do C#. Sinal bom: curto-circuito, uso único, e cuidado com parallelStream.",
+    category: "Streams / funcional",
+    theme: "backend",
+    stack: "java",
+    difficulty: "medio",
+    seniority: "pleno",
+    tags: ["streams", "lazy", "terminal-operation"],
+    answer_type: "open_text",
+    estimated_time: 220,
+    follow_up_questions: [],
+    related_questions: ["cs-linq-lazy", "py-lista-vs-generator"],
+  },
 ];
 
 export function getQuestionBySlug(slug: string): Question | undefined {
