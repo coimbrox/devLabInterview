@@ -19,6 +19,13 @@ import {
 
 const PORT = Number(process.env.PORT ?? 4000);
 
+// Em produção, defina WEB_ORIGIN com o domínio do apps/web (ex: https://devterview.app)
+// para restringir o CORS. Sem a variável, libera geral (bom pra dev).
+const WEB_ORIGIN = process.env.WEB_ORIGIN;
+const corsOrigin = WEB_ORIGIN
+  ? WEB_ORIGIN.split(",").map((o) => o.trim())
+  : true;
+
 function simulatorsForTheme(themeSlug: string) {
   return simulators.filter((s) => s.theme === themeSlug);
 }
@@ -28,7 +35,7 @@ function simulatorsForStack(stackSlug: string) {
 }
 
 export const app = new Elysia()
-  .use(cors())
+  .use(cors({ origin: corsOrigin }))
   .get("/api/health", () => ({ ok: true, service: "devterview-api" }))
 
   // ---------- Themes ----------

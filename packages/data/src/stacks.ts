@@ -111,6 +111,136 @@ export const stacks: StackMeta[] = [
       "AWS em entrevista não cobra decorar 200 serviços — cobra escolher a computação certa (EC2, ECS/Fargate, Lambda) pelo perfil de carga, entender o modelo de responsabilidade compartilhada, saber o básico de S3 (consistência, classes de storage) e por que políticas IAM devem ser de menor privilégio em vez de `Action: \"*\"`.",
     relatedThemes: ["cloud-devops", "system-design"],
   },
+  {
+    slug: "angular",
+    name: "Angular",
+    category: "frontend",
+    icon: "shield-half",
+    shortDescription: "Change detection, RxJS, injeção de dependência e o peso de um framework opinativo.",
+    intro:
+      "Angular em entrevista testa o modelo do framework: como a change detection funciona (Zone.js vs OnPush vs signals), por que RxJS está em todo lugar e como evitar memory leak de subscription, o sistema de injeção de dependência hierárquico, e o trade-off de adotar um framework que já decide quase tudo por você.",
+    relatedThemes: ["frontend"],
+  },
+  {
+    slug: "vue",
+    name: "Vue",
+    category: "frontend",
+    icon: "mountain",
+    shortDescription: "Reatividade por proxy, Composition API x Options API e ref x reactive.",
+    intro:
+      "Vue em entrevista gira em torno da reatividade: como o Vue 3 rastreia dependências com Proxy, a diferença entre `ref` e `reactive` (e por que `.value`), quando `computed` vence `watch`, e o que a Composition API resolve que a Options API deixava espalhado.",
+    relatedThemes: ["frontend"],
+  },
+  {
+    slug: "svelte",
+    name: "Svelte",
+    category: "frontend",
+    icon: "flame",
+    shortDescription: "Compilador em vez de runtime, reatividade por atribuição e o custo quase zero de bundle.",
+    intro:
+      "Svelte em entrevista testa se você entende a proposta: ele é um compilador, não um runtime que faz diff de virtual DOM — a reatividade vira código imperativo em build time. Espere perguntas sobre o modelo de reatividade (atribuição, runes no Svelte 5), stores, e quando 'menos JS enviado' realmente importa.",
+    relatedThemes: ["frontend"],
+  },
+  {
+    slug: "csharp",
+    name: "C# / .NET",
+    category: "linguagem",
+    icon: "hash",
+    shortDescription: "async/await e o SynchronizationContext, value x reference types, LINQ e IDisposable.",
+    intro:
+      "C#/.NET em entrevista cobra o modelo de execução assíncrona (Task, `async/await`, deadlock por `.Result`, `ConfigureAwait`), a diferença entre struct e class (stack x heap, semântica de cópia), avaliação preguiçosa do LINQ, e o padrão `IDisposable`/`using` para recursos não gerenciados.",
+    relatedThemes: ["orientacao-objetos", "backend"],
+  },
+  {
+    slug: "kotlin",
+    name: "Kotlin",
+    category: "linguagem",
+    icon: "chevrons-right",
+    shortDescription: "Null safety no sistema de tipos, coroutines, data classes e funções de extensão.",
+    intro:
+      "Kotlin em entrevista destaca o que ele conserta de Java: nulabilidade no tipo (`String` vs `String?`) e o custo de `!!`, coroutines para assincronia estruturada, `data class` com `equals`/`hashCode`/`copy` de graça, e funções de extensão para estender tipos sem herança.",
+    relatedThemes: ["orientacao-objetos", "backend"],
+  },
+  {
+    slug: "rust",
+    name: "Rust",
+    category: "linguagem",
+    icon: "cog",
+    shortDescription: "Ownership, borrow checker, `Result`/`Option` e segurança de memória sem garbage collector.",
+    intro:
+      "Rust em entrevista é quase sempre sobre ownership: as regras de borrow (uma referência mutável XOR várias imutáveis), lifetimes, por que isso dá 'fearless concurrency' sem GC, e como `Result` e `Option` forçam tratar erro e ausência em vez de null e exceção.",
+    relatedThemes: ["backend", "system-design"],
+  },
+  {
+    slug: "flutter",
+    name: "Flutter / Dart",
+    category: "frontend",
+    icon: "smartphone",
+    shortDescription: "Widget tree, StatelessWidget x StatefulWidget, BuildContext e gerência de estado.",
+    intro:
+      "Flutter em entrevista testa o modelo de UI declarativa: tudo é widget, a diferença entre Stateless e Stateful, o que `setState` realmente faz (reconstrói a subárvore), o papel do `BuildContext`, e o espectro de gerência de estado (setState → Provider/Riverpod → BLoC) e quando cada um.",
+    relatedThemes: ["frontend"],
+  },
+  {
+    slug: "express",
+    name: "Express",
+    category: "backend",
+    icon: "route",
+    shortDescription: "Middleware em cadeia, tratamento de erro assíncrono e o que o framework não te dá.",
+    intro:
+      "Express em entrevista cobra o modelo de middleware: a cadeia `(req, res, next)`, a ordem importa, como um error handler tem 4 argumentos, e a pegadinha clássica de erro em código assíncrono que não chega no handler sem `next(err)` (ou um wrapper). Também: o que você precisa adicionar por conta própria (validação, auth, segurança de headers).",
+    relatedThemes: ["backend", "apis"],
+  },
+  {
+    slug: "graphql",
+    name: "GraphQL",
+    category: "backend",
+    icon: "share-2",
+    shortDescription: "Schema e resolvers, o problema N+1, overfetching e por que caching é mais difícil que REST.",
+    intro:
+      "GraphQL em entrevista testa os trade-offs contra REST: o cliente pede exatamente os campos que quer (acaba com overfetching), mas o servidor herda o problema N+1 nos resolvers (resolvido com DataLoader), caching HTTP deixa de ser trivial, e o rate limiting precisa virar análise de custo de query em vez de contagem de requisições.",
+    relatedThemes: ["apis", "backend"],
+  },
+  {
+    slug: "kubernetes",
+    name: "Kubernetes",
+    category: "infra",
+    icon: "ship-wheel",
+    shortDescription: "Pod x Deployment x Service, o loop de reconciliação, probes e requests/limits.",
+    intro:
+      "Kubernetes em entrevista cobra os objetos básicos e o modelo declarativo: a diferença entre Pod, ReplicaSet, Deployment e Service, como o control plane reconcilia o estado desejado com o real, o papel de liveness/readiness probes, e por que definir requests e limits de recurso evita o vizinho barulhento e o OOMKill.",
+    relatedThemes: ["cloud-devops", "system-design"],
+  },
+  {
+    slug: "mongodb",
+    name: "MongoDB",
+    category: "banco-de-dados",
+    icon: "leaf",
+    shortDescription: "Modelagem por documento, embed x reference, índices e quando um relacional seria melhor.",
+    intro:
+      "MongoDB em entrevista testa se você modela pelo padrão de acesso, não por reflexo relacional: quando embutir um subdocumento e quando referenciar, o limite de 16 MB por documento, como índices e o aggregation pipeline funcionam, e reconhecer os casos (transações multi-documento complexas, relatórios ad-hoc com muitos joins) em que um relacional seria a escolha certa.",
+    relatedThemes: ["backend", "system-design"],
+  },
+  {
+    slug: "mysql",
+    name: "MySQL",
+    category: "banco-de-dados",
+    icon: "database",
+    shortDescription: "InnoDB, índices clustered, isolamento de transação e diferenças práticas para o Postgres.",
+    intro:
+      "MySQL em entrevista cobra especificidades da engine: InnoDB e o índice clustered pela primary key (e por que a escolha da PK afeta o layout físico), o nível de isolamento padrão REPEATABLE READ e como difere do Postgres, replicação, e onde MySQL e PostgreSQL divergem em prática (tipos, DDL transacional, JSON).",
+    relatedThemes: ["sql", "backend"],
+  },
+  {
+    slug: "redis",
+    name: "Redis",
+    category: "banco-de-dados",
+    icon: "zap",
+    shortDescription: "Estruturas de dados na memória, cache com TTL, invalidação e persistência (RDB x AOF).",
+    intro:
+      "Redis em entrevista testa uso além de 'cache de chave-valor': as estruturas (hash, sorted set para ranking e rate limiting, listas para fila), estratégias de cache (cache-aside, write-through) e a parte difícil — invalidação, thundering herd, e o que acontece quando a memória enche (políticas de eviction). Persistência RDB x AOF e o trade-off de durabilidade.",
+    relatedThemes: ["backend", "system-design"],
+  },
 ];
 
 export function getStackBySlug(slug: string): StackMeta | undefined {

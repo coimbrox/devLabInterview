@@ -12,19 +12,30 @@ O `apps/web` **não** embute os dados — os loaders de rota chamam a API por HT
 API precisa estar hospedada em algum lugar acessível, e `VITE_API_URL` apontando
 pra ela.
 
-## Opção recomendada: web na Vercel + API num host Bun
+## Opção recomendada: web na Vercel + API no Render
 
-### 1. API (`apps/api`)
+### 1. API (`apps/api`) no Render
 
-Elysia roda melhor em Bun. Hosts que servem Bun com `bun run start` sem config
-extra: Railway, Render, Fly.io. O comando é `bun run start` (já existe em
-`apps/api/package.json`), porta via `PORT`.
+Há um `render.yaml` na raiz (Blueprint). No Render: **New → Blueprint**, aponta
+pro repo, ele cria o Web Service `devterview-api` com:
 
-CORS já está ligado (`@elysiajs/cors` em `apps/api/src/index.ts`), então o
-`apps/web` em outro domínio consegue chamar.
+- `buildCommand: bun install` — roda da raiz, então o workspace `@devterview/data` resolve
+- `startCommand: bun apps/api/src/index.ts`
+- `healthCheckPath: /api/health`
+- `BUN_VERSION` fixado
 
-> Alternativa: um segundo projeto Vercel com runtime Bun apontando pra
-> `apps/api`. Funciona, mas o host Bun dedicado é mais previsível hoje.
+Depois de criar, copie a URL pública (ex: `https://devterview-api.onrender.com`).
+
+**Variáveis de ambiente no Render:**
+
+```
+WEB_ORIGIN = https://<seu-dominio-vercel>   # restringe o CORS ao web; sem ela, libera geral
+```
+
+`PORT` é injetado pelo Render — o Elysia já lê `process.env.PORT`.
+
+> Sem `render.yaml`: qualquer host que rode Bun serve (Railway, Fly.io). Build
+> `bun install`, start `bun apps/api/src/index.ts`.
 
 ### 2. Web (`apps/web`) na Vercel
 

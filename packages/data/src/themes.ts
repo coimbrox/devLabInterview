@@ -109,6 +109,33 @@ export const themes: ThemeMeta[] = [
       "Entrevistas de debugging não querem que você adivinhe a causa — querem ver o método: como você reproduz de forma confiável, reduz a superfície do problema, lê um stack trace de trás pra frente, e usa git bisect ou binary search pra localizar a regressão. Corrigir sem confirmar a hipótese é o anti-padrão que reprova.",
     relatedStacks: ["javascript", "nodejs"],
   },
+  {
+    slug: "arquitetura",
+    name: "Arquitetura de software",
+    icon: "building",
+    shortDescription: "Camadas, acoplamento, monólito x microsserviços e as decisões caras de reverter.",
+    intro:
+      "Arquitetura em entrevista sênior é sobre justificar trade-offs de longo prazo: como separar responsabilidades em camadas ou hexágono, o que acoplamento e coesão significam na prática, quando um monólito modular vence microsserviços, e como reconhecer as decisões que são baratas de adiar e as que são caras de errar.",
+    relatedStacks: ["typescript", "docker"],
+  },
+  {
+    slug: "clean-code",
+    name: "Código limpo",
+    icon: "sparkles",
+    shortDescription: "Nomes, funções pequenas, comentários que valem a pena e por que DRY tem limite.",
+    intro:
+      "Código limpo em entrevista não é sobre gosto — é sobre custo de leitura. Espere discussão sobre nomes que dispensam comentário, funções que fazem uma coisa, quando um comentário ajuda e quando ele é desculpa, e por que aplicar DRY cedo demais acopla coisas que só pareciam iguais.",
+    relatedStacks: ["typescript", "javascript"],
+  },
+  {
+    slug: "apis",
+    name: "Design de APIs",
+    icon: "plug",
+    shortDescription: "REST maduro, versionamento, paginação, erros e o contrato como parte do produto.",
+    intro:
+      "Projetar uma API é projetar um contrato que outros vão depender por anos. Entrevistas cobrem modelagem de recursos e verbos HTTP, status codes corretos, versionamento sem quebrar cliente, paginação e filtros, formato de erro consistente, idempotência e rate limiting — e por que 'REST' na prática é um espectro, não um checklist.",
+    relatedStacks: ["nodejs", "graphql"],
+  },
 ];
 
 export function getThemeBySlug(slug: string): ThemeMeta | undefined {
