@@ -1,159 +1,42 @@
-import { getDb } from "./db";
+// Camada de acesso ao conteúdo. Hoje o conteúdo é bundlado (arrays TypeScript em
+// themes.ts/stacks.ts/... — ver architecture.md), então estas funções são
+// síncronas e só filtram os arrays. As formas de retorno espelham o que cada
+// página/rota precisa; se um dia o conteúdo voltar pra um banco, só este arquivo
+// muda (as assinaturas ficam iguais, com `await` inócuo nos callers).
+import { themes } from "./themes";
+import { stacks } from "./stacks";
+import { questions } from "./questions";
+import { simulators } from "./simulators";
+import { tracks } from "./tracks";
 import { scoreSimulation, type QuestionAnswer, type SimulationResult } from "./scoring";
-import type {
-  Question,
-  QuestionOption,
-  Seniority,
-  Simulator,
-  StackMeta,
-  ThemeMeta,
-  Track,
-} from "./types";
+import type { Question, Simulator, StackMeta, ThemeMeta, Track } from "./types";
 
 /* ------------------------------------------------------------------ */
-/* Mapeamento linha (snake_case) -> tipo do domínio (camelCase)        */
+/* Listas                                                              */
 /* ------------------------------------------------------------------ */
 
-type Row = Record<string, unknown>;
-
-function rowToTheme(r: Row): ThemeMeta {
-  return {
-    slug: r.slug as string,
-    name: r.name as string,
-    shortDescription: r.short_description as string,
-    intro: r.intro as string,
-    icon: r.icon as string,
-    relatedStacks: (r.related_stacks as string[]) ?? [],
-  };
+export function getThemes(): ThemeMeta[] {
+  return themes;
 }
 
-function rowToStack(r: Row): StackMeta {
-  return {
-    slug: r.slug as string,
-    name: r.name as string,
-    category: r.category as StackMeta["category"],
-    shortDescription: r.short_description as string,
-    intro: r.intro as string,
-    icon: r.icon as string,
-    relatedThemes: (r.related_themes as string[]) ?? [],
-  };
+export function getStacks(): StackMeta[] {
+  return stacks;
 }
 
-function rowToQuestion(r: Row): Question {
-  const options = r.options as QuestionOption[] | null;
-  return {
-    id: r.slug as string,
-    slug: r.slug as string,
-    title: r.title as string,
-    question: r.question as string,
-    expected_answer: r.expected_answer as string,
-    short_answer: r.short_answer as string,
-    explanation: r.explanation as string,
-    category: r.category as string,
-    theme: r.theme as string,
-    stack: (r.stack as string | null) ?? null,
-    difficulty: r.difficulty as Question["difficulty"],
-    seniority: r.seniority as Seniority,
-    tags: (r.tags as string[]) ?? [],
-    answer_type: r.answer_type as Question["answer_type"],
-    estimated_time: r.estimated_time as number,
-    ...(options ? { options } : {}),
-    follow_up_questions: (r.follow_up_questions as string[]) ?? [],
-    related_questions: (r.related_questions as string[]) ?? [],
-  };
+export function getAllSimulators(): Simulator[] {
+  return simulators;
 }
 
-function rowToSimulator(r: Row): Simulator {
-  return {
-    slug: r.slug as string,
-    title: r.title as string,
-    shortDescription: r.short_description as string,
-    intro: r.intro as string,
-    theme: (r.theme as string | null) ?? null,
-    stack: (r.stack as string | null) ?? null,
-    seniority: r.seniority as Seniority,
-    questionCount: r.question_count as number,
-    estimatedMinutes: r.estimated_minutes as number,
-    questionSlugs: (r.question_slugs as string[]) ?? [],
-  };
-}
-
-function rowToTrack(r: Row): Track {
-  return {
-    slug: r.slug as string,
-    title: r.title as string,
-    description: r.description as string,
-    seniority: r.seniority as Seniority,
-    steps: (r.steps as Track["steps"]) ?? [],
-  };
-}
-
-function unwrap<T>(data: T | null, error: { message: string } | null, ctx: string): T {
-  if (error) throw new Error(`[devterview/data] ${ctx}: ${error.message}`);
-  if (data === null) throw new Error(`[devterview/data] ${ctx}: sem dados`);
-  return data;
+export function getAllTracks(): Track[] {
+  return tracks;
 }
 
 /* ------------------------------------------------------------------ */
-/* Consultas base                                                      */
+/* Perguntas                                                           */
 /* ------------------------------------------------------------------ */
 
-export async function getThemes(): Promise<ThemeMeta[]> {
-  const { data, error } = await getDb().from("themes").select("*").order("sort_order");
-  return unwrap(data, error, "getThemes").map(rowToTheme);
-}
-
-export async function getThemeBySlug(slug: string): Promise<ThemeMeta | undefined> {
-  const { data, error } = await getDb().from("themes").select("*").eq("slug", slug).maybeSingle();
-  if (error) throw new Error(`[devterview/data] getThemeBySlug: ${error.message}`);
-  return data ? rowToTheme(data) : undefined;
-}
-
-export async function getStacks(): Promise<StackMeta[]> {
-  const { data, error } = await getDb().from("stacks").select("*").order("sort_order");
-  return unwrap(data, error, "getStacks").map(rowToStack);
-}
-
-export async function getStackBySlug(slug: string): Promise<StackMeta | undefined> {
-  const { data, error } = await getDb().from("stacks").select("*").eq("slug", slug).maybeSingle();
-  if (error) throw new Error(`[devterview/data] getStackBySlug: ${error.message}`);
-  return data ? rowToStack(data) : undefined;
-}
-
-export async function getAllSimulators(): Promise<Simulator[]> {
-  const { data, error } = await getDb().from("simulators").select("*").order("sort_order");
-  return unwrap(data, error, "getAllSimulators").map(rowToSimulator);
-}
-
-export async function getSimulatorBySlug(slug: string): Promise<Simulator | undefined> {
-  const { data, error } = await getDb().from("simulators").select("*").eq("slug", slug).maybeSingle();
-  if (error) throw new Error(`[devterview/data] getSimulatorBySlug: ${error.message}`);
-  return data ? rowToSimulator(data) : undefined;
-}
-
-export async function getAllTracks(): Promise<Track[]> {
-  const { data, error } = await getDb().from("tracks").select("*").order("sort_order");
-  return unwrap(data, error, "getAllTracks").map(rowToTrack);
-}
-
-export async function getTrackBySlug(slug: string): Promise<Track | undefined> {
-  const { data, error } = await getDb().from("tracks").select("*").eq("slug", slug).maybeSingle();
-  if (error) throw new Error(`[devterview/data] getTrackBySlug: ${error.message}`);
-  return data ? rowToTrack(data) : undefined;
-}
-
-export async function getQuestionBySlug(slug: string): Promise<Question | undefined> {
-  const { data, error } = await getDb().from("questions").select("*").eq("slug", slug).maybeSingle();
-  if (error) throw new Error(`[devterview/data] getQuestionBySlug: ${error.message}`);
-  return data ? rowToQuestion(data) : undefined;
-}
-
-/** Resolve vários slugs de uma vez, na ordem passada (ignora os que não existem). */
-export async function getQuestionsBySlugs(slugs: string[]): Promise<Question[]> {
-  if (slugs.length === 0) return [];
-  const { data, error } = await getDb().from("questions").select("*").in("slug", slugs);
-  const rows = unwrap(data, error, "getQuestionsBySlugs").map(rowToQuestion);
-  const bySlug = new Map(rows.map((q) => [q.slug, q]));
+export function getQuestionsBySlugs(slugs: string[]): Question[] {
+  const bySlug = new Map(questions.map((q) => [q.slug, q]));
   return slugs.map((s) => bySlug.get(s)).filter((q): q is Question => Boolean(q));
 }
 
@@ -174,52 +57,29 @@ export interface PagedQuestions {
   totalPages: number;
 }
 
-export async function getQuestions(filters: QuestionFilters = {}): Promise<PagedQuestions> {
+export function getQuestions(filters: QuestionFilters = {}): PagedQuestions {
+  let result = questions;
+  if (filters.theme) result = result.filter((q) => q.theme === filters.theme);
+  if (filters.stack) result = result.filter((q) => q.stack === filters.stack);
+  if (filters.seniority) result = result.filter((q) => q.seniority === filters.seniority);
+  if (filters.answerType) result = result.filter((q) => q.answer_type === filters.answerType);
+
   const page = Math.max(1, Number(filters.page ?? 1));
   const pageSize = Math.max(1, Number(filters.pageSize ?? 12));
-  const from = (page - 1) * pageSize;
-  const to = from + pageSize - 1;
-
-  let query = getDb().from("questions").select("*", { count: "exact" }).order("sort_order");
-  if (filters.theme) query = query.eq("theme", filters.theme);
-  if (filters.stack) query = query.eq("stack", filters.stack);
-  if (filters.seniority) query = query.eq("seniority", filters.seniority);
-  if (filters.answerType) query = query.eq("answer_type", filters.answerType);
-
-  const { data, error, count } = await query.range(from, to);
-  const items = unwrap(data, error, "getQuestions").map(rowToQuestion);
-  const total = count ?? items.length;
+  const start = (page - 1) * pageSize;
 
   return {
-    items,
-    total,
+    items: result.slice(start, start + pageSize),
+    total: result.length,
     page,
     pageSize,
-    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+    totalPages: Math.max(1, Math.ceil(result.length / pageSize)),
   };
 }
 
 /* ------------------------------------------------------------------ */
-/* Consultas compostas (o que cada página/rota precisa)                */
+/* Páginas compostas                                                   */
 /* ------------------------------------------------------------------ */
-
-async function questionsForTheme(themeSlug: string): Promise<Question[]> {
-  const { data, error } = await getDb()
-    .from("questions")
-    .select("*")
-    .eq("theme", themeSlug)
-    .order("sort_order");
-  return unwrap(data, error, "questionsForTheme").map(rowToQuestion);
-}
-
-async function questionsForStack(stackSlug: string): Promise<Question[]> {
-  const { data, error } = await getDb()
-    .from("questions")
-    .select("*")
-    .eq("stack", stackSlug)
-    .order("sort_order");
-  return unwrap(data, error, "questionsForStack").map(rowToQuestion);
-}
 
 export interface ThemePage {
   theme: ThemeMeta;
@@ -228,19 +88,14 @@ export interface ThemePage {
   relatedStacks: StackMeta[];
 }
 
-export async function getThemePage(slug: string): Promise<ThemePage | null> {
-  const theme = await getThemeBySlug(slug);
+export function getThemePage(slug: string): ThemePage | null {
+  const theme = themes.find((t) => t.slug === slug);
   if (!theme) return null;
-  const [questions, allSimulators, allStacks] = await Promise.all([
-    questionsForTheme(theme.slug),
-    getAllSimulators(),
-    getStacks(),
-  ]);
   return {
     theme,
-    questions,
-    simulators: allSimulators.filter((s) => s.theme === theme.slug),
-    relatedStacks: allStacks.filter((s) => theme.relatedStacks.includes(s.slug)),
+    questions: questions.filter((q) => q.theme === theme.slug),
+    simulators: simulators.filter((s) => s.theme === theme.slug),
+    relatedStacks: stacks.filter((s) => theme.relatedStacks.includes(s.slug)),
   };
 }
 
@@ -251,19 +106,14 @@ export interface StackPage {
   relatedThemes: ThemeMeta[];
 }
 
-export async function getStackPage(slug: string): Promise<StackPage | null> {
-  const stack = await getStackBySlug(slug);
+export function getStackPage(slug: string): StackPage | null {
+  const stack = stacks.find((s) => s.slug === slug);
   if (!stack) return null;
-  const [questions, allSimulators, allThemes] = await Promise.all([
-    questionsForStack(stack.slug),
-    getAllSimulators(),
-    getThemes(),
-  ]);
   return {
     stack,
-    questions,
-    simulators: allSimulators.filter((s) => s.stack === stack.slug),
-    relatedThemes: allThemes.filter((t) => stack.relatedThemes.includes(t.slug)),
+    questions: questions.filter((q) => q.stack === stack.slug),
+    simulators: simulators.filter((s) => s.stack === stack.slug),
+    relatedThemes: themes.filter((t) => stack.relatedThemes.includes(t.slug)),
   };
 }
 
@@ -272,11 +122,10 @@ export interface SimulatorPage {
   questions: Question[];
 }
 
-export async function getSimulatorPage(slug: string): Promise<SimulatorPage | null> {
-  const simulator = await getSimulatorBySlug(slug);
+export function getSimulatorPage(slug: string): SimulatorPage | null {
+  const simulator = simulators.find((s) => s.slug === slug);
   if (!simulator) return null;
-  const questions = await getQuestionsBySlugs(simulator.questionSlugs);
-  return { simulator, questions };
+  return { simulator, questions: getQuestionsBySlugs(simulator.questionSlugs) };
 }
 
 export interface QuestionPage {
@@ -285,14 +134,14 @@ export interface QuestionPage {
   followUps: Question[];
 }
 
-export async function getQuestionPage(slug: string): Promise<QuestionPage | null> {
-  const question = await getQuestionBySlug(slug);
+export function getQuestionPage(slug: string): QuestionPage | null {
+  const question = questions.find((q) => q.slug === slug);
   if (!question) return null;
-  const [related, followUps] = await Promise.all([
-    getQuestionsBySlugs(question.related_questions),
-    getQuestionsBySlugs(question.follow_up_questions),
-  ]);
-  return { question, related, followUps };
+  return {
+    question,
+    related: getQuestionsBySlugs(question.related_questions),
+    followUps: getQuestionsBySlugs(question.follow_up_questions),
+  };
 }
 
 export interface TrackPage {
@@ -300,24 +149,16 @@ export interface TrackPage {
   steps: { label: string; simulatorSlug: string; simulator: Simulator | undefined }[];
 }
 
-export async function getTrackPage(slug: string): Promise<TrackPage | null> {
-  const track = await getTrackBySlug(slug);
+export function getTrackPage(slug: string): TrackPage | null {
+  const track = tracks.find((t) => t.slug === slug);
   if (!track) return null;
-  const sims = await getQuestionsBySlugsSimulators(track.steps.map((s) => s.simulatorSlug));
   return {
     track,
     steps: track.steps.map((step) => ({
       ...step,
-      simulator: sims.get(step.simulatorSlug),
+      simulator: simulators.find((s) => s.slug === step.simulatorSlug),
     })),
   };
-}
-
-async function getQuestionsBySlugsSimulators(slugs: string[]): Promise<Map<string, Simulator>> {
-  if (slugs.length === 0) return new Map();
-  const { data, error } = await getDb().from("simulators").select("*").in("slug", slugs);
-  const rows = unwrap(data, error, "simulators by slug").map(rowToSimulator);
-  return new Map(rows.map((s) => [s.slug, s]));
 }
 
 export interface HomeData {
@@ -328,15 +169,14 @@ export interface HomeData {
   trending: Question[];
 }
 
-export async function getHomeData(): Promise<HomeData> {
-  const [themes, stacks, simulators, tracks, trending] = await Promise.all([
-    getThemes(),
-    getStacks(),
-    getAllSimulators(),
-    getAllTracks(),
-    getQuestions({ pageSize: 6 }),
-  ]);
-  return { themes, stacks, simulators, tracks, trending: trending.items };
+export function getHomeData(): HomeData {
+  return {
+    themes,
+    stacks,
+    simulators,
+    tracks,
+    trending: getQuestions({ pageSize: 6 }).items,
+  };
 }
 
 export interface SearchResults {
@@ -345,20 +185,13 @@ export interface SearchResults {
   questions: Question[];
 }
 
-export async function search(q: string): Promise<SearchResults> {
+export function search(q: string): SearchResults {
   const term = q.toLowerCase().trim();
   if (!term) return { themes: [], stacks: [], questions: [] };
-  const pattern = `%${term}%`;
-  const db = getDb();
-  const [themesRes, stacksRes, questionsRes] = await Promise.all([
-    db.from("themes").select("*").ilike("name", pattern).order("sort_order"),
-    db.from("stacks").select("*").ilike("name", pattern).order("sort_order"),
-    db.from("questions").select("*").ilike("title", pattern).order("sort_order").limit(10),
-  ]);
   return {
-    themes: (themesRes.data ?? []).map(rowToTheme),
-    stacks: (stacksRes.data ?? []).map(rowToStack),
-    questions: (questionsRes.data ?? []).map(rowToQuestion),
+    themes: themes.filter((t) => t.name.toLowerCase().includes(term)),
+    stacks: stacks.filter((s) => s.name.toLowerCase().includes(term)),
+    questions: questions.filter((qq) => qq.title.toLowerCase().includes(term)).slice(0, 10),
   };
 }
 
@@ -368,13 +201,12 @@ export interface SubmitResult {
 }
 
 /** Resolve as perguntas do simulador e pontua. `scoreSimulation` é puro. */
-export async function submitSimulation(
+export function submitSimulation(
   simulatorSlug: string,
   answers: QuestionAnswer[],
-): Promise<SubmitResult | null> {
-  const simulator = await getSimulatorBySlug(simulatorSlug);
+): SubmitResult | null {
+  const simulator = simulators.find((s) => s.slug === simulatorSlug);
   if (!simulator) return null;
-  const answered = await getQuestionsBySlugs(answers.map((a) => a.questionSlug));
-  const result = scoreSimulation(answers, answered);
-  return { simulator, result };
+  const answered = getQuestionsBySlugs(answers.map((a) => a.questionSlug));
+  return { simulator, result: scoreSimulation(answers, answered) };
 }

@@ -14,25 +14,16 @@ Store; `devterview` estava livre na checagem feita).
 
 ## Stack
 
-Bun + Turborepo (monorepo) · **Supabase** (Postgres gerenciado) · TanStack Start (SSR) ·
-Tailwind CSS v4 · Elysia (`apps/api`, REST opcional). Detalhes e porquês em
+Bun + Turborepo (monorepo) · TanStack Start (SSR) · Tailwind CSS v4 · Elysia (`apps/api`, REST
+opcional). Conteúdo bundlado (arrays em `packages/data`, sem banco). Detalhes e porquês em
 [`docs/architecture.md`](docs/architecture.md).
 
 ## Rodando localmente
 
-Precisa de **Docker** (Supabase local) e da CLI do Supabase.
-
 ```bash
 bun install
-
-supabase start            # portas remapeadas p/ 553xx em supabase/config.toml
-supabase db reset         # aplica supabase/migrations/
-
-cp apps/web/.env.example apps/web/.env    # preencha VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY
-cp apps/api/.env.example apps/api/.env    # (`supabase status` mostra os valores)
-
-SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... bun run --cwd packages/data seed
-
+cp apps/web/.env.example apps/web/.env
+cp apps/api/.env.example apps/api/.env
 bun run dev               # web (3000) + api (4000) — ou `bun run dev:web` só o site
 ```
 
@@ -46,10 +37,9 @@ apps/
   api/     Elysia — REST em /api/* + `type App` pro Eden Treaty. Opcional (o site não depende dela).
   web/     TanStack Start — SSR, file-based routing. Loaders chamam packages/data direto.
 packages/
-  data/        queries.ts (Supabase, tipado) + scoring.ts (puro) + tipos.
-               Conteúdo-fonte em src/{themes,stacks,questions,simulators,tracks}.ts; seed.ts grava no banco.
+  data/        Conteúdo em src/{themes,stacks,questions,simulators,tracks}.ts (arrays)
+               + queries.ts (filtra os arrays) + scoring.ts (puro) + tipos.
   api-client/  Cliente Eden Treaty tipado — só pra quem consome a REST.
-supabase/      config.toml + migrations/ (schema + RLS + grants).
 docs/          Especificação de produto, arquitetura, modelo de dados, roadmap, deploy.
 .claude/skills/  Ferramentas do agente — ver docs/skills.md.
 ```
@@ -60,7 +50,7 @@ docs/          Especificação de produto, arquitetura, modelo de dados, roadmap
 - [`docs/architecture.md`](docs/architecture.md) — decisões técnicas e como rodar.
 - [`docs/data-model.md`](docs/data-model.md) — schema de `Question`/`Simulator`/etc e a fórmula de scoring.
 - [`docs/roadmap.md`](docs/roadmap.md) — plano de desenvolvimento por fases.
-- [`docs/deploy.md`](docs/deploy.md) — como publicar (Supabase + um deploy só na Vercel) e as variáveis de ambiente.
+- [`docs/deploy.md`](docs/deploy.md) — como publicar (um deploy só na Vercel) e as variáveis de ambiente.
 - [`docs/skills.md`](docs/skills.md) — as skills do projeto e quando cada uma deve disparar.
 
 ## Skills

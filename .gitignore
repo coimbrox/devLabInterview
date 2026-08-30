@@ -29,7 +29,3 @@ npm-debug.log*
 .idea/
 .vscode/
 *.swp
-
-# supabase local
-supabase/.branches
-supabase/.temp
