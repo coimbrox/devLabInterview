@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  /* ---- Design tokens: "exam sheet meets terminal" ---- */
+  --color-bg: #f7f7f5;
+  --color-surface: #ffffff;
+  --color-ink: #14171a;
+  --color-muted: #5b6168;
+  --color-border: #e3e4e0;
+  --color-accent: #1f7a4d;
+  --color-accent-strong: #145c39;
+  --color-accent-soft: #e6f2ec;
+  --color-danger: #b23b3b;
+  --color-danger-soft: #f7e9e9;
+  --color-warn: #9a6b16;
+  --color-warn-soft: #f6eedb;
+
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: var(--color-accent);
+  color: white;
+}
+
+/* Signature cursor blink, used on the wordmark. Respects reduced motion. */
+@keyframes cursor-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  95% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.cursor-blink {
+  animation: cursor-blink 1.1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-blink {
+    animation: none;
+    opacity: 1;
+  }
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Focus ring, visible and consistent everywhere */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}

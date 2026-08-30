@@ -1,0 +1,19 @@
+{
+  "name": "@devterview/data",
+  "version": "0.1.0",
+  "main": "./src/index.ts",
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vitest": "^4.1.11"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "type": "module",
+  "types": "./src/index.ts"
+}
