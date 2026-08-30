@@ -28,6 +28,7 @@ no repo só pra quem quiser a REST tipada localmente.
 
 | Campo | Valor |
 | --- | --- |
+| Nome do projeto | `devlabinterview` |
 | Root Directory | `apps/web` |
 | Framework Preset | TanStack Start (auto-detectado) |
 | Install Command | `bun install` (da raiz — resolve o workspace pelo `bun.lock`) |
