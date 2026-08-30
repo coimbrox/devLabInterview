@@ -1,59 +1,59 @@
 # Deploy
 
-O conteúdo é bundlado no `apps/web` (ver [`architecture.md`](./architecture.md)), então publicar o
-site é **um projeto Vercel e nada mais** — sem banco, sem API separada pra hospedar.
+Site no ar: **https://devlabinterview.vercel.app** (projeto Vercel `devlabinterview`, conectado a
+este repo — push na `main` publica produção; push em branch publica preview).
 
-## Vercel (`apps/web`)
+O conteúdo é bundlado no `apps/web` (ver [`architecture.md`](./architecture.md)) — sem banco, sem
+segredo. O SSR do TanStack Start roda numa função serverless.
 
-| Campo | Valor |
-| --- | --- |
-| Nome do projeto | `devlabinterview` |
-| Root Directory | `apps/web` |
-| Framework Preset | TanStack Start (auto-detectado) |
-| Install Command | `bun install` (rodado da raiz — resolve o workspace pelo `bun.lock`) |
-| Build Command | `bun run build` (roda `generate-sitemap.ts` + `vite build`) |
+## Como está montado
 
-Variáveis de ambiente (Production **e** Preview):
+- **`vercel.json`** (raiz): `installCommand`/`buildCommand` rodam da raiz do monorepo, `bun run build`
+  gera `apps/web/dist/{client,server}`, o `dist/client` é servido estático e todo o resto é
+  reescrito pra `/api`.
+- **`api/index.ts`** (raiz — a Vercel exige `api/` na raiz do deploy): função Node que adapta
+  `req`/`res` para `Request`/`Response` e chama o handler `fetch` de
+  `apps/web/dist/server/server.js` (`import()` dinâmico porque a função é empacotada como CJS).
+- Variáveis de ambiente (Production **e** Preview):
+  ```
+  VITE_SITE_URL = https://devlabinterview.vercel.app
+  SITE_URL      = https://devlabinterview.vercel.app
+  ```
+  Só afetam URLs absolutas no JSON-LD e no `sitemap.xml` (gerado no build por
+  `scripts/generate-sitemap.ts`).
 
-```
-VITE_SITE_URL = https://<seu-dominio>      # sem barra no final
-SITE_URL      = https://<seu-dominio>      # usado pelo generate-sitemap no build
-```
-
-Só isso — não há segredo nem URL de banco. `bun run build` gera `public/sitemap.xml` e
-`public/robots.txt` a partir dos arrays de `@devterview/data` usando `SITE_URL`.
-
-### Via CLI
+## Recriar do zero
 
 ```bash
-vercel link --project devlabinterview       # da raiz do repo; aponte Root Directory = apps/web
-vercel env add VITE_SITE_URL production
-vercel env add SITE_URL production
+vercel link --project devlabinterview          # da raiz do repo
+printf 'https://devlabinterview.vercel.app' | vercel env add VITE_SITE_URL production
+printf 'https://devlabinterview.vercel.app' | vercel env add SITE_URL production
+# (repita pra preview)
 vercel deploy --prod
 ```
 
 ## Checagem pós-deploy
 
-- `https://<dominio>/` carrega com dados (temas, stacks, perguntas em alta)
-- `https://<dominio>/temas/algoritmos` e `/stacks/rust` renderizam a lista de perguntas
-- um simulador completo mostra score no fim (pontuação client-side, função pura)
-- `https://<dominio>/sitemap.xml` e `/robots.txt` com o domínio certo
-- `curl -s https://<dominio>/perguntas/rust-ownership | grep ld+json` → JSON-LD presente
+- `/` carrega com dados (15 temas, stacks, perguntas em alta)
+- `/temas/algoritmos`, `/stacks/rust`, `/perguntas/rust-ownership` renderizam via SSR
+- um simulador completo mostra score no fim (pontuação client-side)
+- `/sitemap.xml` e `/robots.txt` com o domínio certo
+- `/temas/nao-existe` → 404
 
 ## Editar conteúdo
 
-O conteúdo vive em `packages/data/src/{themes,stacks,questions,simulators,tracks}.ts`, versionado e
-validado por `content.test.ts`. Depois de mudar:
+`packages/data/src/{themes,stacks,questions,simulators,tracks}.ts`, validado por `content.test.ts`.
+Como o conteúdo é bundlado, **toda mudança exige redeploy** (automático no push). Edição em runtime
+volta na Fase 5, com banco.
 
-```bash
-bun run test          # valida integridade referencial (slugs, options de multiple_choice, ...)
-git commit && git push
-```
+## Nota sobre o SSR
 
-A Vercel redeploya sozinha no push (integração com o GitHub). Como o conteúdo é bundlado, **toda
-mudança de conteúdo exige um redeploy** — não há edição em runtime (isso volta na Fase 5, com banco).
+TanStack Start 1.168 não tem adaptador de hospedagem, então `vite build` só emite
+`dist/server/server.js` (um handler `fetch`) e `dist/client`. O `api/index.ts` faz a ponte. Quando
+o projeto subir de versão do TanStack Start (que passou a ter presets de deploy / prerender), dá pra
+trocar por prerender total (site 100% estático) ou pelo adaptador oficial da Vercel e aposentar o
+`api/index.ts`.
 
 ## CI
 
-`.github/workflows/ci.yml` roda `typecheck` + `test` + `build` em PR e push na `main`. Não faz
-deploy — a Vercel cuida disso pela integração com o GitHub.
+`.github/workflows/ci.yml` roda `typecheck` + `test` + `build` em PR e push. Deploy é a Vercel.
